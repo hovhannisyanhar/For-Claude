@@ -86,6 +86,19 @@ export function person(x, y, s, o) {
     b += `<rect x="${x - 70 * s}" y="${top + 72 * s}" width="${40 * s}" height="${26 * s}" rx="${4 * s}" fill="#5c5a48"/>`;
   }
   if (o.overlay) b += o.overlay; // одежда фильма поверх торса, под руками и головой
+  // ноги сидящего (opt-in, «Бойцовский клуб»): sitLegs: true — на стуле/диване (колени к зрителю, голени вниз, shin — длина голени), 'ground' — на земле, колени вверх
+  if (pose === 'sit' && o.sitLegs) {
+    const ground = o.sitLegs === 'ground', shin = (o.shin ?? 170) * s, shoe = o.shoes || '#2a201a';
+    if (!ground) b += `<path d="M${x - 100 * s},${ty - 16 * s} L${x + 100 * s},${ty - 16 * s} L${x + 108 * s},${ty + 44 * s} Q${x},${ty + 66 * s} ${x - 108 * s},${ty + 44 * s} Z" fill="${V(pants, 0.22, 0.15)}"/><path d="M${x},${ty - 4 * s} L${x},${ty + 50 * s}" stroke="${shade(pants, -0.3)}" stroke-width="${4 * s}"/>`;
+    [-1, 1].forEach(side => {
+      const hx = x + side * 52 * s, hy = ty;
+      const kx = ground ? x + side * 100 * s : x + side * 58 * s, ky = ground ? ty - 80 * s : ty + 40 * s;
+      const fx = ground ? x + side * 120 * s : x + side * 64 * s, fy = ground ? ty + 30 * s : ky + shin;
+      b += `<path d="M${ground ? `${hx},${hy} L${kx},${ky} ` : `${kx},${ky} `}L${fx},${fy - 14 * s}" stroke="${shade(pants, -0.08)}" stroke-width="${58 * s}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+      b += `<ellipse cx="${kx}" cy="${ky}" rx="${31 * s}" ry="${26 * s}" fill="${shade(pants, 0.1)}"/>`;
+      b += `<path d="M${fx - 36 * s},${fy} Q${fx - 34 * s},${fy - 30 * s} ${fx},${fy - 30 * s} Q${fx + 40 * s},${fy - 28 * s} ${fx + 42 * s},${fy} Z" fill="${V(shoe, 0.3, 0.2)}"/><rect x="${fx - 38 * s}" y="${fy - 4 * s}" width="${82 * s}" height="${8 * s}" rx="${3 * s}" fill="${shade(shoe, -0.3)}"/>`;
+    });
+  }
   // руки
   const sy = top + 40 * s;
   const hand = (hx, hy) => `<circle cx="${hx}" cy="${hy}" r="${27 * s * (o.hand ?? 1)}" fill="${R(skin)}"/>`;

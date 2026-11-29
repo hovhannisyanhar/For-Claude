@@ -200,7 +200,7 @@ const shots = {
       `<rect x="0" y="1480" width="1080" height="440" fill="${V('#8a7a64', 0.1, 0.4)}"/>${[...Array(9)].map((_, i) => `<rect x="${i * 130}" y="1480" width="4" height="440" fill="#5a4a3a" opacity="0.4"/>`).join('')}`,
       // диван
       `<g filter="url(#soft)"><rect x="70" y="1180" width="760" height="220" rx="30" fill="${V('#c8b49a', 0.2, 0.3)}"/><rect x="90" y="1360" width="720" height="140" rx="24" fill="${V('#d8c4a8', 0.2, 0.3)}"/></g>`,
-      man(440, 1420, 1.1, { ...NARR, pose: 'sit', arms: 'down', frown: 0.1, look: wave(t, 0.2) * 0.3, blink: false, lookUp: 0.3 }),
+      man(440, 1420, 1.1, { ...NARR, pose: 'sit', sitLegs: true, shin: 160, arms: 'down', frown: 0.1, look: wave(t, 0.2) * 0.3, blink: false, lookUp: 0.3 }),
       `<g filter="url(#soft)"><rect x="40" y="1260" width="100" height="260" rx="30" fill="${V('#c8b49a', 0.2, 0.35)}"/><rect x="760" y="1260" width="100" height="260" rx="30" fill="${V('#c8b49a', 0.2, 0.35)}"/></g>`,
       // стеклянный столик и каталог
       `<path d="M180,1600 L820,1600 L900,1680 L100,1680 Z" fill="#bfe0e8" opacity="0.45" stroke="#e8f8ff" stroke-width="3"/>${[140, 860].map((x) => `<rect x="${x - 6}" y="1680" width="12" height="140" fill="#c8ccd0"/>`).join('')}`,
@@ -220,7 +220,7 @@ const shots = {
   // 3. Группа поддержки: круг складных стульев в церковном зале, герой рыдает в объятиях огромного мужчины
   group(t, T) {
     const k = ease(t / T), sob = Math.max(0, wave(t, 1.3)) * 0.8;
-    const chair = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-60" y="-200" width="120" height="110" rx="10" fill="${V('#8a8a8a', 0.2, 0.3)}"/><rect x="-66" y="-80" width="132" height="22" rx="6" fill="${V('#7a7a7a', 0.2, 0.3)}"/><path d="M-50,-60 L-60,40 M50,-60 L60,40 M-40,-90 L-50,-200 M40,-90 L50,-200" stroke="#5a5a5a" stroke-width="8"/></g>`;
+    const chair = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-80,-40 L-90,250 M80,-40 L90,250 M-70,-20 L-60,-300 M70,-20 L60,-300" stroke="#5a5a5a" stroke-width="12"/><rect x="-80" y="-330" width="160" height="150" rx="14" fill="${V('#8a8a8a', 0.2, 0.3)}"/><path d="M-96,-6 L96,-6 L104,30 L-104,30 Z" fill="${V('#7a7a7a', 0.2, 0.3)}"/></g>`;
     const huggers = man(540, 1900, 1.55, { ...BIG, sweater: true, arms: 'hold', nod: sob * 1.5 });
     return {
       cam: { z: lerp(1.0, 1.12, k), x: lerp(-30, 30, k), y: lerp(0, -40, k) },
@@ -235,7 +235,7 @@ const shots = {
         `<rect x="760" y="1060" width="260" height="16" fill="#7a5a3a"/><rect x="800" y="980" width="60" height="80" rx="8" fill="#9a9a9a"/>${[0, 1, 2, 3].map((i) => `<rect x="${880 + i * 32}" y="1030" width="24" height="30" fill="#f8f4ec"/>`).join('')}`,
         `<rect x="0" y="1180" width="1080" height="740" fill="${V('#8a6a44', 0.05, 0.4)}"/>${[...Array(12)].map((_, i) => `<rect x="0" y="${1180 + i * 62}" width="1080" height="3" fill="#5a4024" opacity="0.5"/>`).join('')}`,
         // круг: дальние стулья с людьми
-        ...[[150, 1240, 0.55, 0], [330, 1200, 0.5, 1], [760, 1200, 0.5, 2], [940, 1240, 0.55, 3]].map(([x, y, s, i]) => `${chair(x, y + 40, s)}${person(x, y + 40, s, { ...GUYS[i], beard: i === 3, pose: 'sit', arms: 'down', frown: -0.3, look: i < 2 ? 1 : -1, closed: blink(t, i), nod: wave(t, 0.3, i) })}`),
+        ...[[150, 1240, 0.55, 0], [330, 1200, 0.5, 1], [760, 1200, 0.5, 2], [940, 1240, 0.55, 3]].map(([x, y, s, i]) => `${chair(x, y + 40, s)}${person(x, y + 40, s, { ...GUYS[i], beard: i === 3, pose: 'sit', sitLegs: true, shin: 180, arms: 'down', frown: -0.3, look: i < 2 ? 1 : -1, closed: blink(t, i), nod: wave(t, 0.3, i) })}`),
         // объятие: здоровяк сзади, герой впереди, руки здоровяка обнимают его
         huggers,
         man(560, 2050, 1.35, { ...NARR, arms: 'down', closed: true, frown: -0.45, tears: t, nod: sob, look: 0 }),
@@ -246,25 +246,33 @@ const shots = {
     };
   },
 
-  // 4. План 1 через плечо героя: в салоне самолёта у окна Тайлер, поворачивается и ухмыляется.
+  // 4. План 1 анфас: два соседних кресла в салоне, у прохода герой косится на соседа, у иллюминатора Тайлер поворачивается и ухмыляется.
   //    Растворение → план 2: ночь, многоэтажка, на «взлетает» из окна верхнего этажа вырывается огненный шар, летит мебель.
   plane(t, T) {
     const cut = D + 2.75, mix = ease(clamp((t - cut) / 0.5));
     const kA = ease(clamp(t / (cut + 0.5))), turn = ease(clamp((t - D - 1.6) / 0.4));
+    // два соседних кресла анфас: у прохода герой (косится), у иллюминатора Тайлер (поворачивается и ухмыляется)
+    const seat = (x) => `<g filter="url(#soft)"><rect x="${x - 165}" y="880" width="330" height="640" rx="70" fill="${V('#2e4470', 0.22, 0.3)}"/><rect x="${x - 120}" y="900" width="240" height="120" rx="30" fill="${V('#f2efe6', 0.15, 0.2)}"/><rect x="${x - 175}" y="1470" width="350" height="110" rx="34" fill="${V('#34507e', 0.25, 0.3)}"/><rect x="${x - 150}" y="1580" width="300" height="150" fill="#1e2a40"/></g>`;
+    const belt = (x) => `<rect x="${x - 110}" y="1500" width="220" height="22" rx="6" fill="#6a6e78"/><rect x="${x - 26}" y="1494" width="52" height="34" rx="6" fill="${V('#c8ccd4', 0.4, 0.3)}"/>`;
     const A = [
-      `<rect width="1080" height="1920" fill="${V('#d8d0c0', 0.05, 0.45)}"/>`,
-      // багажные полки
-      `<path d="M0,200 L1080,200 L1080,520 Q540,600 0,520 Z" fill="${V('#e8e4da', 0.1, 0.3)}"/><path d="M0,520 Q540,600 1080,520" stroke="#9a968a" stroke-width="6" fill="none"/>${[180, 540, 900].map((x) => `<circle cx="${x}" cy="560" r="16" fill="#f8f0c0"/>`).join('')}`,
-      // иллюминатор с ночными облаками
-      `<g><ellipse cx="830" cy="900" rx="150" ry="200" fill="#c8c4b8"/><clipPath id="win"><ellipse cx="830" cy="900" rx="110" ry="160"/></clipPath><g clip-path="url(#win)"><rect x="700" y="720" width="260" height="360" fill="${grad([[0, '#0a1430'], [1, '#3a4a7a']])}"/>${[0, 1, 2, 3].map((i) => `<ellipse cx="${((i * 120 - t * 90) % 480 + 480) % 480 + 640}" cy="${960 + i * 30}" rx="90" ry="22" fill="#8a9ac8" opacity="0.6"/>`).join('')}<circle cx="900" cy="790" r="18" fill="#f0f0e0"/></g></g>`,
-      // кресла
-      `<rect x="520" y="1000" width="420" height="700" rx="60" fill="${V('#3a4a6a', 0.2, 0.3)}"/><rect x="540" y="980" width="380" height="120" rx="40" fill="${V('#4a5a7a', 0.2, 0.3)}"/><rect x="560" y="1000" width="340" height="80" rx="20" fill="#e8e4da" opacity="0.85"/>`,
-      man(720, 1980, 1.35, { ...TYLER, glasses: true, arms: 'down', look: lerp(1, -1, turn), frown: 0.1, blink: blink(t, 0.4), nod: -turn }),
-      `<rect x="480" y="1560" width="520" height="40" rx="14" fill="#2a3448"/>`,
-      // плечо и затылок героя на переднем плане
-      `<g filter="url(#blur4)"><ellipse cx="170" cy="1080" rx="190" ry="210" fill="${V('#4a3020', 0.15, 0.3)}"/><path d="M-120,1920 L-120,1360 Q100,1230 330,1330 Q420,1390 430,1920 Z" fill="${V('#dfe3e6', 0.1, 0.35)}"/><path d="M200,1260 Q260,1300 250,1360 L180,1330 Z" fill="#f4f6f8"/></g>`,
+      `<rect width="1080" height="1920" fill="${V('#e6e2d8', 0.05, 0.4)}"/>`,
+      // правый борт: стенка с иллюминатором, за ним плывут ночные облака
+      `<path d="M820,560 Q1060,700 1080,1000 L1080,1740 L820,1740 Z" fill="${V('#d8d4ca', 0.1, 0.3)}"/>`,
+      `<ellipse cx="985" cy="980" rx="78" ry="112" fill="#bfbab0"/><clipPath id="win"><ellipse cx="985" cy="980" rx="56" ry="86"/></clipPath><g clip-path="url(#win)"><rect x="920" y="880" width="140" height="200" fill="${grad([[0, '#0a1430'], [1, '#3a4a7a']])}"/>${[0, 1, 2].map((i) => `<ellipse cx="${((i * 90 - t * 70) % 270 + 270) % 270 + 880}" cy="${1010 + i * 22}" rx="60" ry="14" fill="#9aaad8" opacity="0.7"/>`).join('')}<circle cx="1010" cy="925" r="9" fill="#f0f0e0"/></g>`,
+      // багажные полки, табло «пристегнуть ремни», лампочки
+      `<path d="M-20,180 L1100,180 L1100,560 Q540,660 -20,560 Z" fill="${V('#f0ece4', 0.1, 0.3)}"/><path d="M-20,560 Q540,660 1100,560" stroke="#a8a49a" stroke-width="8" fill="none"/><path d="M540,190 L540,600" stroke="#cfcac0" stroke-width="5"/>`,
+      `<rect x="200" y="640" width="680" height="60" rx="14" fill="#cfcac0"/>${[320, 540, 760].map((x) => `<circle cx="${x}" cy="670" r="14" fill="#fff6c8"/>${glow(x, 680, 60, '#fff6c8', 0.5)}`).join('')}<rect x="610" y="652" width="70" height="36" rx="6" fill="#2a2a2a"/><text x="645" y="680" text-anchor="middle" font-family="Arial" font-weight="700" font-size="24" fill="#ffb040">⚲</text>`,
+      // пассажир сзади дремлет
+      person(540, 1180, 0.5, { ...GUYS[2], beard: false, pose: 'sit', arms: 'down', closed: true, nod: 2 }),
+      `<rect x="0" y="1700" width="1080" height="220" fill="${V('#4a4a5a', 0.1, 0.4)}"/><rect x="0" y="1700" width="190" height="220" fill="#7a2a2a" opacity="0.6"/>`,
+      seat(340), seat(760),
+      man(340, 1500, 1.05, { ...NARR, pose: 'sit', sitLegs: true, shin: 165, arms: 'down', look: lerp(0.3, 1, turn), frown: lerp(0.2, 0.55, turn), worried: turn > 0.5, blink: blink(t, 1.3) }),
+      man(760, 1500, 1.05, { ...TYLER, pose: 'sit', sitLegs: true, shin: 165, arms: 'down', look: lerp(1, -1, turn), frown: 0.1, blink: blink(t, 0.4), nod: -turn * 0.6, lean: -3 * turn }),
+      belt(340), belt(760),
+      // подлокотник между креслами
+      `<rect x="520" y="1380" width="40" height="120" rx="12" fill="#2a3a5a"/><rect x="505" y="1370" width="70" height="30" rx="12" fill="${V('#4a5a7a', 0.3, 0.3)}"/>`,
       grade('#ffe0b0', 0.2),
-      topShade(820, 0.5),
+      topShade(820, 0.45),
     ];
     const tb = Math.max(0, t - cut), kB = ease(tb / Math.max(0.1, T - cut)), boom = ease(clamp((t - D - 4.15) / 0.35)), fly = clamp((t - D - 4.15) / 1.4);
     const bx = 700, by = 520;
@@ -290,7 +298,7 @@ const shots = {
       cam: { z: 1 },
       els: [
         mix > 0 ? camG({ z: lerp(1.0, 1.1, kB), y: lerp(40, -20, kB) }, B) : '',
-        mix < 1 ? camG({ z: lerp(1.0, 1.1, kA), x: lerp(0, -40, kA) }, A, 1 - mix) : '',
+        mix < 1 ? camG({ z: lerp(1.0, 1.14, kA), x: lerp(0, -70, kA), y: lerp(0, -20, kA) }, A, 1 - mix) : '',
       ],
     };
   },
@@ -337,8 +345,8 @@ const shots = {
       `<rect x="0" y="1460" width="1080" height="460" fill="${V('#2a2624', 0.05, 0.4)}"/>`,
       glow(800, 1500, 520, '#ffa040', 0.3),
       car(560, 1480, 1.25, '#3a4a5a'),
-      man(380, 1700, 1.05, { ...NARR, bruise: true, pose: 'sit', arms: 'cheers', smile: true, closed: laugh > 0.4, nod: laugh * 1.5, lean: -4 }),
-      man(740, 1700, 1.05, { ...TYLER, pose: 'sit', arms: 'cheers', smirk: false, smile: true, closed: laugh > 0.5, nod: laugh * 1.5, lean: 5, bruise: true }),
+      man(380, 1700, 1.05, { ...NARR, bruise: true, pose: 'sit', sitLegs: 'ground', arms: 'cheers', smile: true, closed: laugh > 0.4, nod: laugh * 1.5, lean: -4 }),
+      man(740, 1700, 1.05, { ...TYLER, pose: 'sit', sitLegs: 'ground', arms: 'cheers', smirk: false, smile: true, closed: laugh > 0.5, nod: laugh * 1.5, lean: 5, bruise: true }),
       ...[[380, -4], [740, 5]].map(([x, ln]) => { const g = geo(x, 1700, 1.05, { pose: 'sit', nod: 0 }), hx = x + 160 * 1.05 * 0.84, hy = g.top + 40 * 1.05 - 130 * 1.05; return `<g transform="rotate(${ln} ${x} 1700)"><rect x="${hx - 11}" y="${hy - 95}" width="22" height="80" rx="8" fill="#6a4214" opacity="0.95"/><rect x="${hx - 5}" y="${hy - 125}" width="10" height="34" fill="#6a4214"/><rect x="${hx - 11}" y="${hy - 70}" width="22" height="26" fill="#e8d8a0" opacity="0.8"/></g>`; }),
       `<g opacity="${0.8 * ease(clamp((t - D - 1.1) / 0.3))}">${[[300, 1740], [330, 1760], [700, 1750], [760, 1770]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="14" ry="6" fill="#8a1a14"/>`).join('')}</g>`,
       grade('#ffa050', 0.25),
