@@ -275,7 +275,7 @@ const shots = {
       topShade(820, 0.45),
     ];
     const tb = Math.max(0, t - cut), kB = ease(tb / Math.max(0.1, T - cut)), boom = ease(clamp((t - D - 4.15) / 0.35)), fly = clamp((t - D - 4.15) / 1.4);
-    const bx = 700, by = 520;
+    const bx = 700, by = 900;
     const B = [
       `<rect width="1080" height="1920" fill="${grad([[0, '#050812'], [0.7, '#0e1a2a'], [1, '#1a2030']])}"/>`,
       (() => { reseed(4); let g = ''; for (let i = 0; i < 40; i++) g += `<circle cx="${rnd() * 1080}" cy="${rnd() * 700}" r="${rnd() < 0.1 ? 2.4 : 1.2}" fill="#fff" opacity="${0.3 + rnd() * 0.4}"/>`; return g; })(),
@@ -283,7 +283,7 @@ const shots = {
       ...[[0, 160, 600], [180, 140, 760], [900, 180, 640]].map(([x, w, h]) => `<rect x="${x}" y="${1500 - h}" width="${w}" height="${h}" fill="#141a26"/>`),
       // многоэтажка героя
       `<rect x="380" y="300" width="640" height="1300" fill="${V('#2a2e3a', 0.12, 0.35)}"/>`,
-      (() => { reseed(7); let g = ''; for (let r = 0; r < 16; r++) for (let c = 0; c < 6; c++) { const x = 410 + c * 102, y = 330 + r * 76, on = rnd() < 0.4; g += `<rect x="${x}" y="${y}" width="74" height="50" fill="${on ? '#f0c878' : '#1a2030'}" opacity="${on ? 0.85 : 1}"/>`; } return g; })(),
+      (() => { reseed(7); let g = ''; for (let r = 0; r < 16; r++) for (let c = 0; c < 6; c++) { const x = 410 + c * 102, y = 330 + r * 76, on = rnd() < 0.4; g += `<rect x="${x}" y="${y}" width="74" height="50" fill="${Math.abs(x + 37 - bx) < 60 && Math.abs(y + 25 - by) < 40 ? 'none' : on ? '#f0c878' : '#1a2030'}" opacity="${on ? 0.85 : 1}"/>`; } return g; })(),
       `<rect x="${bx - 50}" y="${by - 30}" width="104" height="60" fill="${boom > 0 ? '#ffd060' : '#f0c878'}"/>`,
       `<rect x="0" y="1560" width="1080" height="360" fill="#0e1016"/><rect x="0" y="1580" width="1080" height="10" fill="#3a3a40"/>`,
       // взрыв
@@ -324,7 +324,7 @@ const shots = {
         glow(560, 1100, 520, '#ff9a60', 0.15),
         man(560, 2400, 1.95, { ...TYLER, arms: dare > 0.5 ? 'pull' : 'down', lean: lerp(0, -4, dare), look: 0, nod: lerp(-1, 1.5, dare) * (1 + 0.3 * wave(t, 1.2)), blink: blink(t, 0.9), frown: lerp(0.15, -0.1, dare) }),
         // кулак героя входит снизу слева
-        fist > 0 ? `<g transform="translate(${lerp(-200, 170, fist)} ${lerp(2100, 1700, fist)}) rotate(-35)" filter="url(#soft)"><rect x="-60" y="0" width="150" height="400" rx="40" fill="${V('#dfe3e6', 0.15, 0.35)}"/><ellipse cx="15" cy="-10" rx="110" ry="100" fill="${R('#e0aa86', 0.15, 0.25)}"/>${[-50, -17, 17, 50].map((dx) => `<path d="M${dx},-100 q10,-12 22,0" stroke="#a87050" stroke-width="6" fill="none"/>`).join('')}</g>` : '',
+        fist > 0 ? `<g transform="translate(${lerp(-200, 230, fist)} ${lerp(1900, 1420, fist)}) rotate(-35) scale(1.25)" filter="url(#soft)"><rect x="-60" y="0" width="150" height="400" rx="40" fill="${V('#dfe3e6', 0.15, 0.35)}"/><ellipse cx="15" cy="-10" rx="110" ry="100" fill="${R('#e0aa86', 0.15, 0.25)}"/>${[-50, -17, 17, 50].map((dx) => `<path d="M${dx},-100 q10,-12 22,0" stroke="#a87050" stroke-width="6" fill="none"/>`).join('')}</g>` : '',
         grade('#ff9a60', 0.22),
         topShade(820, 0.55),
       ],
