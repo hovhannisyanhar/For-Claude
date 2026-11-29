@@ -329,7 +329,7 @@ const shots = {
         // мотель: длинное здание, двери с номерами, вывеска
         `<rect x="-20" y="900" width="1120" height="420" fill="${V('#5a4a44', 0.1, 0.35)}"/><rect x="-20" y="880" width="1120" height="30" fill="#3a2e2a"/>`,
         ...[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${30 + i * 180}" y="1040" width="90" height="270" fill="#2a1e1a"/><text x="${75 + i * 180}" y="1020" text-anchor="middle" font-family="Arial" font-weight="700" font-size="26" fill="#e8d8b0" opacity="0.7">${11 + i}</text><rect x="${130 + i * 180}" y="1060" width="60" height="70" fill="${i % 2 ? '#e8b060' : '#2a2a34'}" opacity="0.85"/>`),
-        neon(780, 820, 'MOTEL', '#ff5a7a', 110),
+        neon(840, 975, 'MOTEL', '#ff5a7a', 64),
         `<rect x="-20" y="1310" width="1120" height="630" fill="${V('#2a2a30', 0.05, 0.4)}"/>${[0, 1, 2, 3].map((i) => `<path d="M${80 + i * 300},1340 L${20 + i * 300},1600" stroke="#e8e0b0" stroke-width="8" opacity="0.35"/>`).join('')}`,
         policeCar(880, 1400, 0.7, t),
         // агент уводит покупателя
@@ -423,8 +423,7 @@ const shots = {
       // стена с полками бутылок, неон, гирлянда
       `<rect x="-20" y="720" width="1120" height="760" fill="${V('#3a2228', 0.05, 0.35)}"/>`,
       ...[880, 1010].map((y) => `<rect x="80" y="${y}" width="920" height="12" fill="#6a4a30"/>${[...Array(14)].map((_, i) => `<rect x="${100 + i * 64}" y="${y - 70 - (i % 3) * 10}" width="26" height="${70 + (i % 3) * 10}" rx="6" fill="${['#3a8a5a', '#c8783a', '#6a2a3a', '#d8c8a0'][i % 4]}" opacity="0.85"/>`).join('')}`),
-      neon(300, 780, 'BAR', '#ff4a8a', 90),
-      neon(800, 790, 'SALSA', '#4af0e0', 70),
+      `<rect x="120" y="1060" width="300" height="12" rx="6" fill="#ff4a8a"/>${glow(270, 1066, 260, '#ff4a8a', 0.35)}<rect x="660" y="1060" width="300" height="12" rx="6" fill="#4af0e0"/>${glow(810, 1066, 260, '#4af0e0', 0.3)}`,
       `<path d="M-20,680 Q270,740 540,690 T1100,700" stroke="#3a2a20" stroke-width="3" fill="none"/>${[...Array(12)].map((_, i) => { const x = i * 95, y = 690 + Math.sin(i * 1.1) * 25; return `<circle cx="${x}" cy="${y + 12}" r="9" fill="#ffd890"/>${glow(x, y + 12, 40, '#ffd890', 0.6)}`; }).join('')}`,
       `<rect x="-20" y="1460" width="1120" height="480" fill="${V('#2a1e1e', 0.05, 0.4)}"/><g filter="url(#blur8)"><ellipse cx="300" cy="1600" rx="220" ry="30" fill="#ff4a8a" opacity="0.2"/><ellipse cx="800" cy="1640" rx="220" ry="30" fill="#4af0e0" opacity="0.18"/></g>`,
       // бандиты и Тим
@@ -447,6 +446,7 @@ const shots = {
       // размытые ноги бандитов в глубине
       `<g filter="url(#blur8)" opacity="0.7"><rect x="760" y="1000" width="70" height="560" rx="25" fill="#3a3430"/><rect x="850" y="1000" width="70" height="560" rx="25" fill="#3a3430"/><rect x="560" y="1040" width="50" height="500" rx="20" fill="#1c1c22"/><rect x="530" y="1000" width="20" height="560" fill="#2a2018"/></g>`,
       `<rect x="-20" y="1520" width="1120" height="420" fill="${V('#2a1e1e', 0.05, 0.4)}"/><g filter="url(#blur8)"><ellipse cx="540" cy="1600" rx="320" ry="40" fill="#ff4a8a" opacity="0.18"/></g>`,
+      `<g transform="translate(0 150)">`,
       // бок Тима: пёстрая рубашка и брюки, рука вдоль тела, кулак сжат и дрожит
       `<path d="M-120,420 Q200,400 400,470 L420,1180 Q150,1210 -120,1180 Z" fill="${tropicalFill(2.4)}"/><path d="M-120,1150 Q150,1185 420,1150 L420,1200 Q150,1235 -120,1200 Z" fill="#0e3a38" opacity="0.6"/>`,
       `<path d="M-60,1190 L360,1190 L380,1940 L-40,1940 Z" fill="${V('#2c3038', 0.15, 0.3)}"/><path d="M150,1220 L160,1940" stroke="#1e2228" stroke-width="6"/>`,
@@ -455,6 +455,7 @@ const shots = {
       `<rect x="${478}" y="720" width="170" height="${300 - 20 * squeeze}" rx="80" fill="${V(TIM.skin, 0.12, 0.2)}"/>`,
       `<rect x="470" y="${945 - 20 * squeeze}" width="186" height="44" rx="14" fill="${GOLD}"/><rect x="536" y="${938 - 20 * squeeze}" width="54" height="58" rx="10" fill="#1a1a1a" stroke="${GOLD}" stroke-width="5"/>`,
       `<g transform="translate(563 ${1150 - 20 * squeeze}) scale(${1.38 - 0.05 * squeeze})" filter="url(#soft)"><rect x="-115" y="-110" width="230" height="150" rx="50" fill="${R(TIM.skin, 0.12, 0.2)}"/>${[-86, -29, 28, 85].map((dx) => `<rect x="${dx - 28}" y="-10" width="56" height="${120 + 6 * squeeze}" rx="26" fill="${V(TIM.skin, 0.12, 0.18)}" stroke="${shade(TIM.skin, -0.3)}" stroke-width="4"/><ellipse cx="${dx}" cy="6" rx="16" ry="9" fill="#fff" opacity="0.25"/>`).join('')}<g transform="rotate(-14)"><rect x="-130" y="-18" width="170" height="54" rx="27" fill="${V(shade(TIM.skin, -0.04), 0.15, 0.2)}" stroke="${shade(TIM.skin, -0.3)}" stroke-width="4"/><ellipse cx="18" cy="8" rx="20" ry="16" fill="#f0c8b0" opacity="0.8"/></g>${[-57, 0, 57].map((dx) => `<path d="M${dx},${50 + 4 * squeeze} L${dx},${100}" stroke="${shade(TIM.skin, -0.35)}" stroke-width="3" opacity="0.6"/>`).join('')}</g>`,
+      `</g>`,
       `</g>`,
       grade('#ff6a9a', 0.18),
       topShade(820, 0.5),
