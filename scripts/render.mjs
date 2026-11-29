@@ -65,7 +65,7 @@ execFileSync(
 if (!preview) {
 	// Громкость под соцсети: −14 LUFS, видео не перекодируется
 	const tmp = videoOut.replace(/\.mp4$/, '.norm.mp4');
-	execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', videoOut, '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', tmp]);
+	execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', videoOut, '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', tmp]);
 	fs.renameSync(tmp, videoOut);
 	// Музыка отдельным файлом (для монтажа в редакторе)
 	if (script.musicSeparate && sound?.music) {
