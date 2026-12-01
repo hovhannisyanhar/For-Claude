@@ -170,7 +170,7 @@ const shots = {
     // лифт в торце коридора
     const ex = vx, ew = 220, eh = 330, ey = 1170;
     const lift = `<rect x="${ex - ew / 2 - 30}" y="${ey - eh - 40}" width="${ew + 60}" height="${eh + 40}" fill="${V('#8a6a3a', 0.3, 0.3)}"/><rect x="${ex - ew / 2}" y="${ey - eh}" width="${ew}" height="${eh}" fill="${grad([[0, '#fff0c8'], [1, '#d8b070']])}"/>${glow(ex, ey - eh / 2, 260, '#ffe0a0', 0.6 * open)}` +
-      man(ex + 10, ey + 6 - step * 10, 0.62 + step * 0.06, { ...NICK, arms: 'down', look: -0.6, smirk: true, frown: 0.1, blink: blink(t, 1.3) }) +
+      man(ex + 10, ey + 2 - step * 6, 0.45 + step * 0.04, { ...NICK, arms: 'down', look: -0.6, smirk: true, frown: 0.1, blink: blink(t, 1.3) }) +
       `<rect x="${ex - ew / 2}" y="${ey - eh}" width="${ew / 2 * (1 - open)}" height="${eh}" fill="${V('#b89a62', 0.3, 0.2)}"/><rect x="${ex + ew / 2 * open}" y="${ey - eh}" width="${ew / 2 * (1 - open)}" height="${eh}" fill="${V('#a88a52', 0.3, 0.2)}"/><rect x="${ex - 40}" y="${ey - eh - 34}" width="80" height="26" rx="4" fill="#1a1210"/><text x="${ex}" y="${ey - eh - 14}" text-anchor="middle" font-family="Arial" font-weight="700" font-size="20" fill="#ff9a40">12</text>`;
     return {
       cam: { z: lerp(1.0, 1.06, k) + 0.04 * open, x: lerp(30, -20, k) + 30 * open, y: lerp(0, 10, k) },
