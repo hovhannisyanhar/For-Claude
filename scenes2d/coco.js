@@ -159,6 +159,53 @@ function skeleton(x, y, s, o = {}) {
   return `<g filter="url(#soft)"${tr}>${g}</g>`;
 }
 
+
+// инвалидное кресло (вид спереди) под сидящую фигуру: x — центр, y — уровень сиденья (ty сидящего)
+function wheelchair(x, y) {
+  const m = '#8a8e98', md = '#4a4e58', up = '#6a2a3a';
+  let g = '';
+  // большие колёса по бокам
+  [-1, 1].forEach((sd) => {
+    const cx = x + sd * 118, cy = y + 100;
+    g += `<ellipse cx="${cx}" cy="${cy}" rx="44" ry="170" fill="none" stroke="#1e1e24" stroke-width="20"/><ellipse cx="${cx}" cy="${cy}" rx="34" ry="152" fill="none" stroke="${m}" stroke-width="5"/>`;
+    for (let k = 0; k < 6; k++) g += `<path d="M${cx},${cy} L${cx + Math.cos(k * 1.047) * 30},${cy + Math.sin(k * 1.047) * 148}" stroke="${m}" stroke-width="2.5" opacity="0.8"/>`;
+    g += `<circle cx="${cx}" cy="${cy}" r="12" fill="${md}"/>`;
+  });
+  // спинка: стойки с ручками и обивка
+  [-1, 1].forEach((sd) => { g += `<path d="M${x + sd * 92},${y + 20} L${x + sd * 92},${y - 330} L${x + sd * 118},${y - 330}" stroke="${m}" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="${x + sd * 118 - (sd > 0 ? 0 : 30)}" y="${y - 340}" width="30" height="20" rx="8" fill="#1e1e24"/>`; });
+  g += `<rect x="${x - 88}" y="${y - 300}" width="176" height="290" rx="14" fill="${V(up, 0.2, 0.3)}"/>`;
+  // подлокотники
+  [-1, 1].forEach((sd) => { g += `<path d="M${x + sd * 96},${y - 90} L${x + sd * 96},${y + 10}" stroke="${m}" stroke-width="10"/><rect x="${x + sd * 112 - 34}" y="${y - 104}" width="68" height="18" rx="8" fill="#2a2a30"/>`; });
+  // сиденье
+  g += `<rect x="${x - 100}" y="${y - 14}" width="200" height="40" rx="10" fill="${V(up, 0.2, 0.3)}"/><rect x="${x - 104}" y="${y + 24}" width="208" height="10" rx="4" fill="${md}"/>`;
+  // трубки к подножкам, подножки и передние колёсики
+  [-1, 1].forEach((sd) => {
+    g += `<path d="M${x + sd * 86},${y + 30} L${x + sd * 76},${y + 250}" stroke="${m}" stroke-width="10" stroke-linecap="round"/>`;
+    g += `<rect x="${x + sd * 50 - 44}" y="${y + 244}" width="88" height="14" rx="4" fill="#2a2a30"/>`;
+    g += `<path d="M${x + sd * 100},${y + 30} L${x + sd * 100},${y + 268}" stroke="${m}" stroke-width="8"/><circle cx="${x + sd * 100}" cy="${y + 282}" r="18" fill="#1e1e24"/><circle cx="${x + sd * 100}" cy="${y + 282}" r="6" fill="${m}"/>`;
+  });
+  return g;
+}
+// мировые координаты точки гитары (локальные lx, ly — как в guitar())
+function gpt(gx, gy, gs, rot, lx, ly) { const a = rot * Math.PI / 180; return [gx + gs * (lx * Math.cos(a) - ly * Math.sin(a)), gy + gs * (lx * Math.sin(a) + ly * Math.cos(a))]; }
+// руки Мигеля на гитаре: одна зажимает гриф, другая бьёт по струнам у розетки (рисовать ПОСЛЕ гитары)
+function playArms(x, y, s, o, gx, gy, gs, rot, strum = 0) {
+  const p = { ...PROPS, ...o };
+  const { top, sl } = geo(x, y, s, o);
+  const sy = top + 40 * s, sw = 60 * s * 0.9, hr = 27 * s * (p.hand ?? 1);
+  const sleeve = V(o.shirt, 0.25, 0.2), skin = o.skin;
+  const [nx, ny] = gpt(gx, gy, gs, rot, 0, -300); // гриф
+  const [bx, by] = gpt(gx, gy, gs, rot, 8 * strum, 62); // между розеткой и подставкой
+  const lsx = x - 96 * s * sl, rsx = x + 96 * s * sl;
+  // правая (от зрителя) рука — к грифу: локоть вниз и наружу
+  let g = `<path d="M${rsx},${sy} Q${rsx + 70 * s},${sy + 170 * s} ${nx - 6 * s},${ny + 10 * s}" stroke="${sleeve}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`;
+  g += `<circle cx="${nx}" cy="${ny}" r="${hr}" fill="${R(skin)}"/>` + [0, 1, 2].map((k) => `<ellipse cx="${nx - 10 * s + k * 9 * s}" cy="${ny - hr * 0.75}" rx="${7 * s}" ry="${10 * s}" fill="${shade(skin, -0.05)}"/>`).join('');
+  // левая рука — по струнам: предплечье лежит на корпусе
+  g += `<path d="M${lsx},${sy} Q${lsx - 60 * s},${sy + 150 * s} ${bx - 30 * s},${by - 30 * s}" stroke="${sleeve}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`;
+  g += `<circle cx="${bx}" cy="${by}" r="${hr}" fill="${R(skin)}"/><path d="M${bx + hr * 0.4},${by + hr * 0.6} l${8 * s},${12 * s}" stroke="${shade(skin, -0.1)}" stroke-width="${9 * s}" stroke-linecap="round"/>`;
+  return g;
+}
+
 // ---------- предметы и окружение ----------
 function marigold(x, y, r, t = 0, ph = 0) {
   let g = '';
@@ -260,14 +307,16 @@ const shots = {
         `<rect x="-40" y="1250" width="1160" height="700" fill="${V('#8a4a3a', 0.1, 0.35)}"/><rect x="-40" y="1236" width="1160" height="22" fill="#6a3426"/>`,
         `<rect x="-40" y="1330" width="460" height="640" fill="${V('#c8805a', 0.1, 0.35)}"/>`,
         `<rect x="60" y="1400" width="280" height="220" fill="${grad([[0, '#ffd890'], [1, '#e8a050']])}"/>${glow(200, 1510, 260, '#ffc870', 0.5)}`,
-        `<g>${human(150, 1640, 0.42, { ...ABU, arms: 'raise', look: 0.6, frown: 0.7 + 0.2 * wave(t, 1), blink: blink(t, 0.6) })}<path d="M${150 + 210 * 0.42 * 0.86},${1640 - 600 * 0.42 + wave(t, 2) * 6} l40,-20 l14,18 l-40,22 Z" fill="#5a3a2a"/></g>`,
-        `<rect x="52" y="1392" width="296" height="236" fill="none" stroke="#5a2a1e" stroke-width="16"/><rect x="194" y="1400" width="12" height="220" fill="#5a2a1e"/>`,
+        // абуэлита в окне (обрезана рамой), грозит розовым тапком
+        (def(`<clipPath id="win1"><rect x="60" y="1400" width="280" height="220"/></clipPath>`), `<g clip-path="url(#win1)">${human(190, 1745, 0.42, { ...ABU, arms: 'raise', look: 0.6, frown: 0.7 + 0.2 * wave(t, 1), blink: blink(t, 0.6) })}<g transform="rotate(${-30 + wave(t, 2) * 12} 264 1448)"><ellipse cx="264" cy="1436" rx="16" ry="34" fill="#e86a9a"/><path d="M252,1426 q12,-14 24,0" stroke="#fff" stroke-width="6" fill="none"/></g></g>`),
+        `<rect x="52" y="1392" width="296" height="236" fill="none" stroke="#5a2a1e" stroke-width="16"/>`,
         picado(-40, 1300, 500, 1290, 8, t, 20, 0.6, 3),
         marigoldBed(1830, 12, 5, t, 0.9),
         // Мигель крупно
         floorShadow(600, 1780, 180),
-        human(600, 1780, 1.05, { ...MIG, arms: 'hold', look: lookSide, frown: lerp(-0.1, 0.35, choose), worried: choose > 0.4, blink: blink(t, 0.4), nod: wave(t, 0.3) * 0.4 }),
+        human(600, 1780, 1.05, { ...MIG, arms: 'hold', hand: 0.01, look: lookSide, frown: lerp(-0.1, 0.35, choose), worried: choose > 0.4, blink: blink(t, 0.4), nod: wave(t, 0.3) * 0.4 }),
         guitar(610, 1530, 0.8, 60, '#c87a3a'),
+        playArms(600, 1780, 1.05, MIG, 610, 1530, 0.8, 60, wave(t, 1.6)),
         grade('#ff9a50', 0.2),
         topShade(820, 0.45),
       ],
@@ -297,9 +346,9 @@ const shots = {
         // ящик и Мигель
         `<rect x="380" y="1520" width="320" height="200" fill="${V('#8a5a30', 0.15, 0.3)}"/><path d="M380,1580 L700,1580 M380,1650 L700,1650" stroke="#5a3a1a" stroke-width="5"/>`,
         floorShadow(540, 1730, 220),
-        human(540, 1530, 0.95, { ...MIG, pose: 'sit', sitLegs: true, shin: 160, shoes: '#c8c0b0', arms: 'hold', look: lerp(-0.3, 1, scare), lookUp: lerp(0.3, -0.5, scare), frown: lerp(-0.2, 0.4, scare), worried: scare > 0.4, open: 0.6 * scare, smile: false, blink: blink(t, 0.8), nod: wave(t, 0.5) * 0.4 + (scare > 0.5 ? 0 : wave(t, 1.1) * 0.6) }),
-        guitar(560, 1470 + strum * 0.2, 0.68, 62, '#b88a4a'),
-        `<circle cx="${590 + strum}" cy="${1500}" r="18" fill="${R('#b87a52')}"/>`,
+        human(540, 1530, 0.95, { ...MIG, pose: 'sit', sitLegs: true, shin: 160, shoes: '#c8c0b0', arms: 'hold', hand: 0.01, look: lerp(-0.3, 1, scare), lookUp: lerp(0.3, -0.5, scare), frown: lerp(-0.2, 0.4, scare), worried: scare > 0.4, open: 0.6 * scare, smile: false, blink: blink(t, 0.8), nod: wave(t, 0.5) * 0.4 + (scare > 0.5 ? 0 : wave(t, 1.1) * 0.6) }),
+        guitar(560, 1470, 0.68, 62, '#b88a4a'),
+        playArms(540, 1530, 0.95, { ...MIG, pose: 'sit' }, 560, 1470, 0.68, 62, strum / 8),
         glow(540, 1300, 520, '#ffb060', 0.22),
         grade('#ff9a50', 0.22),
         topShade(820, 0.5),
@@ -355,15 +404,14 @@ const shots = {
         picado(-40, 520, 1120, 500, 12, t, 20, 0.5, 1),
         `<rect x="-40" y="1500" width="1160" height="460" fill="${grad([[0, '#5a3420'], [1, '#2a1a10']])}"/>`,
         // кресло-коляска
-        `<circle cx="760" cy="1560" r="190" fill="none" stroke="#3a3a40" stroke-width="18"/><circle cx="760" cy="1560" r="170" fill="none" stroke="#6a6a70" stroke-width="5"/>${[...Array(8)].map((_, i) => `<path d="M760,1560 l${Math.cos(i * 0.785) * 170},${Math.sin(i * 0.785) * 170}" stroke="#7a7a80" stroke-width="3"/>`).join('')}`,
-        `<rect x="560" y="1280" width="300" height="40" rx="10" fill="#6a2a3a"/><rect x="820" y="1000" width="40" height="320" rx="10" fill="#6a2a3a"/>`,
+        wheelchair(700, 1320),
         human(700, 1320, 1.0, { ...COCO, pose: 'sit', sitLegs: true, shin: 200, shoes: '#3a2a2a', arms: 'table', look: lerp(-0.6, 0.5, lost), lookUp: lerp(0, 0.4, lost), closed: lost < 0.2 && blink(t, 0.5), squint: true, blink: blink(t, 0.5) }),
         // фото на коленях
         `<g transform="rotate(-8 700 1350)"><rect x="640" y="1300" width="120" height="96" fill="#e8dcc0"/><rect x="648" y="1308" width="104" height="72" fill="#8a7a62"/><circle cx="680" cy="1330" r="10" fill="#4a3a2e"/><circle cx="720" cy="1330" r="10" fill="#4a3a2e"/></g>`,
         // Мигель рядом на табурете, держит её руку
-        `<rect x="320" y="1530" width="200" height="30" fill="#7a4a2a"/><rect x="340" y="1560" width="20" height="300" fill="#5a3a1a"/><rect x="480" y="1560" width="20" height="300" fill="#5a3a1a"/>`,
-        human(420, 1530, 0.92, { ...MIG, pose: 'sit', sitLegs: true, shin: 160, shoes: '#c8c0b0', arms: 'down', look: 1, lookUp: lerp(0.4, -0.3, lost), frown: lerp(-0.2, 0.3, lost), worried: lost > 0.4, blink: blink(t, 1.4), nod: wave(t, 0.4) * 0.4 + lost * 1.5 }),
-        `<path d="M500,1405 Q560,1420 600,1350" stroke="${V('#b8242c', 0.2, 0.2)}" stroke-width="44" fill="none" stroke-linecap="round"/><circle cx="610" cy="1340" r="24" fill="${R('#b87a52')}"/><circle cx="635" cy="1335" r="20" fill="${R('#b88a68')}"/>`,
+        `<rect x="370" y="1530" width="200" height="30" fill="#7a4a2a"/><rect x="390" y="1560" width="20" height="300" fill="#5a3a1a"/><rect x="530" y="1560" width="20" height="300" fill="#5a3a1a"/>`,
+        // правая рука Мигеля вытянута к руке Коко (arms: 'point'), левая лежит вдоль тела
+        human(470, 1530, 0.92, { ...MIG, pose: 'sit', sitLegs: true, shin: 160, shoes: '#c8c0b0', arms: 'point', look: 1, lookUp: lerp(0.4, -0.3, lost), frown: lerp(-0.2, 0.3, lost), worried: lost > 0.4, blink: blink(t, 1.4), nod: wave(t, 0.4) * 0.4 + lost * 1.5 }),
         glow(450, 1000, 700, '#ffc070', 0.25),
         grade('#ffa060', 0.25),
         topShade(760, 0.45),
@@ -509,7 +557,6 @@ const shots = {
       statuette(400, 1360, 1.6), statuette(680, 1360, 1.6),
       marigoldBed(1420, 10, 9, t, 1.1),
       [140, 940].map((cx, i) => candle(cx, 1440, 1.1, t, i)).join(''),
-      `<circle cx="${540}" cy="${1000}" r="${300 * kB}" fill="none" stroke="#ffe0a0" stroke-width="3" opacity="${0.4 * (1 - kB)}"/>`,
       grade('#ffa060', 0.25),
       topShade(820, 0.45),
     ];
@@ -537,9 +584,9 @@ const shots = {
         `<path d="M600,1270 L1120,1280" stroke="#ffd0a0" stroke-width="5" opacity="0.6"/>`,
         petalBridge(t, 380, 2000, 1100, 120, 1260, 160, 8, 200),
         floorShadow(560, 1880, 200),
-        human(560, 1880, 1.25, { ...MIG, arms: 'down', look: lerp(-0.8, 0.9, turn), lookUp: 0.2, frown: lerp(0.4, 0.1, turn), worried: turn < 0.5, bones: 0.6, blink: blink(t, 0.6), nod: wave(t, 0.3) * 0.4 }),
-        guitar(720, 1680, 0.7, 14, '#c87a3a'),
-        `<circle cx="${560 + 128 * 1.25 * 0.82}" cy="${1880 - (210 * 0.95) * 1.25 - 10}" r="${27 * 1.25 * 0.82}" fill="${R('#b87a52')}"/>`,
+        human(560, 1880, 1.25, { ...MIG, arms: 'hold', hand: 0.01, look: lerp(-0.8, 0.9, turn), lookUp: 0.2, frown: lerp(0.4, 0.1, turn), worried: turn < 0.5, bones: 0.6, blink: blink(t, 0.6), nod: wave(t, 0.3) * 0.4 }),
+        guitar(580, 1620, 0.85, 58, '#c87a3a'),
+        playArms(560, 1880, 1.25, MIG, 580, 1620, 0.85, 58, 0),
         (() => { reseed(61); let g = ''; for (let i = 0; i < 30; i++) { const kk = (rnd() + t * 0.15) % 1; g += `<circle cx="${rnd() * 1080 + wave(t, 0.3, i) * 30}" cy="${lerp(900, 1900, kk)}" r="${3 + rnd() * 4}" fill="#ffb030" opacity="${0.7 * (1 - kk)}"/>`; } return g; })(),
         grade('#ff9a70', 0.2),
         topShade(820, 0.45),
