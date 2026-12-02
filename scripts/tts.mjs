@@ -150,6 +150,15 @@ for (const [i, sc] of script.scenes.entries()) {
 	console.log(`${duration.toFixed(1)} с`);
 }
 
+// на экран идут слова voice: если ttsText отличается (ударения, «Аймакс» вместо IMAX), а число слов то же — подставить слова voice
+const tagless = (t) => t.replace(/\[[^\]]*\]/g, ' ').split(/\s+/).filter(Boolean);
+out.scenes.forEach((e, i) => {
+	const sc = script.scenes[i];
+	if (!sc?.ttsText || !e.words) return;
+	const v = tagless(sc.voice);
+	if (v.length === e.words.length) e.words = e.words.map((w, k) => ({...w, text: v[k]}));
+});
+
 writeJson(P.manifest, out);
 const total = out.scenes.reduce((a, s) => a + s.duration, 0);
 console.log(`\nГотово: ${out.scenes.length} сцен, ~${total.toFixed(1)} с речи → ${path.relative(process.cwd(), P.manifest)}`);
