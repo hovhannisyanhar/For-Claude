@@ -206,6 +206,39 @@ function playArms(x, y, s, o, gx, gy, gs, rot, strum = 0) {
   return g;
 }
 
+
+// Мигель играет: гитара почти горизонтально на бедре (гриф вправо-вверх), правая рука героя (слева в кадре)
+// лежит предплечьем на корпусе, кисть у розетки; левая (справа в кадре) снизу обхватывает гриф. Рисовать ПОСЛЕ фигуры.
+function guitarPlay(x, y, s, o, strum = 0) {
+  const p = { ...PROPS, ...o };
+  const { top, ty, sl } = geo(x, y, s, o);
+  const sit = o.pose === 'sit';
+  const gs = 0.5 * s, rot = 70;
+  // центр нижней деки (локально 0,90) — у бедра, чуть левее середины
+  const tx = x - 34 * s, tyy = sit ? ty - 34 * s : ty - 6 * s;
+  const a = rot * Math.PI / 180;
+  const gx = tx - gs * (-90 * Math.sin(a)), gy = tyy - gs * (90 * Math.cos(a));
+  const P = (lx, ly) => gpt(gx, gy, gs, rot, lx, ly);
+  const sy = top + 40 * s, sw = 52 * s, hr = 25 * s * (p.hand ?? 1);
+  const sleeve = V(o.shirt, 0.25, 0.2), skin = o.skin, knuckle = shade(skin, -0.12);
+  let g = guitar(gx, gy, gs, rot, '#c87a3a');
+  // левая рука героя (справа в кадре): плечо → локоть вниз → кисть под грифом
+  const rsx = x + 92 * s * sl;
+  const [nx, ny] = P(16, -330); // точка под грифом (сторона ладони)
+  const [fx0, fy0] = P(-16, -350), [fx1, fy1] = P(-16, -310); // кончики пальцев сверху грифа
+  g += `<path d="M${rsx},${sy} Q${rsx + 40 * s},${sy + 190 * s} ${nx},${ny + 6 * s}" stroke="${sleeve}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`;
+  g += `<circle cx="${nx}" cy="${ny}" r="${hr}" fill="${R(skin)}"/>`;
+  for (let k = 0; k < 4; k++) { const fx = lerp(fx0, fx1, k / 3), fy = lerp(fy0, fy1, k / 3); g += `<path d="M${lerp(nx, fx, 0.4)},${lerp(ny, fy, 0.4)} L${fx},${fy}" stroke="${knuckle}" stroke-width="${10 * s}" stroke-linecap="round"/>`; }
+  // правая рука героя (слева в кадре): плечо → локоть над верхним краем нижней деки → кисть у розетки
+  const lsx = x - 92 * s * sl;
+  const [ex, ey] = P(-150, 110);
+  const [hx, hy] = P(-6 + strum * 16, 30);
+  g += `<path d="M${lsx},${sy} Q${lsx - 30 * s},${(sy + ey) / 2} ${ex},${ey}" stroke="${sleeve}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`;
+  g += `<path d="M${ex},${ey} L${hx - 8 * s},${hy - 4 * s}" stroke="${sleeve}" stroke-width="${sw * 0.92}" fill="none" stroke-linecap="round"/>`;
+  g += `<circle cx="${hx}" cy="${hy}" r="${hr}" fill="${R(skin)}"/><path d="M${hx + 6 * s},${hy + hr * 0.5} l${10 * s},${14 * s}" stroke="${knuckle}" stroke-width="${9 * s}" stroke-linecap="round"/>`;
+  return g;
+}
+
 // ---------- предметы и окружение ----------
 function marigold(x, y, r, t = 0, ph = 0) {
   let g = '';
@@ -315,8 +348,7 @@ const shots = {
         // Мигель крупно
         floorShadow(600, 1780, 180),
         human(600, 1780, 1.05, { ...MIG, arms: 'hold', hand: 0.01, look: lookSide, frown: lerp(-0.1, 0.35, choose), worried: choose > 0.4, blink: blink(t, 0.4), nod: wave(t, 0.3) * 0.4 }),
-        guitar(610, 1530, 0.8, 60, '#c87a3a'),
-        playArms(600, 1780, 1.05, MIG, 610, 1530, 0.8, 60, wave(t, 1.6)),
+        guitarPlay(600, 1780, 1.05, MIG, wave(t, 1.6)),
         grade('#ff9a50', 0.2),
         topShade(820, 0.45),
       ],
@@ -347,8 +379,7 @@ const shots = {
         `<rect x="380" y="1520" width="320" height="200" fill="${V('#8a5a30', 0.15, 0.3)}"/><path d="M380,1580 L700,1580 M380,1650 L700,1650" stroke="#5a3a1a" stroke-width="5"/>`,
         floorShadow(540, 1730, 220),
         human(540, 1530, 0.95, { ...MIG, pose: 'sit', sitLegs: true, shin: 160, shoes: '#c8c0b0', arms: 'hold', hand: 0.01, look: lerp(-0.3, 1, scare), lookUp: lerp(0.3, -0.5, scare), frown: lerp(-0.2, 0.4, scare), worried: scare > 0.4, open: 0.6 * scare, smile: false, blink: blink(t, 0.8), nod: wave(t, 0.5) * 0.4 + (scare > 0.5 ? 0 : wave(t, 1.1) * 0.6) }),
-        guitar(560, 1470, 0.68, 62, '#b88a4a'),
-        playArms(540, 1530, 0.95, { ...MIG, pose: 'sit' }, 560, 1470, 0.68, 62, strum / 8),
+        guitarPlay(540, 1530, 0.95, { ...MIG, pose: 'sit' }, strum / 8),
         glow(540, 1300, 520, '#ffb060', 0.22),
         grade('#ff9a50', 0.22),
         topShade(820, 0.5),
@@ -585,8 +616,7 @@ const shots = {
         petalBridge(t, 380, 2000, 1100, 120, 1260, 160, 8, 200),
         floorShadow(560, 1880, 200),
         human(560, 1880, 1.25, { ...MIG, arms: 'hold', hand: 0.01, look: lerp(-0.8, 0.9, turn), lookUp: 0.2, frown: lerp(0.4, 0.1, turn), worried: turn < 0.5, bones: 0.6, blink: blink(t, 0.6), nod: wave(t, 0.3) * 0.4 }),
-        guitar(580, 1620, 0.85, 58, '#c87a3a'),
-        playArms(560, 1880, 1.25, MIG, 580, 1620, 0.85, 58, 0),
+        guitarPlay(560, 1880, 1.25, MIG, 0),
         (() => { reseed(61); let g = ''; for (let i = 0; i < 30; i++) { const kk = (rnd() + t * 0.15) % 1; g += `<circle cx="${rnd() * 1080 + wave(t, 0.3, i) * 30}" cy="${lerp(900, 1900, kk)}" r="${3 + rnd() * 4}" fill="#ffb030" opacity="${0.7 * (1 - kk)}"/>`; } return g; })(),
         grade('#ff9a70', 0.2),
         topShade(820, 0.45),
