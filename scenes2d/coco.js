@@ -454,8 +454,8 @@ const shots = {
   //    на «трогает» — вспышка, лепестки взлетают; на «скелетов» вокруг проходят скелеты, Мигель в ужасе.
   //    Пасхалка: табличка у склепа «kinoplot.film».
   crypt(t, T) {
-    const k = ease(t / T), touch = at(1.2), flash = clamp(1 - Math.abs(t - touch - 0.3) / 0.35), after = ease(clamp((t - touch - 0.2) / 0.6));
-    const sk = ease(clamp((t - at(3.4)) / 0.9)), walk = t * 1.2;
+    const k = ease(t / T), touch = at(1.7), flash = clamp(1 - Math.abs(t - touch - 0.3) / 0.35), after = ease(clamp((t - touch - 0.2) / 0.6));
+    const sk = ease(clamp((t - at(3.9)) / 0.9)), walk = t * 1.2;
     return {
       cam: { z: lerp(1.0, 1.06, k) + 0.06 * after, x: lerp(20, -20, k), y: lerp(-10, -30, k) },
       els: [
