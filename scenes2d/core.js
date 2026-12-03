@@ -101,7 +101,7 @@ export function person(x, y, s, o) {
   }
   // руки
   const sy = top + 40 * s;
-  const hand = (hx, hy) => `<circle cx="${hx}" cy="${hy}" r="${27 * s * (o.hand ?? 1)}" fill="${R(skin)}"/>`;
+  const hand = (hx, hy) => `<circle cx="${hx}" cy="${hy}" r="${27 * s * (o.hand ?? 1)}" fill="${o.glove ? R(o.glove, 0.35, 0.2) : R(skin)}"/>`; // glove: цвет перчаток («Лучшее предложение»)
   const sleeve = (sx, ex, ey, hx, hy) => `<path d="M${sx},${sy} Q${ex},${ey} ${hx},${hy}" stroke="${V(o.robe || sh, 0.25, 0.2)}" stroke-width="${60 * s}" fill="none" stroke-linecap="round"/>`;
   const arm = (side) => {
     const sx = x + side * 108 * s, mode = o.arms || 'down';
