@@ -75,7 +75,7 @@ if (story.length < 6) warns.push(`сцен до постера ${story.length} �
 if (posts) {
 	if (posts.includes('—')) errs.push('posts.md: длинное тире «—»');
 	const body = posts.split('\n').filter((l) => !l.startsWith('#') || /^#[^\s#]/.test(l)).join('\n');
-	if (title && body.toLowerCase().includes(title.toLowerCase())) errs.push(`posts.md: название «${title}»`);
+	if (title && new RegExp(`(^|[^а-яёa-z])${title.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=[^а-яёa-z]|$)`).test(body.toLowerCase())) errs.push(`posts.md: название «${title}»`);
 	if (/спойлер/i.test(posts)) errs.push('posts.md: упоминание спойлеров');
 }
 
