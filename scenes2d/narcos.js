@@ -301,7 +301,7 @@ const shots = {
   airport(t, T) {
     const k = io(t / T), tuck = io((t - at(0.4)) / 0.9), walk = io((t - at(1.4)) / 2.6), push = io((t - at(4.4)) / 2.0);
     const down = io((t - at(1.4)) / 2.0), fwd = io((t - at(3.4)) / 1.4);
-    const sx = lerp(lerp(905, 700, down), 560, fwd), sy = lerp(lerp(1000, 1400, down), 1560, fwd);
+    const sx = lerp(lerp(912, 700, down), 560, fwd), sy = lerp(lerp(1066, 1400, down), 1560, fwd);
     return {
       cam: { z: 1 + push * 0.55, x: push * 10, y: -push * 420 },
       els: [
@@ -313,10 +313,10 @@ const shots = {
         `<rect x="-400" y="1100" width="1880" height="1000" fill="${grad([[0, '#fff', 0.15], [0.3, '#fff', 0]])}"/>`,
         ...[0, 1, 2, 3].map((i) => `<rect x="${-200 + i * 420}" y="1420" width="200" height="12" fill="#f0d060" opacity="0.7"/>`),
         airliner(600, 1160, 0.9),
-        airstair(905, 1000, 700, 1400),
+        airstair(912, 1066, 700, 1400),
         floorShadow(sx, sy, 70, 0.35),
-        man(sx, sy, lerp(0.5, 0.62, fwd), { ...MURPHY, arms: 'hold', step: (down > 0 && down < 1) || (fwd > 0 && fwd < 1) ? Math.sin(t * 7) : 0, look: lerp(-0.5, push > 0.5 ? 0.4 : -0.6, push), squint: true, frown: lerp(0.3, 0.6, push), blink: blink(t, 0.5) }),
-        `<rect x="${sx - 52}" y="${sy - 300}" width="104" height="56" rx="12" fill="${V('#5a3a24', 0.2, 0.3)}"/>`,
+        man(sx, sy, lerp(lerp(0.4, 0.5, down), 0.62, fwd), { ...MURPHY, arms: 'hold', step: (down > 0 && down < 1) || (fwd > 0 && fwd < 1) ? Math.sin(t * 7) : 0, look: lerp(-0.5, push > 0.5 ? 0.4 : -0.6, push), squint: true, frown: lerp(0.3, 0.6, push), blink: blink(t, 0.5) }),
+        bagAt(sx, sy, lerp(lerp(0.4, 0.5, down), 0.62, fwd), MURPHY),
         // шлагбаум и полицейский на переднем плане
         barrier(160, 1760, 0.9, 0),
         floorShadow(250, 1960, 160),
@@ -512,6 +512,8 @@ const shots = {
 };
 
 function gunAt(x, y, s, o) { const g = geo(x, y, s, o), hx = x + 210 * s * g.sl, hy = g.sy - 40 * s; return `<g transform="translate(${hx} ${hy})"><rect x="-6" y="-${24 * s}" width="${90 * s}" height="${28 * s}" rx="${5 * s}" fill="#1a1a1c"/><rect x="${4 * s}" y="0" width="${26 * s}" height="${42 * s}" rx="${4 * s}" fill="#1a1a1c"/><circle cx="0" cy="0" r="${22 * s * 0.72}" fill="${R(o.skin)}"/></g>`; }
+// дорожная сумка в руках у пояса (arms: 'hold'), ниже лица
+function bagAt(x, y, s, o) { const g = geo(x, y, s, o), by = g.sy + 170 * s; return `<g filter="url(#soft)"><path d="M${x - 50 * s},${by - 20 * s} Q${x},${by - 80 * s} ${x + 50 * s},${by - 20 * s}" stroke="#3a2414" stroke-width="${8 * s}" fill="none"/><rect x="${x - 110 * s}" y="${by - 24 * s}" width="${220 * s}" height="${110 * s}" rx="${22 * s}" fill="${V('#6a4428', 0.2, 0.3)}"/><rect x="${x - 110 * s}" y="${by + 20 * s}" width="${220 * s}" height="${8 * s}" fill="#3a2414"/></g>${[-1, 1].map((sd) => `<circle cx="${x + sd * 40 * s}" cy="${by - 6 * s}" r="${27 * s * 0.72}" fill="${R(o.skin)}"/>`).join('')}`; }
 function heatHaze(t) { let g = ''; for (let i = 0; i < 4; i++) g += `<path d="M-100,${1120 + i * 26} Q${270 + wave(t, 0.6, i) * 40},${1110 + i * 26} 540,${1120 + i * 26} T1180,${1120 + i * 26}" stroke="#fff" stroke-width="3" opacity="0.12" fill="none"/>`; return g; }
 
 run(shots);
