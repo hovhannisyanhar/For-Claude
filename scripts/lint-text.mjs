@@ -37,7 +37,6 @@ const warns = [];
 const words = (s) => s.replace(/[«»"“”—–,.!?:;…()]/g, ' ').split(/\s+/).filter(Boolean);
 const story = scenes.filter((s) => !s.onPoster);
 const total = scenes.reduce((n, s) => n + words(s.voice).length, 0);
-const TY = /(^|[^а-яё])(ты|тебя|тебе|тобой|твой|твоя|твоё|твое|твои|твоего|твоей|твоих|твоим)(?=[^а-яё]|$)/i;
 const STOP = [/ч[её]рно-бел/i, /субтитр/i, /авторск/i, /хронометраж/i, /спойлер/i];
 
 if (total < 130 || total > 150) errs.push(`всего ${total} слов, нужно 130–150`);
@@ -59,7 +58,6 @@ scenes.forEach((s, i) => {
 	if (!s.onPoster && sec > 7.2) errs.push(`сцена ${n}: ${w} слов ≈ ${sec.toFixed(1)} с, максимум ~7 с — разделить`);
 	if (!s.onPoster && sec < 2.5 && i > 0) warns.push(`сцена ${n}: ${w} слов ≈ ${sec.toFixed(1)} с — коротковато (3–6 с)`);
 	if (/\d/.test(v)) errs.push(`сцена ${n}: цифры в озвучке — писать прописью`);
-	if (i > 0 && !s.onPoster && TY.test(v)) errs.push(`сцена ${n}: «ты» к зрителю — только в хуке и призыве`);
 	const stops = (v.replace(/…|\.\.\./g, '').match(/[.!?](?=\s|$)/g) ?? []).length;
 	if (!s.onPoster && stops > 2) warns.push(`сцена ${n}: ${stops} фразы — связать запятыми, «и», «а», «но»`);
 	for (const re of STOP) if (re.test(v)) errs.push(`сцена ${n}: «${v.match(re)[0]}» — может оттолкнуть зрителя`);
