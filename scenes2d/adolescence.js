@@ -199,29 +199,59 @@ function emmy(x, y, s, shine = 1) {
 const shots = {
   // 1. Спальня, 6:00: Эдди спит, по стене ползут отсветы мигалок, он распахивает глаза и садится в постели
   bedroom(t, T) {
-    const k = ease(t / T), up = io((t - D - 2.2) / 0.8), wake = t > D + 1.5;
-    const b = siren(t, 1.6), fa = flashA(t, 1.6);
-    const sx = 600, sy = 1500, s = 1.6;
+    // Схема кадра (вид от изножья кровати, ночь):
+    //  стена → окно со шторами справа (x 640–980, y 380–900) → пятно мигалки ползёт по стене
+    //  → изголовье (x 90–800, y 960–1230) → подушки → Эдди → одеяло → торец матраса, ножки, пол
+    //  тумба справа у изножья (x 830–1010, y 1150–1500) с часами 6:00 и стаканом, стоит на полу (y 1640)
+    //  Эдди лежит (видна голова, одеяло до подбородка) → «шесть утра» открывает глаза → «полиция пришла» садится, одеяло у пояса
+    const k = ease(t / T), up = io((t - D - 2.2) / 0.9), wake = t > D + 1.55;
+    const b = siren(t, 1.6), fa = flashA(t, 1.6), sc = b ? '#3a6aff' : '#ff3a4a';
+    const ex = 330, s = 1.5;
+    const ey = lerp(1611, 1430, up);              // низ фигуры (сидя)
+    const g = geo(ex, ey, s, { ...EDDIE, pose: 'sit', torso: 0.95 });
+    const chin = g.headY + g.hr * 1.05;
+    const cover = lerp(chin - 6, 1385, up);         // верхний край одеяла
+    const FL = 1640;                                // линия пола
+    // трапеция верха матраса: у изголовья (y 1200) x 120–770, у изножья (y 1500) x 40–860
+    const mat = (y) => { const q = (y - 1200) / 300; return [lerp(120, 40, q), lerp(770, 860, q)]; };
+    const [cl, cr] = mat(cover);
+    const patchX = lerp(-150, 420, (t * 0.35) % 1);
     return {
-      cam: { z: lerp(1.0, 1.1, k), y: lerp(0, 40, k) },
+      cam: { z: lerp(1.0, 1.1, k), x: lerp(0, 40, k), y: lerp(0, 20, k) },
       els: [
-        `<rect width="1080" height="1920" fill="${grad([[0, '#0c1018'], [1, '#141a26']])}"/>`,
-        // окно со шторами справа
-        `<rect x="640" y="380" width="360" height="560" fill="#0a1424"/><rect x="640" y="380" width="360" height="560" fill="${b ? '#2a5aff' : '#ff2a3a'}" opacity="${0.35 * fa}"/>`,
-        `<rect x="636" y="376" width="368" height="10" fill="#3a3e4a"/><rect x="815" y="380" width="10" height="560" fill="#2a2e38"/><rect x="640" y="655" width="360" height="10" fill="#2a2e38"/>`,
-        `<path d="M600,360 Q640,650 620,960 L700,960 Q690,650 720,360 Z" fill="${V('#3a4256', 0.15, 0.35)}"/><path d="M920,360 Q950,650 930,960 L1040,960 Q1010,650 1040,360 Z" fill="${V('#3a4256', 0.15, 0.35)}"/>`,
-        // отсветы мигалок, ползущие по стене
-        `<path d="M${lerp(-200, 500, (t * 0.5) % 1)},300 l260,0 l-120,900 l-260,0 Z" fill="${b ? '#3a6aff' : '#ff3a4a'}" opacity="${0.18 * fa}" style="mix-blend-mode:screen"/>`,
+        // стена и потолочный угол
+        `<rect width="1080" height="1920" fill="${grad([[0, '#0a0e16'], [0.5, '#121a28'], [1, '#161e2c']])}"/>`,
+        `<rect x="0" y="0" width="1080" height="240" fill="#080b12"/>`,
+        // пятно мигалки: проекция окна ползёт по стене
+        `<g opacity="${0.22 * fa}" style="mix-blend-mode:screen"><path d="M${patchX},420 l300,-40 l-30,520 l-300,40 Z" fill="${sc}"/><path d="M${patchX + 150},400 l-30,520" stroke="#0a0e16" stroke-width="16"/><path d="M${patchX - 15},670 l300,-40" stroke="#0a0e16" stroke-width="16"/></g>`,
+        // окно
+        `<rect x="660" y="390" width="300" height="500" fill="#0a1424"/><rect x="660" y="390" width="300" height="500" fill="${sc}" opacity="${0.4 * fa}"/>`,
+        `<rect x="652" y="382" width="316" height="516" fill="none" stroke="#3a3e4a" stroke-width="14"/><rect x="804" y="390" width="12" height="500" fill="#3a3e4a"/><rect x="660" y="630" width="300" height="12" fill="#3a3e4a"/><rect x="640" y="890" width="340" height="18" fill="#4a4e5a"/>`,
+        `<rect x="620" y="350" width="380" height="14" rx="7" fill="#5a5e6a"/>`,
+        `<path d="M630,360 Q660,640 640,930 L700,930 Q700,640 690,360 Z" fill="${V('#3a4256', 0.15, 0.35)}"/><path d="M930,360 Q930,640 920,930 L990,930 Q970,640 1000,360 Z" fill="${V('#3a4256', 0.15, 0.35)}"/>`,
         // изголовье
-        `<rect x="200" y="960" width="720" height="300" rx="30" fill="${V('#3a3036', 0.15, 0.35)}"/>${[0, 1, 2, 3].map((i) => `<rect x="${250 + i * 165}" y="990" width="130" height="240" rx="18" fill="${shade('#3a3036', 0.06)}"/>`).join('')}`,
-        // тумбочка с часами 6:00
-        `<rect x="800" y="1180" width="200" height="420" fill="${V('#4a3a30', 0.15, 0.4)}"/><rect x="815" y="1060" width="170" height="110" rx="12" fill="#141414"/><text x="900" y="1140" font-family="'Courier New', monospace" font-weight="700" font-size="74" fill="#ff3a3a" text-anchor="middle">6:00</text>${glow(900, 1115, 160, '#ff3a3a', 0.35)}`,
-        // подушка
-        `<ellipse cx="${lerp(170, 600, up)}" cy="${lerp(1420, 1160, up)}" rx="230" ry="80" fill="${V('#c8ccd8', 0.1, 0.3)}"/>`,
-        shadow(sx, sy, 240, 0.3),
-        eddie(sx, sy, s, { pose: 'sit', rot: lerp(-80, 0, up), rx: sx, ry: sy, closed: !wake, look: wake ? lerp(0.8, -0.3, up) : 0, frown: wake ? 0.55 : 0.1, worried: wake, arms: up > 0.5 ? 'down' : 'hold' }),
-        duvet(0, 1420, 820, 1920, '#46526a'),
-        grade('#4a6aa0', 0.3),
+        `<rect x="90" y="960" width="710" height="300" rx="28" fill="${V('#3e3238', 0.15, 0.35)}"/>${[0, 1, 2, 3].map((i) => `<rect x="${125 + i * 165}" y="990" width="145" height="240" rx="18" fill="${shade('#3e3238', 0.07)}"/>`).join('')}`,
+        // тумба (стоит на полу) с часами и стаканом
+        `<rect x="830" y="1150" width="180" height="${FL - 1150}" fill="${V('#4a3a30', 0.15, 0.4)}"/><rect x="822" y="1140" width="196" height="20" rx="4" fill="#5a483c"/><rect x="850" y="1260" width="140" height="8" rx="4" fill="#2e241e"/><rect x="850" y="1420" width="140" height="8" rx="4" fill="#2e241e"/><circle cx="920" cy="1300" r="9" fill="#b8a070"/>`,
+        `<rect x="840" y="1050" width="124" height="90" rx="12" fill="#141414"/><text x="902" y="1112" font-family="'Courier New', monospace" font-weight="700" font-size="46" fill="#ff3a3a" text-anchor="middle">6:00</text>${glow(902, 1095, 130, '#ff3a3a', 0.35)}`,
+        `<path d="M974,1078 L1002,1078 L998,1140 L978,1140 Z" fill="#9ab0c8" opacity="0.45"/>`,
+        // подушки на матрасе у изголовья
+        `<ellipse cx="${ex}" cy="1185" rx="190" ry="70" fill="${V('#c8ccd8', 0.1, 0.3)}"/><ellipse cx="600" cy="1190" rx="170" ry="64" fill="${V('#b8bccc', 0.1, 0.3)}"/><path d="M520,1180 Q600,1205 680,1180" stroke="#9aa0b0" stroke-width="5" fill="none"/>`,
+        // Эдди
+        `<clipPath id="bedclip"><rect x="0" y="0" width="1080" height="1500"/></clipPath>`,
+        `<g clip-path="url(#bedclip)">` + eddie(ex, ey, s, { pose: 'sit', torso: 0.95, closed: !wake, look: wake ? lerp(0.6, 0.9, up) : 0, frown: wake ? 0.6 : 0.05, worried: wake, blink: wake && blink(t, 1.2), arms: up > 0.6 ? 'table' : 'down' }) + `</g>`,
+        // свет мигалки на лице
+        glow(ex + 60, g.headY, 160, sc, 0.18 * fa * clamp(up + 0.3)),
+        // одеяло: от верхнего края до изножья, складки
+        `<path d="M${cl - 10},${cover + 18} Q${ex},${cover - 22} ${cr + 10},${cover + 10} L870,1505 L30,1505 Z" fill="${V('#4a5672', 0.18, 0.35)}"/>`,
+        `<path d="M${cl + 20},${cover + 26} Q${ex},${cover + 2} ${cr - 20},${cover + 20}" stroke="#6a7692" stroke-width="12" fill="none" stroke-linecap="round"/>`,
+        `<path d="M200,${cover + 120} Q330,${cover + 180} 470,${cover + 130} M560,${lerp(cover, 1300, 0.5) + 90} Q680,${lerp(cover, 1300, 0.5) + 140} 800,1440" stroke="#38425a" stroke-width="7" fill="none" opacity="0.7"/>`,
+        // торец матраса, свисающее одеяло, ножки, пол
+        `<rect x="0" y="${FL}" width="1080" height="${1920 - FL}" fill="${V('#1e1a1e', 0.1, 0.4)}"/>`,
+        `<rect x="40" y="1500" width="820" height="90" rx="10" fill="${V('#3a4460', 0.12, 0.35)}"/><path d="M30,1500 L870,1500 L870,1560 Q450,1600 30,1560 Z" fill="${V('#4a5672', 0.1, 0.3)}"/>`,
+        `<rect x="70" y="1590" width="40" height="${FL - 1590 + 6}" fill="#2a2024"/><rect x="790" y="1590" width="40" height="${FL - 1590 + 6}" fill="#2a2024"/>`,
+        shadow(450, FL + 8, 460, 0.45),
+        grade('#4a6aa0', 0.28),
         topShade(700, 0.5),
       ],
     };
@@ -270,7 +300,7 @@ const shots = {
       ${(() => { const g = geo(lerp(580, 420, kb), 1740, 0.82, JAMIE), cx = lerp(400, 230, kb), cg = geo(cx, 1780, 1.0, COP), hx = lerp(580, 420, kb) - 60, hy = g.top + 10; return `<path d="M${cx + 108},${cg.sy} Q${cx + 160},${cg.sy + 40} ${hx},${hy}" stroke="${V(COP.shirt, 0.25, 0.2)}" stroke-width="56" fill="none" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="20" fill="#1a1c20"/>`; })()}
       ${shadow(880, 1800, 170, 0.4)}
       ${eddie(880, 1800, 1.1, { arms: 'point', lean: -6, look: -1, frown: 0.7, worried: true, blink: blink(t, 1.3) })}
-      ${cop(1020, 1860, 1.1, { arms: 'hold', look: -1, sil: silFilter('#0c0e12') })}
+      ${cop(1075, 1880, 1.1, { arms: 'hold', look: -1, sil: silFilter('#0c0e12') })}
       ${glow(560, 400, 500, b ? '#3a6aff' : '#ff3a4a', 0.18 * fa)}
       ${grade('#5a7ab0', 0.25)}
     </g>`;
@@ -337,15 +367,34 @@ const shots = {
       <rect x="560" y="1370" width="110" height="34" rx="6" fill="#1a1c20"/><circle cx="650" cy="1387" r="7" fill="#ff3a3a" opacity="${0.5 + 0.5 * wave(t, 1)}"/>
       ${grade('#a8c8a0', 0.25)}
     </g>`;
+    // План B — схема: ночь, детская, вид от изножья односпальной кровати.
+    //  стена со звёздами-наклейками и двумя постерами (y 480–820) → тумба слева (x 90–260, y 1260–1700) с выключенной лампой
+    //  → изголовье (x 300–780, y 1060–1310) → подушка (540, 1270) → Джейми полусидит (лицо y≈1150), одеяло до груди (y 1400)
+    //  → руки поверх одеяла держат телефон экраном к себе (видна задняя крышка), синий свет снизу на лице
+    //  → торец матраса y 1560–1640, ножки, пол y 1700
+    const jy = 1451, jg = geo(540, jy, 1.2, { ...JAMIE, pose: 'sit', torso: 0.95 });
+    const ph = 0.6 + 0.4 * Math.abs(wave(t, 0.7));
     const B = `<g opacity="${sw}">
-      <rect width="1080" height="1920" fill="#080c16"/>${kidWall(0, 150, 1080, 1200, 1)}
-      ${poster(80, 520, 220, 300, 'ball')}${poster(780, 480, 220, 300, 'game')}
-      <rect x="0" y="1300" width="1080" height="620" fill="#0c101a"/>
-      <ellipse cx="300" cy="1360" rx="220" ry="70" fill="${V('#4a5470', 0.1, 0.3)}"/>
-      ${jamie(560, 1560, 1.15, { ...JAMIE, pose: 'sit', arms: 'hold', look: 0, lookUp: -0.6, frown: 0.1, blink: blink(t, 1.7) })}
-      ${phone(560, 1420, 1.1, -4, 1)}
-      ${duvet(60, 1480, 1080, 1920, '#2a3450')}
-      ${glow(560, 1250, 300, '#6ab0ff', 0.15)}
+      <rect width="1080" height="1920" fill="#080c16"/>${kidWall(0, 150, 1080, 1100, 1)}
+      ${poster(70, 500, 210, 290, 'ball')}${poster(800, 480, 210, 290, 'game')}
+      <rect x="0" y="1700" width="1080" height="220" fill="${V('#141824', 0.1, 0.4)}"/>
+      <rect x="90" y="1260" width="170" height="440" fill="${V('#2a2430', 0.15, 0.4)}"/><rect x="82" y="1250" width="186" height="18" rx="4" fill="#3a3240"/><rect x="140" y="1180" width="12" height="70" fill="#3a3a44"/><path d="M110,1180 L182,1180 L170,1120 L122,1120 Z" fill="#3a3e50"/>
+      <rect x="300" y="1060" width="480" height="250" rx="24" fill="${V('#2e3650', 0.12, 0.35)}"/>
+      <ellipse cx="540" cy="1275" rx="200" ry="62" fill="${V('#5a6684', 0.1, 0.3)}"/>
+      <g clip-path="url(#jbed)">${jamie(540, jy, 1.2, { ...JAMIE, pose: 'sit', torso: 0.95, arms: 'down', look: 0, lookUp: -0.8, frown: 0.15, blink: blink(t, 0.4) })}</g>
+      <clipPath id="jbed"><rect x="0" y="0" width="1080" height="1560"/></clipPath>
+      ${glow(540, jg.headY + 40, 190, '#6ab0ff', 0.32 * ph)}
+      <path d="M290,1408 Q540,1380 790,1404 L840,1565 L240,1565 Z" fill="${V('#2a3450', 0.18, 0.35)}"/>
+      <path d="M310,1420 Q540,1396 770,1416" stroke="#3e4a6a" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <path d="M380,1480 Q470,1520 560,1490 M600,1500 Q680,1540 760,1520" stroke="#1e2640" stroke-width="6" fill="none"/>
+      <rect x="240" y="1560" width="600" height="80" rx="10" fill="${V('#222a44', 0.1, 0.35)}"/>
+      <rect x="262" y="1640" width="30" height="62" fill="#14161e"/><rect x="788" y="1640" width="30" height="62" fill="#14161e"/>
+      ${shadow(540, 1708, 340, 0.5)}
+      <!-- руки поверх одеяла держат телефон -->
+      <rect x="496" y="1300" width="88" height="140" rx="14" fill="#14161c"/><rect x="508" y="1314" width="18" height="18" rx="5" fill="#2a2e38"/>
+      ${glow(540, 1300, 120, '#8ac8ff', 0.4 * ph)}
+      <circle cx="494" cy="1400" r="24" fill="${R(JAMIE.skin)}"/><circle cx="586" cy="1400" r="24" fill="${R(JAMIE.skin)}"/>
+      <path d="M440,1430 Q470,1400 494,1400 M640,1430 Q610,1400 586,1400" stroke="${V(JAMIE.shirt, 0.2, 0.2)}" stroke-width="40" fill="none" stroke-linecap="round"/>
     </g>`;
     return { cam: { z: lerp(1.0, 1.07, k), x: lerp(10, -10, k) }, els: [A, B, topShade(700, 0.5)] };
   },
@@ -440,7 +489,7 @@ const shots = {
         `<path d="M440,0 L640,0 L1000,1700 L80,1700 Z" fill="${grad([[0, '#fff2c8', 0.35], [1, '#fff2c8', 0]])}"/>`,
         `<ellipse cx="540" cy="1700" rx="460" ry="80" fill="#3a2e20" opacity="0.6"/>`,
         sparks,
-        emmy(910, 1700, 0.95, shine),
+        emmy(860, 1700, 0.85, shine),
         `<defs>${STICKER_FILTER}</defs>`,
         sticker({ k: 'owen', x: 470, y: 1100, w: 700, h: 590, at: D + 0.95, tilt: -3 }, t),
         grade('#c8a060', 0.18),
