@@ -257,7 +257,7 @@
         {
           "text": "пижаме.",
           "start": 4.833333333333333,
-          "end": 5.666666666666667
+          "end": 5.638095
         }
       ],
       "rawAudio": "generated/adolescence/scene-2-34dbb8d621.mp3",
@@ -540,7 +540,7 @@
     {
       "hash": "a70b690752",
       "audio": "generated/adolescence/scene-4-a70b690752.t120.mp3",
-      "duration": 5.433469,
+      "duration": 4.989388,
       "norm": -16,
       "words": [
         {
@@ -626,7 +626,7 @@
         {
           "text": "телефоном.",
           "start": 4.4,
-          "end": 5.4
+          "end": 4.95
         }
       ],
       "rawAudio": "generated/adolescence/scene-4-a70b690752.mp3",
@@ -940,7 +940,7 @@
         {
           "text": "отвернуться.",
           "start": 5.333333333333334,
-          "end": 6.266666666666667
+          "end": 6.22585
         }
       ],
       "rawAudio": "generated/adolescence/scene-6-44d9ecbb3a.mp3",
@@ -1426,7 +1426,7 @@
         {
           "text": "кино.",
           "start": 7.000000000000001,
-          "end": 7.466666666666668
+          "end": 7.423129166666667
         }
       ],
       "rawAudio": "generated/adolescence/scene-9-390900d033.mp3",
