@@ -454,14 +454,15 @@ const shots = {
       <!-- 3: коридор участка -->
       <rect x="2160" y="0" width="1080" height="1920" fill="${V('#8a9488', 0.05, 0.35)}"/>
       ${[0, 1, 2].map((i) => `<rect x="${2240 + i * 340}" y="300" width="200" height="16" rx="5" fill="#e8fff0"/>${glow(2340 + i * 340, 308, 200, '#e8fff0', 0.3)}`).join('')}
-      ${[0, 1].map((i) => `<rect x="${2260 + i * 500}" y="820" width="240" height="600" fill="${V('#3a4e6a', 0.15, 0.3)}"/><rect x="${2300 + i * 500}" y="880" width="160" height="90" fill="#c8d8e0" opacity="0.6"/><rect x="${2440 + i * 500}" y="1120" width="12" height="50" fill="#c8c8c8"/><rect x="${2290 + i * 500}" y="760" width="180" height="44" fill="#1e3a8a"/><text x="${2380 + i * 500}" y="792" font-family="Arial, sans-serif" font-weight="700" font-size="24" fill="#fff" text-anchor="middle">${['INTERVIEW 1', 'CUSTODY'][i]}</text>`).join('')}
+      ${[0, 1].map((i) => `<rect x="${2260 + i * 500}" y="820" width="240" height="600" fill="${V('#3a4e6a', 0.15, 0.3)}"/><rect x="${2300 + i * 500}" y="880" width="160" height="90" fill="#c8d8e0" opacity="0.6"/><rect x="${2440 + i * 500}" y="1120" width="12" height="50" fill="#c8c8c8"/><rect x="${2290 + i * 500}" y="770" width="180" height="44" fill="#1e3a8a"/><text x="${2380 + i * 500}" y="802" font-family="Arial, sans-serif" font-weight="700" font-size="24" fill="#fff" text-anchor="middle">${['INTERVIEW 1', 'CUSTODY'][i]}</text>`).join('')}
       <rect x="2160" y="1420" width="1080" height="500" fill="${V('#5a6058', 0.1, 0.4)}"/>
     `;
     const step = wave(t, 1.4);
     const hud = `<g transform="translate(${-camX} 0)">
-      <circle cx="96" cy="782" r="16" fill="#ff2a2a" opacity="${(t % 1) < 0.6 ? 1 : 0.2}"/>
-      <text x="124" y="796" font-family="'Courier New', monospace" font-weight="700" font-size="40" fill="#fff">REC</text>
-      <text x="250" y="796" font-family="'Courier New', monospace" font-weight="700" font-size="40" fill="#fff" opacity="0.9">${tc}</text>
+      <rect x="40" y="1312" width="360" height="64" rx="14" fill="#000" opacity="0.55"/>
+      <circle cx="72" cy="1344" r="14" fill="#ff2a2a" opacity="${(t % 1) < 0.6 ? 1 : 0.2}"/>
+      <text x="96" y="1357" font-family="'Courier New', monospace" font-weight="700" font-size="34" fill="#fff">REC</text>
+      <text x="200" y="1357" font-family="'Courier New', monospace" font-weight="700" font-size="34" fill="#fff" opacity="0.9">${tc}</text>
       <path d="M60,1500 l0,50 l50,0 M1020,1500 l0,50 l-50,0" stroke="#fff" stroke-width="5" fill="none" opacity="0.5"/>
     </g>`;
     return {
