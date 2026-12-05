@@ -13,7 +13,7 @@ import {
 	useVideoConfig,
 } from 'remotion';
 import {loadFonts} from '../fonts';
-import {HookCard, hookCardFrames} from './HookCard';
+import {HookCard, SeriesTag, hookHold} from './HookCard';
 import {AUDIO_DELAY, FPS, chunkWords, estimateDuration, estimateWords} from '../timing';
 import type {Word} from '../types';
 import {SetView} from './Sets';
@@ -328,7 +328,7 @@ const ShotView: React.FC<{shot: CinemaShot; frames: number; total: number; first
 	);
 };
 
-export const CinemaVideo: React.FC<CinemaProps> = ({scenes, accent = '#e3b46a', music, musicVolume = 0.25, showCaptions = true, poster, fonts, film = false, grain = true, textStyle, brand}) => {
+export const CinemaVideo: React.FC<CinemaProps> = ({scenes, accent = '#e3b46a', music, musicVolume = 0.25, showCaptions = true, poster, fonts, film = false, grain = true, textStyle, brand, series}) => {
 	setKineticFonts(fonts);
 	const {durationInFrames} = useVideoConfig();
 	const timeline = useMemo(() => {
@@ -371,8 +371,9 @@ export const CinemaVideo: React.FC<CinemaProps> = ({scenes, accent = '#e3b46a', 
 				{timeline.map(({shot, from, frames, words, isLast}, i) => (
 					<Sequence key={`t${i}`} from={from} durationInFrames={frames} name={`${i + 1}. текст`}>
 						{(shot.title || shot.stat || shot.credits) && <Titles shot={shot} frames={frames} accent={accent} isLast={isLast} />}
-						{shot.hookCard && <HookCard text={shot.hookCard} accent={accent} top={shot.textY ?? 290} seconds={shot.hookSeconds ?? 2} />}
-						{showCaptions && !(shot.onPoster && poster) && textStyle && <KineticM words={shot.hookCard ? words.filter((w) => AUDIO_DELAY + w.start * FPS >= hookCardFrames(shot.hookSeconds ?? 2, FPS) - 6) : words} emphasis={shot.emphasis ?? []} accent={accent} frames={frames} top={shot.textY ?? 290} seed={`k${i}`} variant={textStyle} />}
+						{i === 0 && shot.hookCard && <HookCard text={shot.hookCard} accent={accent} top={shot.textY ?? 290} hold={hookHold(frames, FPS, shot.hookSeconds)} />}
+						{i === 0 && series && <SeriesTag name={series.name} number={series.number} hold={hookHold(frames, FPS, shot.hookSeconds)} />}
+						{showCaptions && !(shot.onPoster && poster) && textStyle && <KineticM words={i === 0 && shot.hookCard ? words.filter((w) => AUDIO_DELAY + w.start * FPS >= hookHold(frames, FPS, shot.hookSeconds) - 6) : words} emphasis={shot.emphasis ?? []} accent={accent} frames={frames} top={shot.textY ?? 290} seed={`k${i}`} variant={textStyle} />}
 						{showCaptions && !(shot.onPoster && poster) && !textStyle && <KineticText words={words} emphasis={shot.emphasis ?? []} accent={accent} frames={frames} top={shot.textY ?? 290} finalTitle={Boolean(shot.finalTitle) && !poster} seed={`k${i}`} />}
 						{shot.finalTitle && !poster && (
 							<FinalTitle text={shot.finalTitle} accent={accent} start={AUDIO_DELAY + Math.ceil((shot.words?.[shot.words.length - 1]?.end ?? shot.duration ?? estimateDuration(shot.voice)) * FPS) + 14} />

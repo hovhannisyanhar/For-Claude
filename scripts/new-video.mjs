@@ -18,6 +18,15 @@ const cinema = process.argv.includes('--cinema');
 fs.copyFileSync(path.join(ROOT, 'templates', cinema ? 'cinema.example.json' : 'script.example.json'), P.script);
 console.log('Создан ' + path.relative(ROOT, P.script));
 if (cinema) {
+	// рубрика «Фильм на вечер»: следующий номер = максимум по роликам + 1 (первый — 31, решение пользователя)
+	let max = 30;
+	for (const d of fs.readdirSync(path.join(ROOT, 'videos'))) {
+		try { const s = JSON.parse(fs.readFileSync(path.join(ROOT, 'videos', d, 'script.json'), 'utf8')); if (d !== slug && s.series?.number > max) max = s.series.number; } catch {}
+	}
+	const sc = JSON.parse(fs.readFileSync(P.script, 'utf8'));
+	sc.series = {name: 'Фильм на вечер', number: max + 1};
+	fs.writeFileSync(P.script, JSON.stringify(sc, null, 2) + '\n');
+	console.log(`Рубрика: ${sc.series.name} №${sc.series.number}`);
 	const progress = path.join(path.dirname(P.script), 'progress.md');
 	fs.writeFileSync(progress, `# ${slug}: этапы (регламент «Кино» в CLAUDE.md)
 
