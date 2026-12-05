@@ -18,5 +18,15 @@
     "source": "https://image.tmdb.org/t/p/original/dcPrDGpu7lLQdVlkOpai4Rcr6rK.jpg",
     "via": "TMDB API",
     "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "group-still44.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/7zoz14yAkp3WwOBdmAH9MHP8W9.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "ballot-still15.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/hjxtUO7YdHMvESAs4eTZMCoXXCP.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
   }
 }
