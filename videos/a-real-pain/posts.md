@@ -33,9 +33,9 @@
 #фильмы #чтопосмотреть #драмеди #киранкалкин #shorts
 
 ## Саундтреки из фильма
-Вся музыка — фортепианный Шопен в исполнении Цви Эреза (Tzvi Erez):
-- Ф. Шопен — Ноктюрн ми-бемоль мажор, op. 9 № 2 (звучит в начале фильма)
-- Ф. Шопен — Ноктюрн си-бемоль минор, op. 9 № 1
-- Ф. Шопен — Этюд до-диез минор, op. 10 № 4
-- Ф. Шопен — Баллада № 2 фа мажор, op. 38 (финальные титры)
-- единственная не-шопеновская песня — регги «My Conversation» (кавер на Slim Smith)
+Вся музыка — фортепианный Шопен в исполнении Tzvi Erez:
+- Frédéric Chopin — Nocturne in E-flat Major, Op. 9 No. 2 (звучит в начале фильма)
+- Frédéric Chopin — Nocturne in B-flat Minor, Op. 9 No. 1
+- Frédéric Chopin — Étude in C-sharp Minor, Op. 10 No. 4
+- Frédéric Chopin — Ballade No. 2 in F Major, Op. 38 (финальные титры)
+- Pachyman — My Conversation (кавер на Slim Smith; единственная песня не из Шопена)
