@@ -38,4 +38,4 @@
 - Frédéric Chopin — Nocturne in B-flat Minor, Op. 9 No. 1
 - Frédéric Chopin — Étude in C-sharp Minor, Op. 10 No. 4
 - Frédéric Chopin — Ballade No. 2 in F Major, Op. 38 (финальные титры)
-- Pachyman — My Conversation (кавер на Slim Smith; единственная песня не из Шопена)
+- My Conversation (кавер на песню Slim Smith; единственная песня не из Шопена)
