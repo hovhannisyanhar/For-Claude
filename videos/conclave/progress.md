@@ -106,3 +106,4 @@
 - Ударения: Ло́уренс, Белли́ни, ста́вни; теги: [tense] сц. 6, [serious] сц. 10.
 - Этап 5: озвучка сгенерирована (скрипт показал «потрачено 0 кредитов», баланс 21781 из 37904 — счётчик, видимо, не обновился); tempo 1.2 + tighten (шум обрезан в сц. 4, 5, без ⚠) → 55,2 с речи, склейка с паузами 58,2 с (out/conclave/conclave-voice.mp3); с постером ≈ 59 с. Ждём одобрения голоса.
 - Этап 6: scenes2d/conclave.js — 10 планов (prayer, seal + стикер Файнса, arrive, lockdown, dinner, knock, whisper, dig + пасхалка kinoplot.film на папке, chapel, smoke); стикер public/assets/conclave/fiennes-cut.png (rembg). Обложка «Здесь нет / Святых». Клипы готовы, предпросмотр 59,97 с (пауза сцены-постера 4 кадра, чтобы уложиться в 60 с). Черновики → out/conclave/conclave-drafts.jpg, ждём одобрения.
+- Этап 7: клипы scenes2d (сц. 2 пересобрана со стикером BiRefNet) + render → out/conclave/conclave.mp4, 60,0 с, 1080×1920, −14 LUFS; cover.jpg — новый стиль с вырезкой. Ждём одобрения.
