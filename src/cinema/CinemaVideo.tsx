@@ -13,6 +13,7 @@ import {
 	useVideoConfig,
 } from 'remotion';
 import {loadFonts} from '../fonts';
+import {HookCard, hookCardFrames} from './HookCard';
 import {AUDIO_DELAY, FPS, chunkWords, estimateDuration, estimateWords} from '../timing';
 import type {Word} from '../types';
 import {SetView} from './Sets';
@@ -261,15 +262,15 @@ const Titles: React.FC<{shot: CinemaShot; frames: number; accent: string; isLast
 };
 
 /** Плёнка: зерно, виньетка, мерцание, пылинки, каше */
-const FilmLook: React.FC<{film?: boolean; grain?: boolean}> = ({film = false, grain = true}) => {
+const FilmLook: React.FC<{film?: boolean; grain?: boolean; instant?: boolean}> = ({film = false, grain = true, instant = false}) => {
 	const frame = useCurrentFrame();
 	const {durationInFrames} = useVideoConfig();
 	// чистый режим: неподвижное лёгкое зерно, без мерцания яркости и пылинок
 	const seed = film ? frame % 8 : 3;
 	const flicker = film ? 0.035 * (random(`fl${frame}`) - 0.5) : 0;
-	const bars = interpolate(frame, [0, 30], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
+	const bars = instant ? 1 : interpolate(frame, [0, 30], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)}); // instant: хук с первого кадра — без затемнения в начале
 	const specks = film ? Array.from({length: 3}).filter((_, i) => random(`sp${frame}-${i}`) > 0.82) : [];
-	const fadeIn = 1 - interpolate(frame, [0, 24], [0, 1], clamp);
+	const fadeIn = instant ? 0 : 1 - interpolate(frame, [0, 24], [0, 1], clamp);
 	const fadeOut = interpolate(frame, [durationInFrames - 22, durationInFrames - 1], [0, 1], clamp);
 	return (
 		<AbsoluteFill style={{pointerEvents: 'none'}}>
@@ -370,7 +371,8 @@ export const CinemaVideo: React.FC<CinemaProps> = ({scenes, accent = '#e3b46a', 
 				{timeline.map(({shot, from, frames, words, isLast}, i) => (
 					<Sequence key={`t${i}`} from={from} durationInFrames={frames} name={`${i + 1}. текст`}>
 						{(shot.title || shot.stat || shot.credits) && <Titles shot={shot} frames={frames} accent={accent} isLast={isLast} />}
-						{showCaptions && !(shot.onPoster && poster) && textStyle && <KineticM words={words} emphasis={shot.emphasis ?? []} accent={accent} frames={frames} top={shot.textY ?? 290} seed={`k${i}`} variant={textStyle} />}
+						{shot.hookCard && <HookCard text={shot.hookCard} accent={accent} top={shot.textY ?? 290} seconds={shot.hookSeconds ?? 2} />}
+						{showCaptions && !(shot.onPoster && poster) && textStyle && <KineticM words={shot.hookCard ? words.filter((w) => AUDIO_DELAY + w.start * FPS >= hookCardFrames(shot.hookSeconds ?? 2, FPS) - 6) : words} emphasis={shot.emphasis ?? []} accent={accent} frames={frames} top={shot.textY ?? 290} seed={`k${i}`} variant={textStyle} />}
 						{showCaptions && !(shot.onPoster && poster) && !textStyle && <KineticText words={words} emphasis={shot.emphasis ?? []} accent={accent} frames={frames} top={shot.textY ?? 290} finalTitle={Boolean(shot.finalTitle) && !poster} seed={`k${i}`} />}
 						{shot.finalTitle && !poster && (
 							<FinalTitle text={shot.finalTitle} accent={accent} start={AUDIO_DELAY + Math.ceil((shot.words?.[shot.words.length - 1]?.end ?? shot.duration ?? estimateDuration(shot.voice)) * FPS) + 14} />
@@ -402,7 +404,7 @@ export const CinemaVideo: React.FC<CinemaProps> = ({scenes, accent = '#e3b46a', 
 					);
 				}),
 			)}
-			<FilmLook film={film} grain={grain} />
+			<FilmLook film={film} grain={grain} instant={Boolean(scenes[0]?.hookCard)} />
 			{music && (
 				<Audio
 					src={staticFile(music)}
