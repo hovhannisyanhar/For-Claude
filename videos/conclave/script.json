@@ -68,7 +68,14 @@
         "color": "#4a1018",
         "opacity": 0.6
       }
-    ]
+    ],
+    "textTop": 360,
+    "cutout": {
+      "src": "assets/conclave/group-cut.png",
+      "y": 928,
+      "w": 1400,
+      "fade": 0.22
+    }
   },
   "scenes": [
     {

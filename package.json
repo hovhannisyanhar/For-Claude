@@ -18,7 +18,8 @@
     "sound": "NODE_USE_ENV_PROXY=1 node scripts/sound.mjs",
     "cost": "NODE_USE_ENV_PROXY=1 node scripts/cost.mjs",
     "lint-text": "node scripts/lint-text.mjs",
-    "insta": "node scripts/insta.mjs"
+    "insta": "node scripts/insta.mjs",
+    "cutout": "python3 scripts/cutout.py"
   },
   "dependencies": {
     "@remotion/cli": "4.0.538",
