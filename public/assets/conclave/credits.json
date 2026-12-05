@@ -1,0 +1,22 @@
+{
+  "fiennes-still16.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/hAjGpNkP7104TA04tK6L80rqliQ.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "fiennes-still32.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/glz8Hsc5R4xBsrVcB7f7cflxo23.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "poster.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/nXItu1of6ewi9pOjybSvxn3UR7H.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "poster-alt4.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/dcPrDGpu7lLQdVlkOpai4Rcr6rK.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  }
+}
