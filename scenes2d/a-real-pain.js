@@ -199,7 +199,7 @@ const shots = {
         // Дэвид сидит справа, закрыл лицо рукой (ноги видны)
         `<rect x="640" y="1400" width="300" height="70" rx="22" fill="${V('#9a3030', 0.2, 0.3)}"/><rect x="660" y="1468" width="260" height="92" fill="${V('#6a2020', 0.1, 0.3)}"/>`,
         shadow(790, 1616, 130, 0.3),
-        man(790, 1420, 0.95, { ...DAVID, pose: 'sit', sitLegs: true, shin: 190, arms: 'down', facepalm: t > at(1.6), look: -0.6, frown: 0.6, worried: true, blink: blink(t, 0.4) }),
+        man(790, 1420, 0.95, { ...DAVID, pose: 'sit', sitLegs: true, shin: 190, arms: 'down', hideArm: t > at(1.6) ? 1 : 0, facepalm: t > at(1.6), look: -0.6, frown: 0.6, worried: true, blink: blink(t, 0.4) }),
         // Бенджи стоит слева, машет рукой
         shadow(300, 1830, 170, 0.35),
         man(300, 1830, 1.08, { ...BENJI, arms: benjiArm, look: 0.5, frown: 0.9, lean: 2 * wave(t, 0.6), nod: wave(t, 1.6) * 0.8, blink: blink(t) }),

@@ -104,6 +104,7 @@ export function person(x, y, s, o) {
   const hand = (hx, hy) => `<circle cx="${hx}" cy="${hy}" r="${27 * s * (o.hand ?? 1)}" fill="${o.glove ? R(o.glove, 0.35, 0.2) : R(skin)}"/>`; // glove: цвет перчаток («Лучшее предложение»)
   const sleeve = (sx, ex, ey, hx, hy) => `<path d="M${sx},${sy} Q${ex},${ey} ${hx},${hy}" stroke="${V(o.robe || sh, 0.25, 0.2)}" stroke-width="${60 * s}" fill="none" stroke-linecap="round"/>`;
   const arm = (side) => {
+    if (o.hideArm === side) return ''; // hideArm: -1|1 — рука рисуется отдельно поверх (напр. закрывает лицо, «Настоящая боль»)
     const sx = x + side * 108 * s, mode = o.arms || 'down';
     let hx = x + side * 128 * s, hy = sy + 250 * s, ex = x + side * 125 * s, ey = sy + 120 * s;
     if (mode === 'pull') { hx = x + side * 150 * s; hy = sy + 210 * s; ex = x + side * 140 * s; ey = sy + 100 * s; }
