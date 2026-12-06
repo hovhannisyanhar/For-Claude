@@ -12,9 +12,9 @@ from face import poly, smooth, line, contour, _fmt  # noqa: E402
 from kit import spline  # noqa: E402
 
 LN = '#2b1b1e'
-BR = '#3d221e'          # линии лица — тёмно-коричневые, не чёрные
+BR = '#45241f'          # линии лица — тёмно-коричневые, не чёрные
 C = dict(skin='#cf7f69', skin_l='#e6a184', skin_d='#a95d55', top='#9c907c', nose_sh='#8f8aa6',
-         beard='#7f87ab', beard_d='#1e2a5a', goat='#0d0f18', goat_l='#c3cbe9', lip='#e5958a', lip_d='#b86a66',
+         beard='#7e87ae', beard_d='#1e2a5a', goat='#0d0f18', goat_l='#c3cbe9', lip='#e5958a', lip_d='#b86a66',
          white='#cdbdd6', iris='#2a2440', jacket='#0e1218', ear_in='#c7705c')
 
 
@@ -23,10 +23,10 @@ def ink(pts, w, seed, col=LN, op=1.0, **kw):
 
 
 def background():
-    return ('<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dea9ae"/>'
-            '<stop offset="0.15" stop-color="#e2adaf"/><stop offset="0.26" stop-color="#fbbda7"/>'
-            '<stop offset="0.36" stop-color="#ffd0aa"/><stop offset="1" stop-color="#ffd9b6"/></linearGradient>'
-            '<radialGradient id="sun" cx="0.5" cy="0.3" r="0.5"><stop offset="0" stop-color="#fff1e4" stop-opacity="0.9"/>'
+    return ('<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dba2ae"/>'
+            '<stop offset="0.15" stop-color="#dfa6b0"/><stop offset="0.26" stop-color="#fbbfb4"/>'
+            '<stop offset="0.36" stop-color="#ffd2b8"/><stop offset="1" stop-color="#ffd9b6"/></linearGradient>'
+            '<radialGradient id="sun" cx="0.5" cy="0.3" r="0.5"><stop offset="0" stop-color="#fff1e4" stop-opacity="0.45"/>'
             '<stop offset="1" stop-color="#fff1e4" stop-opacity="0"/></radialGradient>')
 
 
@@ -45,7 +45,7 @@ def build():
     sk = spline(skull, 8, closed=True)
     defs.append(f'<clipPath id="sk"><polygon points="{_fmt(sk)}"/></clipPath>')
     # мягкое свечение заката вокруг головы
-    b.append(f'<g filter="url(#b14)" opacity="0.7"><polygon points="{_fmt([(x, y - 6) for x, y in sk if y < 400])}" fill="#fff0e0"/></g>')
+    b.append(f'<g filter="url(#b14)" opacity="0.25"><polygon points="{_fmt([(x, y - 6) for x, y in sk if y < 400])}" fill="#fff0e0"/></g>')
     b.append(poly(sk, C['skin']))
     g = ['<g clip-path="url(#sk)">']
     # светлая левая сторона лба/виска, тёплая правая
@@ -59,13 +59,16 @@ def build():
     g.append(f'<g filter="url(#b14)" opacity="0.7">{smooth([(390, 420), (470, 430), (500, 520), (420, 540)], C["skin_d"])}'
              f'{smooth([(610, 430), (690, 420), (680, 540), (600, 520)], C["skin_d"])}'
              f'{smooth([(500, 400), (580, 400), (590, 500), (500, 500)], "#b86a5e")}</g>')
+    g.append(f'<g filter="url(#b14)" opacity="0.55">{smooth([(440, 405), (500, 410), (505, 445), (450, 445)], "#e8a07e")}'
+             f'{smooth([(585, 405), (650, 400), (645, 442), (590, 445)], "#e8a07e")}</g>')
+    g.append(f'<g filter="url(#b14)" opacity="0.5">{smooth([(395, 400), (425, 410), (440, 520), (400, 520)], "#9e5048")}'
+             f'{smooth([(690, 395), (660, 410), (640, 520), (690, 520)], "#9e5048")}</g>')
     g.append('</g>')
     b += g
     rimpts = [(399, 372), (400, 330), (403, 300), (411, 268), (424, 238), (442, 206), (466, 180), (500, 166),
               (545, 161), (600, 166), (634, 186), (658, 222), (673, 258), (681, 295), (684, 330), (688, 368)]
-    b.append(ink([(x + (8 if x < 540 else -8), y + 8) for x, y in rimpts[2:-2]], 4, 8, '#fff2e6', 0.6, taper=0.3))
-    b.append(f'<g filter="url(#b8)">' + ink([(x + (-5 if x < 540 else 5), y - 4) for x, y in rimpts], 8, 9, '#fff3e6', 0.8, taper=0.2) + '</g>')
-    b.append(ink(rimpts, 2.4, 2, '#3a1a16', taper=0.1))
+    b.append(ink([(x + (6 if x < 540 else -6), y + 6) for x, y in rimpts[1:-1]], 3.2, 8, '#f6cfae', 0.9, taper=0.3))
+    b.append(ink(rimpts, 2.8, 2, '#4e231b', taper=0.1))
     # висок/лоб: линии формы
     b.append(ink([(430, 282), (434, 312), (438, 342)], 2.2, 3, op=0.8))
     b.append(ink([(646, 280), (650, 306), (656, 332)], 2.2, 4, op=0.8))
@@ -103,7 +106,7 @@ def build():
         b.append(ink([top[1], top[2], top[3]], 5.0, 24 + k, BR, 0.85, taper=0.6))     # густо к переносице
 
     # ---------------- глаза: плоское верхнее веко, круглый низ (полукруг), крупная радужка под веком
-    for k, (x0, x1, yt, yb, ix, iy) in enumerate(((433, 504, 379, 402, 471, 388), (582, 652, 377, 398, 606, 384))):
+    for k, (x0, x1, yt, yb, ix, iy) in enumerate(((433, 504, 380, 400, 471, 388), (582, 652, 378, 396, 606, 384))):
         tilt = 2 if k == 0 else -2
         top = [(x0, yt + tilt), ((x0 + x1) / 2, yt), (x1, yt - tilt + (3 if k == 0 else 4))]
         mid = (x0 + x1) / 2
@@ -112,6 +115,7 @@ def build():
         cid = f'eye{k}'
         b.append(f'<clipPath id="{cid}"><polygon points="{_fmt(sm)}"/></clipPath>')
         b.append(poly(sm, C['white']))
+        iy = yt + 5
         b.append(f'<g clip-path="url(#{cid})"><ellipse cx="{ix}" cy="{iy}" rx="14" ry="13" fill="#2f2b3a"/>'
                  f'<circle cx="{ix}" cy="{iy - 1}" r="6" fill="#16131d"/>'
                  f'<rect x="{x0 - 5}" y="{yt - 8}" width="{x1 - x0 + 10}" height="10" fill="#4a3f52" opacity="0.65"/></g>')
@@ -126,9 +130,12 @@ def build():
     # ---------------- нос
     b.append(f'<g filter="url(#b8)" opacity="0.9">{smooth([(518, 392), (534, 392), (528, 470), (510, 480), (504, 440)], "#7f7d9c")}</g>')
     b.append(ink([(527, 390), (524, 420), (520, 448), (516, 466)], 2.6, 40))
-    b.append(ink([(516, 462), (502, 470), (500, 482), (512, 490), (528, 488)], 2.8, 41))
-    b.append(ink([(564, 462), (578, 470), (580, 482), (568, 490), (552, 488)], 2.8, 42))
-    b.append(ink([(528, 492), (540, 496), (552, 492)], 2.4, 43))
+    b.append(f'<g filter="url(#b8)" opacity="0.5">{smooth([(510, 470), (530, 476), (526, 490), (508, 488)], "#8a4a44")}'
+             f'{smooth([(570, 470), (552, 476), (556, 490), (574, 488)], "#8a4a44")}</g>')
+    b.append(f'<g filter="url(#b8)" opacity="0.45"><ellipse cx="545" cy="478" rx="16" ry="10" fill="#f0a88a"/></g>')
+    b.append(ink([(514, 452), (498, 465), (497, 480), (508, 490), (526, 493)], 2.8, 41))
+    b.append(ink([(568, 452), (583, 465), (584, 480), (573, 490), (556, 493)], 2.8, 42))
+    b.append(ink([(526, 494), (540, 499), (556, 494)], 2.4, 43))
     b.append(ink([(506, 478), (514, 482)], 2.0, 45, op=0.8))
     b.append(ink([(574, 478), (566, 482)], 2.0, 46, op=0.8))
     b.append(ink([(560, 396), (562, 430)], 1.6, 44, op=0.4))
@@ -143,15 +150,15 @@ def build():
     b.append(poly(bc, C['beard']))
     r = random.Random(50)
     dashes = []
-    for k in range(1350):        # тёмные штрихи-штриховка, почти вертикальные, с лёгким течением наружу
+    for k in range(1250):        # тёмные штрихи-штриховка, почти вертикальные, с лёгким течением наружу
         x = 540 + (r.random() ** 0.7) * 225 * r.choice((-1, 1))
         y = r.uniform(415, 815)
-        a = math.pi / 2 + (540 - x) / 900 + r.uniform(-0.15, 0.15)
-        L = r.uniform(18, 32)
+        a = math.pi / 2 + (540 - x) / 400 + r.uniform(-0.15, 0.15)
+        L = r.uniform(14, 24)
         dashes.append(ink([(x, y), (x + math.cos(a) * L * 0.5 + 1.5, y + math.sin(a) * L * 0.5), (x + math.cos(a) * L, y + math.sin(a) * L)],
-                          r.uniform(2.0, 3.2), r.randrange(1 << 30),
-                          '#252c4f', 0.85, taper=0.5, tip=0.1, n=3))
-    shade = (f'<g filter="url(#b14)" opacity="0.75">{smooth([(300, 690), (440, 740), (540, 760), (650, 730), (780, 640), (760, 760), (540, 850), (320, 760)], "#22283f")}</g>'
+                          r.uniform(2.0, 2.9), r.randrange(1 << 30),
+                          '#2c3664', 0.85, taper=0.5, tip=0.1, n=3))
+    shade = (f'<g filter="url(#b14)" opacity="0.95">{smooth([(300, 690), (440, 740), (540, 760), (650, 730), (780, 640), (760, 760), (540, 850), (320, 760)], "#22283f")}</g>'
              f'<g filter="url(#b14)" opacity="0.55">{smooth([(320, 600), (380, 640), (420, 780), (330, 720)], "#4a5590")}'
              f'{smooth([(760, 600), (700, 640), (660, 770), (750, 690)], "#4a5590")}</g>')
     wisps = []
@@ -244,13 +251,13 @@ def build():
 
 
     # ---------------- усы: светлая полоса, контур, штрихи
-    st = [(434, 536), (468, 506), (505, 488), (540, 483), (575, 488), (612, 506), (648, 536), (656, 556), (624, 546),
+    st = [(434, 536), (468, 508), (505, 492), (540, 489), (575, 492), (612, 508), (648, 536), (656, 556), (624, 546),
           (590, 514), (545, 508), (498, 514), (458, 540), (428, 556)]
     stc = spline(st, 8, closed=True)
     defs.append(f'<clipPath id="st"><polygon points="{_fmt(stc)}"/></clipPath>')
     b.append(poly(stc, C['beard']))
     sd = [ink([(x, y), (x + (x - 540) * 0.03, y + 10)], 1.8, 90 + k, C['beard_d'], 0.8, taper=0.5, n=2)
-          for k, (x, y) in enumerate((r.uniform(440, 645), r.uniform(486, 540)) for _ in range(130))]
+          for k, (x, y) in enumerate((r.uniform(440, 645), r.uniform(486, 540)) for _ in range(170))]
     b.append(f'<g clip-path="url(#st)">{"".join(sd)}</g>')
     b.append(ink(st[:7], 2.4, 95, taper=0.3))
     for k in range(90):        # лохматый низ и концы усов

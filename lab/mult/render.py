@@ -387,14 +387,13 @@ VIG = 1 - 0.32 * (((XX - W / 2) / (W / 2)) ** 2 * 0.6 + ((YY - H / 2) / (H / 2))
 
 
 def finish(im, f):
-    im = im.convert('RGB').filter(ImageFilter.GaussianBlur(0.8))           # смягчить перо ~1 px
-    im = im.filter(ImageFilter.UnsharpMask(radius=5, percent=60, threshold=0))  # бледная кромка у штриха
+    # калибровка по референсу (copy_dad): мягкий край ~1 px, лёгкая кромка, без цветной бахромы, зерно почти не видно
+    im = im.convert('RGB').filter(ImageFilter.GaussianBlur(1.0))           # смягчить перо ~1 px
+    im = im.filter(ImageFilter.UnsharpMask(radius=5, percent=25, threshold=0))  # едва заметная кромка у штриха
     ycc = im.convert('YCbCr')
     y, cb, cr = ycc.split()
     cb = cb.filter(ImageFilter.GaussianBlur(2.2))                          # цвет мягче яркости
     cr = cr.filter(ImageFilter.GaussianBlur(2.2))
-    cb = cb.transform(cb.size, Image.AFFINE, (1, 0, -2, 0, 1, 0))          # сдвиг каналов на 2 px
-    cr = cr.transform(cr.size, Image.AFFINE, (1, 0, 2, 0, 1, 1))
     im = Image.merge('YCbCr', (y, cb, cr)).convert('RGB')
     a = np.asarray(im).astype(np.float32)
     a *= (1 + 0.035 * mottle(f))[..., None]
@@ -410,7 +409,7 @@ def finish(im, f):
     lift = np.array([34, 18, 16], np.float32)
     a = a * (1 - 0.1) + lift * 0.1 * (1 - a / 255) + a * 0.1 * (a / 255)
     a *= VIG[..., None]
-    g = np.random.default_rng(f).normal(0, 5.0, (H, W)).astype(np.float32)  # зерно только по яркости
+    g = np.random.default_rng(f).normal(0, 2.0, (H, W)).astype(np.float32)  # зерно только по яркости
     a += g[..., None]
     return Image.fromarray(a.clip(0, 255).astype(np.uint8))
 
