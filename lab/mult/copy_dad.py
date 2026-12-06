@@ -39,9 +39,9 @@ def build():
     b += body(defs)
 
     # ---------------- голова
-    skull = [(545, 161), (600, 166), (634, 186), (658, 222), (673, 258), (681, 295), (684, 330), (688, 365),
+    skull = [(545, 161), (600, 170), (634, 190), (658, 224), (673, 258), (681, 295), (684, 330), (688, 365),
              (694, 430), (690, 520), (540, 560), (395, 520), (392, 430), (399, 365), (400, 330), (403, 300),
-             (411, 268), (424, 238), (442, 206), (466, 180), (500, 166)]
+             (411, 268), (424, 238), (442, 208), (466, 184), (500, 169)]
     sk = spline(skull, 8, closed=True)
     defs.append(f'<clipPath id="sk"><polygon points="{_fmt(sk)}"/></clipPath>')
     # мягкое свечение заката вокруг головы
@@ -52,7 +52,7 @@ def build():
     g.append(f'<g filter="url(#b14)">{smooth([(400, 200), (500, 170), (520, 260), (470, 360), (400, 380)], C["skin_l"])}</g>')
     g.append(f'<g filter="url(#b14)">{smooth([(580, 200), (670, 220), (690, 330), (620, 340)], "#d9775e")}</g>')
     # серая «тонзура» на макушке (тень бритой головы)
-    g.append(f'<g filter="url(#b14)" opacity="0.85">{smooth([(515, 215), (560, 205), (575, 250), (545, 275), (510, 255)], C["top"])}</g>')
+    g.append(f'<g filter="url(#b14)" opacity="0.6">{smooth([(488, 205), (590, 196), (602, 238), (545, 262), (484, 240)], "#968c7e")}</g>')
     # тень в глазницах и под бровями
     g.append(f'<g filter="url(#b8)" opacity="0.6">{smooth([(410, 372), (520, 368), (530, 405), (430, 410)], C["skin_d"])}'
              f'{smooth([(560, 372), (670, 362), (660, 402), (565, 405)], C["skin_d"])}</g>')
@@ -65,10 +65,10 @@ def build():
              f'{smooth([(690, 395), (660, 410), (640, 520), (690, 520)], "#9e5048")}</g>')
     g.append('</g>')
     b += g
-    rimpts = [(399, 372), (400, 330), (403, 300), (411, 268), (424, 238), (442, 206), (466, 180), (500, 166),
-              (545, 161), (600, 166), (634, 186), (658, 222), (673, 258), (681, 295), (684, 330), (688, 368)]
-    b.append(ink([(x + (6 if x < 540 else -6), y + 6) for x, y in rimpts[1:-1]], 3.2, 8, '#f6cfae', 0.9, taper=0.3))
-    b.append(ink(rimpts, 2.8, 2, '#4e231b', taper=0.1))
+    rimpts = [(399, 372), (400, 330), (403, 300), (411, 268), (424, 238), (442, 208), (466, 184), (500, 169),
+              (545, 161), (600, 170), (634, 190), (658, 224), (673, 258), (681, 295), (684, 330), (688, 368)]
+    b.append(ink([(x + (4 if x < 540 else -4), y + 4) for x, y in rimpts[1:-1]], 3.8, 8, '#fbd9b8', 0.95, taper=0.3))
+    b.append(ink(rimpts, 2.1, 2, '#5c2a1e', taper=0.1))
     # висок/лоб: линии формы
     b.append(ink([(430, 282), (434, 312), (438, 342)], 2.2, 3, op=0.8))
     b.append(ink([(646, 280), (650, 306), (656, 332)], 2.2, 4, op=0.8))
@@ -79,8 +79,8 @@ def build():
     b.append(ink([(425, 330), (433, 342)], 1.8, 9, BR, 0.7))
 
     # ---------------- уши
-    for k, ear in enumerate(([(402, 372), (386, 356), (366, 358), (352, 395), (356, 435), (368, 460), (390, 472), (404, 450)],
-                             [(686, 360), (712, 346), (732, 360), (740, 392), (734, 440), (722, 462), (700, 468), (690, 440)])):
+    for k, ear in enumerate(([(402, 376), (386, 361), (366, 363), (352, 398), (356, 435), (368, 460), (390, 472), (404, 450)],
+                             [(687, 352), (712, 345), (732, 360), (740, 392), (734, 440), (722, 462), (700, 468), (690, 440)])):
         b.append(smooth(ear, '#e3876b'))
         cx = sum(p[0] for p in ear) / len(ear)
         inner = [(cx + (x - cx) * 0.55, y * 0.9 + 405 * 0.1) for x, y in ear]
@@ -107,16 +107,17 @@ def build():
 
     # ---------------- глаза: плоское верхнее веко, круглый низ (полукруг), крупная радужка под веком
     for k, (x0, x1, yt, yb, ix, iy) in enumerate(((433, 504, 380, 400, 471, 388), (582, 652, 378, 396, 606, 384))):
-        tilt = 2 if k == 0 else -2
-        top = [(x0, yt + tilt), ((x0 + x1) / 2, yt), (x1, yt - tilt + (3 if k == 0 else 4))]
+        # злой прищур: верхнее веко опускается к переносице
+        yo, yi = (yt - 1, yt + 9) if k == 0 else (yt + 9, yt - 1)
+        top = [(x0, yo), ((x0 + x1) / 2, (yo + yi) / 2 - 2), (x1, yi)]
         mid = (x0 + x1) / 2
         bot = [(x1, top[2][1]), (x1 - 10, yb - 4), (mid, yb), (x0 + 10, yb - 4), (x0, top[0][1])]
         sm = spline(top + bot[1:-1], 8, closed=True)
         cid = f'eye{k}'
         b.append(f'<clipPath id="{cid}"><polygon points="{_fmt(sm)}"/></clipPath>')
         b.append(poly(sm, C['white']))
-        iy = yt + 5
-        b.append(f'<g clip-path="url(#{cid})"><ellipse cx="{ix}" cy="{iy}" rx="14" ry="13" fill="#2f2b3a"/>'
+        iy = yt + 6
+        b.append(f'<g clip-path="url(#{cid})"><ellipse cx="{ix}" cy="{iy}" rx="14" ry="13" fill="#262230"/>'
                  f'<circle cx="{ix}" cy="{iy - 1}" r="6" fill="#16131d"/>'
                  f'<rect x="{x0 - 5}" y="{yt - 8}" width="{x1 - x0 + 10}" height="10" fill="#4a3f52" opacity="0.65"/></g>')
         b.append(ink([(x0 - 4, top[0][1] + 1)] + top[1:] + [(x1 + 3, top[2][1] + 1)], 6.5, 30 + k, BR, taper=0.25, tip=0.3))
@@ -158,7 +159,10 @@ def build():
         dashes.append(ink([(x, y), (x + math.cos(a) * L * 0.5 + 1.5, y + math.sin(a) * L * 0.5), (x + math.cos(a) * L, y + math.sin(a) * L)],
                           r.uniform(2.0, 2.9), r.randrange(1 << 30),
                           '#2c3664', 0.85, taper=0.5, tip=0.1, n=3))
-    shade = (f'<g filter="url(#b14)" opacity="0.95">{smooth([(300, 690), (440, 740), (540, 760), (650, 730), (780, 640), (760, 760), (540, 850), (320, 760)], "#22283f")}</g>'
+    shade = (f'<g filter="url(#b14)" opacity="0.45">{smooth([(430, 610), (485, 600), (490, 740), (435, 720)], "#2c3354")}'
+             f'{smooth([(612, 640), (655, 640), (650, 720), (612, 740)], "#2c3354")}'
+             f'{smooth([(722, 610), (775, 630), (770, 710), (720, 700)], "#22284a")}</g>'
+             f'<g filter="url(#b14)" opacity="0.95">{smooth([(300, 690), (440, 740), (540, 760), (650, 730), (780, 640), (760, 760), (540, 850), (320, 760)], "#22283f")}</g>'
              f'<g filter="url(#b14)" opacity="0.55">{smooth([(320, 600), (380, 640), (420, 780), (330, 720)], "#4a5590")}'
              f'{smooth([(760, 600), (700, 640), (660, 770), (750, 690)], "#4a5590")}</g>')
     wisps = []
@@ -219,7 +223,7 @@ def build():
         b.append(ink([(x, y), (x + side * r.uniform(8, 16), y + r.uniform(10, 22))], 1.6, 60 + k, C['beard'], 1.0, taper=0.5))
 
     # ---------------- козлиная сердцевина: чёрная, с редкими светлыми волнистыми прядями
-    goat = [(510, 536), (580, 536), (604, 590), (614, 660), (604, 730), (572, 790), (540, 820), (510, 790), (482, 730),
+    goat = [(516, 556), (576, 556), (598, 590), (606, 660), (620, 728), (592, 786), (540, 822), (510, 790), (482, 730),
             (472, 660), (478, 590)]
     gc = spline(goat, 8, closed=True)
     b.append(poly(gc, C['goat']))
@@ -242,11 +246,11 @@ def build():
                      r.uniform(1.6, 3.0), 700 + k, C['goat'], 1.0, taper=0.5, n=2))
 
     # ---------------- рот: розовые доли по бокам от козлиной сердцевины
-    lip = [(484, 528), (512, 514), (545, 510), (578, 514), (604, 528), (598, 546), (578, 552), (560, 542), (545, 538),
-           (530, 542), (510, 552), (490, 546)]
+    lip = [(484, 528), (512, 514), (545, 510), (578, 514), (604, 528), (600, 550), (580, 560), (562, 552), (545, 550),
+           (528, 552), (510, 560), (488, 550)]
     b.append(smooth(lip, '#bf6f62'))
-    b.append(ink([(490, 546), (510, 554), (530, 543)], 2.2, 80, op=0.9))
-    b.append(ink([(560, 543), (578, 554), (598, 546)], 2.2, 81, op=0.9))
+    b.append(ink([(488, 550), (510, 561), (528, 553)], 2.2, 80, op=0.9))
+    b.append(ink([(562, 553), (580, 561), (600, 550)], 2.2, 81, op=0.9))
     b.append(ink([(486, 532), (512, 520), (545, 516), (578, 520), (602, 532)], 2.8, 82, taper=0.3))
 
 
@@ -275,9 +279,26 @@ def build():
 
 
 # ======================================================================= тело, дочь, рука
-LEATHER, HOODIE = '#0b0d14', '#141c2a'
+LEATHER, HOODIE = '#08090f', '#141c2a'
 HL, HL2 = '#7889ab', '#c9d3ec'
-TEETH = '#b6bccd'
+TEETH = '#b4b6cc'
+
+
+def leaf(pts, w, col, op=1.0, n=24, power=0.8):
+    """Острый «лист»: полигон вдоль кривой, полуширина w/2·sin(πt)^power — блик на коже, острые оба конца."""
+    c = spline(pts, max(2, n // (len(pts) - 1)))
+    m = len(c)
+    left, right = [], []
+    for i, (x, y) in enumerate(c):
+        t = i / (m - 1)
+        x0, y0 = c[max(i - 1, 0)]
+        x1, y1 = c[min(i + 1, m - 1)]
+        dx, dy = x1 - x0, y1 - y0
+        L = math.hypot(dx, dy) or 1
+        hw = w / 2 * math.sin(math.pi * t) ** power
+        left.append((x - dy / L * hw, y + dx / L * hw))
+        right.append((x + dy / L * hw, y - dx / L * hw))
+    return poly(left + right[::-1], col, f' opacity="{op:.2f}"')
 
 
 def _zipper(p0, p1, step, th, seed, bend=0.0):
@@ -291,8 +312,9 @@ def _zipper(p0, p1, step, th, seed, bend=0.0):
         t = i / max(n, 1)
         x = p0[0] + dx * t + bend * math.sin(math.pi * t) * (-dy / L)
         y = p0[1] + dy * t + bend * math.sin(math.pi * t) * (dx / L)
-        out.append(f'<rect x="{-step * 0.5:.1f}" y="{-th / 2:.1f}" width="{step * 0.97:.1f}" height="{th:.1f}" rx="2" '
-                   f'fill="{TEETH}" stroke="#05060a" stroke-width="2.2" '
+        off = th * 0.1 * (1 if i % 2 else -1)          # два ряда зубцов вперемешку
+        out.append(f'<rect x="{-step * 0.45:.1f}" y="{-th / 2 + off:.1f}" width="{step * 1.02:.1f}" height="{th:.1f}" rx="3" '
+                   f'fill="{TEETH}" stroke="#05060a" stroke-width="1.8" '
                    f'transform="translate({x:.1f},{y:.1f}) rotate({ang:.1f})"/>')
     return ''.join(out)
 
@@ -310,22 +332,29 @@ def body(defs):
     g = ['<g clip-path="url(#lj)">']
     # тёплый закатный свет на верхе плеч (бурая кожа), уходит в чёрное
     g.append('<g filter="url(#b14)">'
-             + smooth([(-40, 775), (60, 732), (120, 700), (180, 674), (200, 720), (100, 790), (-40, 840)], '#4a2a29')
-             + smooth([(930, 680), (990, 712), (1100, 750), (1100, 820), (960, 770)], '#40262a')
+             + smooth([(-40, 772), (60, 734), (120, 702), (185, 676), (190, 712), (100, 762), (-40, 812)], '#6a3530')
+             + smooth([(920, 680), (990, 714), (1100, 758), (1100, 800), (960, 750)], '#6a3530')
              + '</g>')
-    defs.append('<linearGradient id="hoodL" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#8a4a40"/>'
-                '<stop offset="0.55" stop-color="#3a2830"/><stop offset="1" stop-color="#1a2131"/></linearGradient>'
-                '<linearGradient id="hoodR" x1="1" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#7e443d"/>'
-                '<stop offset="0.55" stop-color="#352630"/><stop offset="1" stop-color="#1a2131"/></linearGradient>')
+    defs.append('<linearGradient id="hoodL" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#8c4a40"/>'
+                '<stop offset="0.75" stop-color="#4a2a2c"/><stop offset="1" stop-color="#1a2131"/></linearGradient>'
+                '<linearGradient id="hoodR" x1="1" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#86463d"/>'
+                '<stop offset="0.75" stop-color="#45282c"/><stop offset="1" stop-color="#1a2131"/></linearGradient>')
     # капюшон худи за бородой
     g.append(smooth([(330, 600), (420, 540), (540, 580), (700, 530), (790, 600), (800, 800), (640, 870), (440, 870),
-                     (320, 800)], '#192131'))
-    g.append(smooth([(160, 700), (184, 668), (212, 634), (242, 604), (272, 586), (302, 560), (334, 534), (380, 540),
-                     (390, 700), (380, 810), (300, 800), (230, 740)], 'url(#hoodL)'))
-    g.append(smooth([(740, 512), (782, 536), (812, 549), (842, 562), (872, 594), (902, 628), (930, 676), (960, 745),
-                     (870, 735), (800, 720), (760, 640)], 'url(#hoodR)'))
+                     (320, 800)], '#0f141e'))
+    hoodL = [(178, 660), (205, 618), (240, 592), (290, 562), (332, 537), (380, 540), (392, 700), (330, 765), (260, 760),
+             (205, 732), (182, 694)]
+    hoodR = [(745, 515), (790, 540), (830, 560), (870, 592), (905, 640), (925, 674), (915, 712), (890, 742), (820, 754),
+             (760, 726), (745, 640)]
+    g.append(smooth(hoodL, 'url(#hoodL)', n=6))
+    g.append(smooth(hoodR, 'url(#hoodR)', n=6))
+    g.append(ink(spline([hoodL[-1]] + hoodL[:5], 6) , 2.4, 1007, '#2a1416', 0.9, taper=0.1))
+    g.append(ink(spline([hoodL[0], hoodL[-1], hoodL[-2], hoodL[-3], hoodL[-4]], 6), 2.2, 1008, '#2a1416', 0.85, taper=0.2))
+    g.append(ink(spline(hoodR[:9], 6), 2.4, 1009, '#2a1416', 0.9, taper=0.1))
+    g.append(ink([(230, 640), (215, 690), (235, 735)], 1.8, 1010, '#3a1e1e', 0.6))
+    g.append(ink([(880, 620), (870, 680), (840, 730)], 1.8, 1011, '#3a1e1e', 0.6))
     # кожа не чисто чёрная: сверху холодный тёмно-синий отлив
-    g.append(f'<g filter="url(#b14)" opacity="0.5">{smooth([(-20, 800), (200, 700), (360, 820), (420, 1150), (200, 1250), (-20, 1200)], "#1a2236")}'
+    g.append(f'<g filter="url(#b14)" opacity="0.28">{smooth([(-20, 800), (200, 700), (360, 820), (420, 1150), (200, 1250), (-20, 1200)], "#1a2236")}'
              f'{smooth([(-20, 1500), (150, 1450), (300, 1600), (250, 1900), (-20, 1900)], "#141b2c")}</g>')
     # блики кожи: отдельные острые «щепки», заострённые с обоих концов, в основном почти вертикальные
     def lapel_x(y):
@@ -336,7 +365,7 @@ def body(defs):
         return 452
     slivers = 0
     tries = 0
-    while slivers < 120 and tries < 2000:
+    while slivers < 75 and tries < 2000:
         tries += 1
         x, y = r.uniform(-10, 1080), r.uniform(780, 1920)
         left = x < lapel_x(y) - 15
@@ -344,14 +373,14 @@ def body(defs):
         if not (left or right):
             continue
         slivers += 1
-        L = r.uniform(60, 240) if r.random() < 0.7 else r.uniform(25, 60)
+        L = r.uniform(60, 170) if r.random() < 0.7 else r.uniform(25, 60)
         a = math.radians(r.gauss(-78, 14) if r.random() < 0.8 else r.uniform(-40, -10))
         ux, uy = math.cos(a), math.sin(a)
-        bend = r.uniform(-14, 14)
+        bend = r.uniform(-6, 6)
         pts = [(x, y), (x + ux * L / 2 - uy * bend, y + uy * L / 2 + ux * bend), (x + ux * L, y + uy * L)]
         q = r.random()
-        col, op = (('#c2cde6', 0.9) if q < 0.15 else ('#8193b8', 0.85) if q < 0.5 else ('#4f6189', 0.85))
-        g.append(ink(pts, r.uniform(8, 17), 1100 + slivers, col, op, taper=0.9, tip=0.0, wobble=0.1, press=0.05, n=5))
+        col, op = (('#b4c2e6', 0.95) if q < 0.2 else ('#8296c6', 0.9) if q < 0.6 else ('#56699a', 0.85))
+        g.append(leaf(pts, r.uniform(4, 9) * (0.6 if L < 60 else 1), col, op, power=r.uniform(0.7, 1.3)))
     # худи спереди, между полами куртки
     g.append(ink([(200, 712), (250, 760), (300, 800), (380, 812)], 2.2, 1005, '#0d0f16', 0.8))
     g.append(ink([(870, 736), (930, 742), (998, 702)], 2.2, 1006, '#0d0f16', 0.8))
@@ -361,10 +390,10 @@ def body(defs):
     g.append(ink([(612, 836), (607, 950), (604, 1060)], 3.0, 1002, '#070a10', 0.95))
     g.append(ink([(540, 820), (545, 1000), (548, 1300), (550, 1900)], 1.8, 1003, '#0a0e16', 0.7))
     # швы на плече (двойная строчка)
-    g.append(ink([(0, 795), (95, 746), (190, 700)], 2.0, 1200, '#f2c9ae', 0.85, taper=0.2))
-    g.append(ink([(0, 808), (97, 759), (196, 712)], 1.6, 1201, '#f2c9ae', 0.7, taper=0.2))
-    g.append(ink([(890, 700), (980, 730), (1080, 768)], 2.0, 1202, '#f2c9ae', 0.75, taper=0.2))
-    g.append(ink([(895, 712), (985, 742), (1080, 780)], 1.6, 1207, '#f2c9ae', 0.6, taper=0.2))
+    g.append(ink([(0, 781), (95, 731), (182, 686)], 2.2, 1200, '#f2c9ae', 0.9, taper=0.15))
+    g.append(ink([(0, 792), (97, 742), (186, 697)], 1.8, 1201, '#f2c9ae', 0.75, taper=0.15))
+    g.append(ink([(920, 692), (990, 727), (1080, 770)], 2.2, 1202, '#f2c9ae', 0.85, taper=0.15))
+    g.append(ink([(916, 704), (986, 739), (1080, 782)], 1.8, 1207, '#f2c9ae', 0.7, taper=0.15))
     g.append('</g>')
     b += g
     # контур плеч
@@ -379,7 +408,12 @@ def body(defs):
     b.append(ink([col[4], col[5], col[6], col[7], col[0]], 2.0, 1218, '#9aa6c0', 0.8, taper=0.2))
     b.append(ink([(222, 893), (280, 850), (347, 807)], 2.0, 1211, '#9aa6c0', 0.8))
     b.append(ink([(150, 845), (160, 885), (205, 900)], 2.0, 1212, '#9aa6c0', 0.7))
-    b.append(ink([(347, 853), (380, 960), (430, 1160), (456, 1283), (453, 1500), (452, 1920)], 2.2, 1213, '#5d6a88', 0.8))
+    b.append(ink([(347, 853), (380, 960), (430, 1160), (456, 1283), (453, 1500), (452, 1920)], 2.6, 1213, '#9aa6c0', 0.85))
+    # пояс куртки и хлястик внизу
+    b.append(ink([(0, 1762), (150, 1770), (300, 1780), (445, 1792)], 2.4, 1230, '#9aa6c0', 0.8))
+    b.append(ink([(0, 1800), (150, 1808), (300, 1818), (445, 1830)], 1.8, 1231, '#9aa6c0', 0.5))
+    b.append('<rect x="168" y="1752" width="34" height="190" rx="10" fill="#0b0d14" stroke="#9aa6c0" stroke-width="2.4"/>')
+    b.append('<ellipse cx="185" cy="1900" rx="13" ry="20" fill="none" stroke="#b4b6cc" stroke-width="3"/>')
     b.append(ink([(640, 1300), (622, 1600), (620, 1920)], 1.6, 1214, '#2e3850', 0.6))
     # правый воротник
     lap = [(870, 728), (958, 862), (752, 818)]
@@ -391,23 +425,21 @@ def body(defs):
         b.append(f'<circle cx="{x}" cy="{y}" r="{rr}" fill="#c9d1e2" stroke="#05060a" stroke-width="2"/>'
                  f'<circle cx="{x - 3}" cy="{y - 3}" r="{rr * 0.35:.1f}" fill="#ffffff" opacity="0.8"/>')
     # молнии
-    b.append(_zipper((160, 937), (460, 1283), 20, 18, 10, bend=6))
-    b.append(_zipper((262, 1047), (250, 1920), 21, 19, 11, bend=-8))
-    b.append(_zipper((115, 1010), (222, 1100), 19, 17, 12))
-    b.append(_zipper((210, 1418), (30, 1640), 19, 17, 13))
-    b.append('<g transform="translate(126,1016) rotate(-24)"><rect x="-11" y="0" width="22" height="58" rx="5" fill="#0b0d14" '
-             'stroke="#b6bccd" stroke-width="3"/><rect x="-4" y="12" width="8" height="30" rx="3" fill="none" '
-             'stroke="#b6bccd" stroke-width="2.4"/></g>')
-    b.append('<g transform="translate(212,1416) rotate(36)"><rect x="-10" y="-52" width="20" height="50" rx="5" fill="#0b0d14" '
-             'stroke="#b6bccd" stroke-width="3"/><rect x="-4" y="-40" width="8" height="26" rx="3" fill="none" '
-             'stroke="#b6bccd" stroke-width="2.2"/></g>')
+    b.append(_zipper((160, 937), (460, 1283), 13, 12, 10, bend=6))
+    b.append(_zipper((262, 1047), (250, 1920), 14, 13, 11, bend=-8))
+    b.append(_zipper((128, 1030), (222, 1100), 13, 12, 12))
+    b.append(_zipper((205, 1425), (30, 1640), 13, 12, 13))
+    b.append('<g transform="translate(126,1016) rotate(-24)"><rect x="-11" y="0" width="22" height="58" rx="5" fill="#b4b6cc" '
+             'stroke="#05060a" stroke-width="2.2"/><rect x="-4" y="30" width="8" height="18" rx="3" fill="#05060a"/></g>')
+    b.append('<g transform="translate(212,1416) rotate(36)"><rect x="-10" y="-52" width="20" height="50" rx="5" fill="#b4b6cc" '
+             'stroke="#05060a" stroke-width="2.2"/><rect x="-4" y="-42" width="8" height="16" rx="3" fill="#05060a"/></g>')
     return b
 
 
 def girl(defs):
     b = []
     r = random.Random(91)
-    HAIR = '#1b1317'
+    HAIR = '#110f16'
     SK, SKD = '#b47a86', '#986270'
     hair = [(598, 950), (612, 895), (660, 862), (740, 846), (820, 852), (900, 876), (975, 910), (1045, 948), (1090, 975),
             (1090, 1250), (1010, 1230), (950, 1200), (930, 1260), (880, 1300), (830, 1312), (790, 1335), (772, 1400),
@@ -432,7 +464,7 @@ def girl(defs):
         bend = r.uniform(-10, 10)
         pts = [(x, y), (x + math.cos(a) * L / 2 - math.sin(a) * bend, y + math.sin(a) * L / 2 + math.cos(a) * bend),
                (x + math.cos(a) * L, y + math.sin(a) * L)]
-        st.append(ink(pts, r.uniform(1.0, 2.0), 1300 + k, r.choice(['#4e434b', '#5e535b', '#8a7f88']), r.uniform(0.5, 0.9),
+        st.append(ink(pts, r.uniform(1.0, 2.0), 1300 + k, r.choice(['#45434f', '#55525f', '#827e8c']), r.uniform(0.5, 0.9),
                       taper=0.6, n=4))
     b.append(f'<g clip-path="url(#hr)">{"".join(st)}</g>')
     b.append(ink(hair[:9], 2.0, 1399, '#0c080a', 0.8))
@@ -447,7 +479,7 @@ def girl(defs):
     b.append(f'<g clip-path="url(#gf)"><g filter="url(#b14)">'
              f'<ellipse cx="800" cy="1135" rx="32" ry="22" fill="#d46676" opacity="0.8"/>'
              f'<ellipse cx="690" cy="1160" rx="22" ry="16" fill="#d46676" opacity="0.65"/>'
-             f'{smooth([(850, 1040), (895, 1050), (890, 1250), (845, 1260)], SKD)}</g></g>')
+             f'<g opacity="0.45">{smooth([(850, 1040), (895, 1050), (890, 1250), (845, 1260)], SKD)}</g></g></g>')
     b.append(contour(face[6:12], 2.4, 1400, closed=False, pieces=2, color=LN))
     b.append(ink([(632, 968), (624, 1010), (626, 1060), (641, 1120)], 2.2, 1401, LN, 0.9))
     b.append(ink([(641, 1120), (705, 1205), (792, 1272)], 2.0, 1406, '#0c080a', 0.8))
@@ -484,11 +516,11 @@ def hand(defs):
     b = []
     SK, SKD = '#be7d6b', '#9c5e50'
     hr = random.Random(55)
-    back = [(838, 1372), (850, 1310), (887, 1264), (944, 1221), (1016, 1205), (1090, 1198), (1090, 1630), (1040, 1610),
+    back = [(846, 1392), (872, 1318), (912, 1258), (994, 1218), (1090, 1198), (1090, 1630), (1040, 1610),
             (980, 1570), (920, 1520), (870, 1460)]
     b.append(smooth(back, SK))
     # костяшки: группы коротких складок
-    for j, (x, y) in enumerate(((905, 1262), (975, 1236), (1045, 1228))):
+    for j, (x, y) in enumerate(((935, 1262), (1000, 1240), (1055, 1232))):
         for q in range(3):
             b.append(ink([(x - 14 + q * 3, y + q * 7), (x + 10 + q * 2, y - 4 + q * 7)], 1.8, 1600 + j * 5 + q, LN, 0.8, taper=0.5))
     # 4 согнутых пальца (средние фаланги) от костяшки к ногтю; передний — левый
@@ -524,7 +556,7 @@ def hand(defs):
                 am = (cx + ux * (o + 4) + nx * w * 0.45, cy + uy * (o + 4) + ny * w * 0.45)
                 a1 = (cx + ux * (o + 3) - nx * w * 0.05, cy + uy * (o + 3) - ny * w * 0.05)
                 b.append(ink([a0, am, a1], hr.uniform(1.8, 2.4), 1620 + i * 10 + q + int(t * 7), LN, 0.85, taper=0.45, n=3))
-    b.append(ink([(838, 1372), (850, 1310), (887, 1264), (944, 1221), (1016, 1205), (1090, 1198)], 2.6, 1660, LN, taper=0.1))
+    b.append(ink([(912, 1258), (994, 1218), (1090, 1198)], 2.6, 1660, LN, taper=0.1))
     return b
 
 
@@ -555,7 +587,7 @@ if __name__ == '__main__':
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
     ours = rast(build(), 1.0).convert('RGB')
-    render.VIG = render.VIG ** 0.25          # у референса виньетки почти нет
+    pass
     fin = cap_gold(render.finish(ours.convert('RGBA'), 3), 'опасный мужчина')
     fin.save(os.path.join(out, 'copy_full.png'))
     ref = Image.open('/tmp/claude-0/s/556616376449/scratchpad/deep/ref1080.png').convert('RGB')

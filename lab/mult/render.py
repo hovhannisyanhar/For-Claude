@@ -383,7 +383,7 @@ def mottle(f):
 
 
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
-VIG = 1 - 0.32 * (((XX - W / 2) / (W / 2)) ** 2 * 0.6 + ((YY - H / 2) / (H / 2)) ** 2 * 0.5) ** 1.3
+VIG = np.ones((H, W), np.float32)   # калибровка по референсу: виньетки нет (углы неба той же яркости, что центр)
 
 
 def finish(im, f):
