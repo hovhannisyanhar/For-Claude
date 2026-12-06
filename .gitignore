@@ -3,3 +3,4 @@ out/
 public/generated/
 .env
 *.log
+lab/mult/.cache/
