@@ -13,7 +13,7 @@ import {
 	useVideoConfig,
 } from 'remotion';
 import {loadFonts} from '../fonts';
-import {HookCard, hookHold} from './HookCard';
+import {HookCard, SeriesLine, hookHold} from './HookCard';
 import {AUDIO_DELAY, FPS, chunkWords, estimateDuration, estimateWords} from '../timing';
 import type {Word} from '../types';
 import {SetView} from './Sets';
@@ -372,6 +372,7 @@ export const CinemaVideo: React.FC<CinemaProps> = ({scenes, accent = '#e3b46a', 
 					<Sequence key={`t${i}`} from={from} durationInFrames={frames} name={`${i + 1}. текст`}>
 						{(shot.title || shot.stat || shot.credits) && <Titles shot={shot} frames={frames} accent={accent} isLast={isLast} />}
 						{i === 0 && shot.hookCard && <HookCard text={shot.hookCard} accent={accent} top={shot.textY ?? 290} hold={hookHold(frames, FPS, shot.hookSeconds)} series={series} words={shot.hookMode === 'full' ? undefined : words} />}
+						{i === 0 && !shot.hookCard && series && <SeriesLine series={series} top={(shot.textY ?? 290) + 360} hold={hookHold(frames, FPS, shot.hookSeconds)} />}
 						{showCaptions && !(shot.onPoster && poster) && textStyle && <KineticM words={i === 0 && shot.hookCard ? words.filter((w) => AUDIO_DELAY + w.start * FPS >= hookHold(frames, FPS, shot.hookSeconds) - 6) : words} emphasis={shot.emphasis ?? []} accent={accent} frames={frames} top={shot.textY ?? 290} seed={`k${i}`} variant={textStyle} />}
 						{showCaptions && !(shot.onPoster && poster) && !textStyle && <KineticText words={words} emphasis={shot.emphasis ?? []} accent={accent} frames={frames} top={shot.textY ?? 290} finalTitle={Boolean(shot.finalTitle) && !poster} seed={`k${i}`} />}
 						{shot.finalTitle && !poster && (
@@ -404,7 +405,7 @@ export const CinemaVideo: React.FC<CinemaProps> = ({scenes, accent = '#e3b46a', 
 					);
 				}),
 			)}
-			<FilmLook film={film} grain={grain} instant={Boolean(scenes[0]?.hookCard)} />
+			<FilmLook film={film} grain={grain} instant={Boolean(scenes[0]?.hookCard) || Boolean(series)} />
 			{music && (
 				<Audio
 					src={staticFile(music)}

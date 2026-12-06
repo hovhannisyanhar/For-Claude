@@ -114,3 +114,15 @@ export const HookCard: React.FC<{text: string; accent: string; top: number; hold
 		</div>
 	);
 };
+
+/** Рубрика «Фильм на вечер №N» в первой сцене без hookCard: хук идёт обычным кинетическим текстом, рубрика — строкой ниже («Анора») */
+export const SeriesLine: React.FC<{series: {name: string; number: number}; top: number; hold: number}> = ({series, top, hold}) => {
+	const frame = useCurrentFrame();
+	const inn = interpolate(frame, [0, 8], [0, 1], clamp);
+	const out = interpolate(frame, [hold, hold + 10], [0, 1], clamp);
+	return (
+		<div style={{position: 'absolute', top, left: 115, right: 115, textAlign: 'center', fontFamily: F, fontWeight: 900, fontSize: 46, letterSpacing: 2, textTransform: 'uppercase', color: 'rgba(255,255,255,0.5)', textShadow: '0 4px 18px rgba(0,0,0,0.6)', opacity: inn * (1 - out), filter: `blur(${out * 8}px)`}}>
+			{series.name} №{series.number}
+		</div>
+	);
+};
