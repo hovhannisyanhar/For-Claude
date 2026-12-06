@@ -25,6 +25,8 @@ const tokens = (text: string): Tok[] => {
 		(key ? p.slice(1, -1) : p).split(/\s+/).filter(Boolean).forEach((w) => {
 			// знак препинания отдельно («*молиться*,») — к предыдущему слову
 			if (/^[,.;:!?…]+$/.test(w) && out.length) out[out.length - 1].text += w;
+			// разряды числа («10 000») — одно слово, неразрывно («Анора»)
+			else if (/^\d{3}[,.;:!?…]*$/.test(w) && out.length && /\d$/.test(out[out.length - 1].text)) out[out.length - 1].text += ' ' + w;
 			else out.push({text: w, key});
 		});
 	});
