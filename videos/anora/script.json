@@ -32,41 +32,41 @@
     "seconds": 1
   },
   "instaCover": {
-    "top": "Любовь",
-    "main": "На неделю",
+    "top": "Любовь на",
+    "main": "Неделю",
     "base": [
-      "#14040c",
-      "#2a0716",
-      "#3d0a20",
-      "#14040c"
+      "#070820",
+      "#12163a",
+      "#1e1646",
+      "#070820"
     ],
     "glows": [
       {
         "x": 230,
         "y": 1650,
-        "r": 540,
-        "color": "#ff3d6e",
+        "r": 560,
+        "color": "#5a4aff",
         "opacity": 0.5
       },
       {
         "x": 930,
         "y": 1300,
-        "r": 420,
-        "color": "#c21a5c",
+        "r": 440,
+        "color": "#ff3d9e",
         "opacity": 0.4
       },
       {
         "x": 720,
         "y": 230,
         "r": 440,
-        "color": "#4a0a24",
+        "color": "#1a2a6a",
         "opacity": 0.6
       }
     ],
     "textTop": 440,
     "cutout": {
-      "src": "assets/anora/cover-cut.png",
-      "y": 900,
+      "src": "assets/anora/cover-cut-waist.png",
+      "y": 920,
       "w": 1300,
       "fade": 0.22
     }
