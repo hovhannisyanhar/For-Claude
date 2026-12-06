@@ -1,0 +1,32 @@
+{
+  "still12.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/gFAKbyjLjtSLrliY2z0OnyVaKOZ.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "still61.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/tdIICoCoVWKx78OrJzAafN0LdXc.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "still130.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/tiscsTP7rn2mmTDn2DOXBg7FUVl.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "still43.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/5tQEXQKVrx9VsZfv2c5lp9Z19J9.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "poster1.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/lA51ZjHnbVmReYeFBAt2T0LPHAO.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "poster2.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/sgZwLLeefK6uNOV8P8aSjO9JKMp.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  }
+}
