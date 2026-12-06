@@ -4,7 +4,8 @@ import sys, os, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw, ImageFilter
 from rast import rast
-import hero2
+import hero2, hero3
+MOD = hero3 if "--v3" in sys.argv else hero2
 import render
 W, H = 1080, 1920
 REFD = '/tmp/claude-0/s/556616376449/scratchpad/deep'
@@ -23,12 +24,12 @@ def night_bg(seed=3):
 
 def shot(name, s=1.25, at=(560, 700)):
     bg = night_bg()
-    im = rast(hero2.bust(name), s)
+    im = rast(MOD.bust(name), s)
     bg.alpha_composite(im, (int(at[0] - 520 * s), int(at[1] - 520 * s)))
     return render.caption(render.finish(bg, 7), 110)
 
 if __name__ == '__main__':
-    out = sys.argv[1]; names = sys.argv[2:] or ['anger', 'shout', 'shock']
+    out = sys.argv[1]; names = [a for a in sys.argv[2:] if not a.startswith("--")] or ["anger", "shout", "shock"]
     tiles = []
     for f in ('r_70.png', 'r_116.png'):
         p = os.path.join(REFD, f)
