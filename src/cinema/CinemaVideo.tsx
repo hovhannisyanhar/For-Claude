@@ -46,10 +46,15 @@ const PosterCard: React.FC<{poster: NonNullable<CinemaProps['poster']>; accent: 
 	const t1 = interpolate(frame, [18, 36], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
 	const t2 = interpolate(frame, [28, 46], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
 	const t3 = interpolate(frame, [44, 62], [0, 1], {...clamp, easing: Easing.out(Easing.back(1.6))});
-	// плашка «Подпишись» бьётся как сердце: двойной толчок «тук-тук» раз в ~0,9 с, после появления
-	const ph = (frame - 62) % 27;
-	const bump = (c: number, w: number) => Math.exp(-((ph - c) ** 2) / (2 * w * w));
-	const beat = frame < 62 ? 0 : 0.11 * bump(3, 1.6) + 0.07 * bump(9, 1.6);
+	// плашка «Подпишись» бьётся как сердце: мягкий двойной толчок «тук-тук» раз в 1,2 с, после появления.
+	// Толчки — приподнятые косинусы (плавный разгон и спад), малая амплитуда, пульс нарастает за 0,5 с.
+	const ph = (frame - 62) % 36;
+	const bump = (c: number, w: number) => (Math.abs(ph - c) < w ? 0.5 * (1 + Math.cos((Math.PI * (ph - c)) / w)) : 0);
+	const ramp = interpolate(frame, [62, 77], [0, 1], clamp);
+	const beat = frame < 62 ? 0 : ramp * (0.045 * bump(7, 7) + 0.028 * bump(17, 8));
+	const glow = beat / 0.045; // 0…1
+	const hex = accent.replace('#', '');
+	const rgb = [0, 2, 4].map((i) => parseInt(hex.length === 3 ? hex[i / 2] + hex[i / 2] : hex.slice(i, i + 2), 16)).join(',');
 	return (
 		<AbsoluteFill style={{opacity: inP, background: '#000'}}>
 			<Img src={staticFile(poster.src)} style={{position: 'absolute', inset: -80, width: 1240, height: 2080, objectFit: 'cover', filter: 'blur(40px) brightness(0.32) saturate(0.9)'}} />
@@ -65,9 +70,9 @@ const PosterCard: React.FC<{poster: NonNullable<CinemaProps['poster']>; accent: 
 					{poster.titleEn} · {poster.year}
 				</div>
 				{poster.cta && (
-					<div style={{marginTop: 34, display: 'inline-flex', alignItems: 'center', gap: 14, padding: '14px 34px', borderRadius: 999, background: accent, color: '#fff', fontFamily: F_SANS, fontWeight: 800, fontSize: 34, letterSpacing: 0.5, opacity: t3, transform: `scale(${(0.9 + 0.1 * t3) * (1 + beat)})`, boxShadow: `0 10px 30px rgba(0,0,0,0.45), 0 0 ${60 * beat * 9}px ${accent}`}}>
+					<div style={{marginTop: 34, display: 'inline-flex', alignItems: 'center', gap: 14, padding: '14px 34px', borderRadius: 999, background: accent, color: '#fff', fontFamily: F_SANS, fontWeight: 800, fontSize: 34, letterSpacing: 0.5, opacity: t3, transform: `scale(${(0.9 + 0.1 * t3) * (1 + beat)})`, boxShadow: `0 10px 30px rgba(0,0,0,0.45), 0 0 ${26 + 18 * glow}px rgba(${rgb},${0.25 + 0.35 * glow})`}}>
 						{poster.cta}
-						<span style={{fontSize: 36, display: 'inline-block', transform: `scale(${1 + beat * 1.6})`}}>❤</span>
+						<span style={{fontSize: 36, display: 'inline-block', transform: `scale(${1 + beat * 1.3})`}}>❤</span>
 					</div>
 				)}
 				{brand && (
