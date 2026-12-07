@@ -1,7 +1,7 @@
 // «Мавританец» (The Mauritanian, 2021) — 9 сцен в 2D-векторе. Имя плана = set сцены в videos/the-mauritanian/script.json.
 // Мавритания: ночная свадьба в шатре на берегу океана; Гуантанамо: бетон, колючая проволока, зной и белый свет.
 // Палитра: тёплый янтарь и ржавчина (свадьба, закат) против холодного серо-зелёного (тюрьма).
-// Мохаммед: смуглый, короткая тёмная стрижка и аккуратная борода (примета во всех сценах); на свадьбе — голубое дараа,
+// Мохаммед: смуглый, без бороды (лёгкая щетина), короткая тёмная стрижка, густые брови (примета во всех сценах); на свадьбе — голубое дараа,
 //   в тюрьме — бежевая роба.
 // Мама: цветная мелхфа (покрывало) терракотового цвета с узором.
 // Нэнси: серебристое каре до подбородка и ярко-синий шарф (примета), серый твидовый жакет.
@@ -11,7 +11,7 @@ import { run, person, setProportions, V, R, grad, glow, rnd, reseed, shade, lerp
 const PROPS = { head: 0.64, legs: 1.35, torso: 1.15, slim: 0.84, hand: 0.72 };
 setProportions(PROPS);
 
-const MOH_BASE = { skin: '#b07a52', hair: '#16100c', iris: '#2a1a0e', beard: true, frown: 0.15 };
+const MOH_BASE = { skin: '#b07a52', hair: '#16100c', iris: '#2a1a0e', beard: false, stubble: true, frown: 0.15 };
 const MOH_WED = { ...MOH_BASE, shirt: '#8fbbe0', pants: '#8fbbe0', robe: '#8fbbe0', daraa: true };
 const MOH_JAIL = { ...MOH_BASE, shirt: '#cdb894', pants: '#c2ac86', jail: true };
 const MOM = { skin: '#a8714c', hair: '#1a120c', iris: '#2a1a0e', beard: false, frown: -0.2, shirt: '#b8452c', robe: '#b8452c', veil: '#c4512e', melhfa: true, worried: true };
@@ -86,6 +86,7 @@ function dress(x, y, s, o) {
     front += `<path d="M${x - hr * 0.95},${headY - hr * 0.28} Q${x - hr * 0.98},${headY - hr * 1.02} ${x},${headY - hr * 1.06} Q${x + hr * 0.98},${headY - hr * 1.02} ${x + hr * 0.95},${headY - hr * 0.28} Q${x + hr * 0.86},${headY - hr * 0.7} ${x + hr * 0.3},${headY - hr * 0.76} Q${x - hr * 0.4},${headY - hr * 0.8} ${x - hr * 0.95},${headY - hr * 0.28} Z" fill="${o.hair}"/>`;
     for (let i = -3; i <= 3; i++) front += `<path d="M${x + i * hr * 0.22},${headY - hr * 1.0 + Math.abs(i) * hr * 0.03} l${hr * 0.08},${hr * 0.16}" stroke="#3a2a20" stroke-width="${3 * hs}" opacity="0.7"/>`;
   }
+  if (o.stubble) front += `<path d="M${x - hr * 0.82},${headY + hr * 0.15} Q${x - hr * 0.78},${headY + hr * 0.95} ${x},${headY + hr * 0.98} Q${x + hr * 0.78},${headY + hr * 0.95} ${x + hr * 0.82},${headY + hr * 0.15} Q${x + hr * 0.5},${headY + hr * 0.62} ${x},${headY + hr * 0.64} Q${x - hr * 0.5},${headY + hr * 0.62} ${x - hr * 0.82},${headY + hr * 0.15} Z" fill="#2a1a10" opacity="0.22"/>`;
   if (o.melhfa) front += `<path d="M${x - hr * 0.9},${headY - hr * 0.62} Q${x},${headY - hr * 0.78} ${x + hr * 0.9},${headY - hr * 0.62}" stroke="#f2c86a" stroke-width="${6 * hs}" fill="none" opacity="0.7"/>`;
   if (o.smileM) front += `<path d="M${x - 26 * hs},${ey + 54 * hs} Q${x},${ey + 70 * hs} ${x + 26 * hs},${ey + 54 * hs}" stroke="#f4ece0" stroke-width="${6 * hs}" fill="none" stroke-linecap="round"/>`;
   return { b, front };
