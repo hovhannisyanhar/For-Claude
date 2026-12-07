@@ -46,6 +46,10 @@ const PosterCard: React.FC<{poster: NonNullable<CinemaProps['poster']>; accent: 
 	const t1 = interpolate(frame, [18, 36], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
 	const t2 = interpolate(frame, [28, 46], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
 	const t3 = interpolate(frame, [44, 62], [0, 1], {...clamp, easing: Easing.out(Easing.back(1.6))});
+	// плашка «Подпишись» бьётся как сердце: двойной толчок «тук-тук» раз в ~0,9 с, после появления
+	const ph = (frame - 62) % 27;
+	const bump = (c: number, w: number) => Math.exp(-((ph - c) ** 2) / (2 * w * w));
+	const beat = frame < 62 ? 0 : 0.11 * bump(3, 1.6) + 0.07 * bump(9, 1.6);
 	return (
 		<AbsoluteFill style={{opacity: inP, background: '#000'}}>
 			<Img src={staticFile(poster.src)} style={{position: 'absolute', inset: -80, width: 1240, height: 2080, objectFit: 'cover', filter: 'blur(40px) brightness(0.32) saturate(0.9)'}} />
@@ -61,9 +65,9 @@ const PosterCard: React.FC<{poster: NonNullable<CinemaProps['poster']>; accent: 
 					{poster.titleEn} · {poster.year}
 				</div>
 				{poster.cta && (
-					<div style={{marginTop: 34, display: 'inline-flex', alignItems: 'center', gap: 14, padding: '14px 34px', borderRadius: 999, background: accent, color: '#fff', fontFamily: F_SANS, fontWeight: 800, fontSize: 34, letterSpacing: 0.5, opacity: t3, transform: `scale(${0.9 + 0.1 * t3})`, boxShadow: '0 10px 30px rgba(0,0,0,0.45)'}}>
+					<div style={{marginTop: 34, display: 'inline-flex', alignItems: 'center', gap: 14, padding: '14px 34px', borderRadius: 999, background: accent, color: '#fff', fontFamily: F_SANS, fontWeight: 800, fontSize: 34, letterSpacing: 0.5, opacity: t3, transform: `scale(${(0.9 + 0.1 * t3) * (1 + beat)})`, boxShadow: `0 10px 30px rgba(0,0,0,0.45), 0 0 ${60 * beat * 9}px ${accent}`}}>
 						{poster.cta}
-						<span style={{fontSize: 36, transform: `scale(${1 + 0.18 * Math.max(0, Math.sin((frame - 60) / 5)) * (frame > 60 && frame < 80 ? 1 : 0)})`}}>❤</span>
+						<span style={{fontSize: 36, display: 'inline-block', transform: `scale(${1 + beat * 1.6})`}}>❤</span>
 					</div>
 				)}
 				{brand && (
