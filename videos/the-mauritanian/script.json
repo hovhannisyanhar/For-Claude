@@ -72,8 +72,8 @@
   "textTop": 440,
   "cutout": {
    "src": "assets/the-mauritanian/cover-cut.png",
-   "y": 900,
-   "w": 1300,
+   "y": 700,
+   "w": 1000,
    "fade": 0.22
   }
  },
