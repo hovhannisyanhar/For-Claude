@@ -81,3 +81,4 @@
 - Баланс: 20641 из 37904 → после ≈ 19690.
 - Ударения: Ге́тти, Ри́дли Ско́тта, Ке́вина Спе́йси, Кристо́фер Пла́ммер, переигра́л, О́скар; тег [serious] только в сцене 9.
 - Этап 5: озвучка сгенерирована (💳 скрипт показал «потрачено 0», баланс 20641 — счётчик, видимо, не обновился); tempo 1.2 + tighten без ⚠ (сц. 2 — шум в хвосте обрезан) → 53,6 с речи, склейка с паузами 56,6 с (out/all-the-money-in-the-world/all-the-money-in-the-world-voice.mp3). Ждём одобрения голоса.
+- Этап 6: scenes2d/all-the-money-in-the-world.js — 9 планов (telex, piazza + стикер Пола, press, gail + стикер Гейл, chace + стикер Чейза, mountains, cut, reshoot + стикер Пламмера, coins); пасхалка kinoplot.film — на хлопушке (сц. 7). Вырезки BiRefNet: cover-cut (birefnet-general), gail/chace/paul/plummer-cut. Обложка «Цена / Внука», изумруд + золото, вырезка w 880, y 845, fade 0.34. Черновики → out/all-the-money-in-the-world/all-the-money-in-the-world-drafts.jpg, ждём одобрения.

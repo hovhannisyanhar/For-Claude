@@ -1,0 +1,32 @@
+{
+  "poster.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/mY4Di1gbyAP649MWO9dIRxfHhNB.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "cover-still.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/dSNFyArsIZP6JcOKmXwa3rqKkOr.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "gail.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/hLpDjKY7fsbixyP3uOyZVtUO4al.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "chace.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/mSb2ztwFz7BuV0qF6EF6IJjWeeK.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "paul.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/u2ig0kkgxq36BMbFQ4DEWfu5G3A.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "plummer.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/iZh3s9Vy9vYD4DYnAda6C1kdeco.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  }
+}

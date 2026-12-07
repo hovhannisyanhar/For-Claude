@@ -190,9 +190,9 @@
     "textTop": 440,
     "cutout": {
       "src": "assets/all-the-money-in-the-world/cover-cut.png",
-      "y": 900,
-      "w": 1400,
-      "fade": 0.22
+      "y": 845,
+      "w": 880,
+      "fade": 0.34
     }
   },
   "series": {
