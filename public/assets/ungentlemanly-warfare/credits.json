@@ -1,0 +1,32 @@
+{
+  "poster.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/cNdlakI1Sgci2Vxk0fqUaSFv45e.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "cover-src.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/jLRtQNOwA0ul2gnRoZ0QjNwMUN1.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "cavill-still.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/4RK0vCMFzNTsXEMDPoZuzoQQJ45.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "ritchson-still.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/ihf16uzx1GFiMZGvDn79JRmg0s8.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "ritchie.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/ewfGrrgW1q11wQdv8AQObCx08jW.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "fox.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/7ZlFtKmlEea0997qT4UWMOwmy3N.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  }
+}
