@@ -164,7 +164,7 @@
     "textTop": 440,
     "cutout": {
       "src": "assets/the-platform/slab.jpg",
-      "y": 520,
+      "y": 616,
       "w": 1300,
       "fade": 0.35,
       "fadeTop": 0.12
