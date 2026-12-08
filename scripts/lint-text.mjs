@@ -39,7 +39,7 @@ const story = scenes.filter((s) => !s.onPoster);
 const total = scenes.reduce((n, s) => n + words(s.voice).length, 0);
 const STOP = [/ч[её]рно-бел/i, /субтитр/i, /авторск/i, /хронометраж/i, /спойлер/i];
 
-if (total < 130 || total > 150) errs.push(`всего ${total} слов, нужно 130–150`);
+if (total < 90 || total > 150) errs.push(`всего ${total} слов, нужно 90–150 (короче — лучше, если держит один момент)`);
 if (!scenes.at(-1)?.onPoster) errs.push('последняя сцена должна быть onPoster (название, год, призыв)');
 const fin = scenes.at(-1)?.voice ?? '';
 if (scenes.at(-1)?.onPoster && !/^(Фильм|Сериал|Мини-сериал) «/.test(fin)) errs.push('сцена на постере начинается не с «Фильм «…» / «Сериал «…»');
