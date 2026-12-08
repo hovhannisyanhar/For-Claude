@@ -246,7 +246,6 @@ const shots = {
       els: [
         concrete(0, 0, 1080, 1300),
         wallLamp(80, 330, 170, 50), wallLamp(830, 330, 170, 50),
-        levelNum(880, 960, '48', 150, 0.75),
         `<text x="200" y="1040" text-anchor="middle" font-family="'Courier New', monospace" font-size="34" fill="#3c4a48" opacity="0.7" transform="rotate(-4 200 1040)">kinoplot.film</text><path d="M110,1050 l180,-10" stroke="#3c4a48" stroke-width="2" opacity="0.4"/>`,
         `<rect y="1300" width="1080" height="620" fill="${V(CONC_D, 0.1, 0.4)}"/>`,
         bed(140, 1420, 820, 1),
