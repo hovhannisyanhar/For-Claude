@@ -137,37 +137,38 @@
     "seconds": 1
   },
   "instaCover": {
-    "top": "Одна жизнь",
-    "main": "Длиной\nв век",
+    "top": "",
+    "main": "Без дна",
     "base": [
-      "#08130f",
-      "#0e2b25",
-      "#123630",
-      "#0a1a16"
+      "#04080f",
+      "#0a1422",
+      "#0c1a2c",
+      "#03060b"
     ],
     "glows": [
       {
-        "x": 230,
+        "x": 250,
         "y": 1650,
-        "r": 540,
-        "color": "#d08a3a",
-        "opacity": 0.75
+        "r": 520,
+        "color": "#e0a24a",
+        "opacity": 0.28
       },
       {
-        "x": 940,
-        "y": 1250,
+        "x": 880,
+        "y": 300,
         "r": 420,
-        "color": "#b9925a",
-        "opacity": 0.45
-      },
-      {
-        "x": 700,
-        "y": 230,
-        "r": 440,
-        "color": "#1d5a52",
-        "opacity": 0.55
+        "color": "#2b4f7a",
+        "opacity": 0.35
       }
-    ]
+    ],
+    "textTop": 440,
+    "cutout": {
+      "src": "assets/the-platform/slab.jpg",
+      "y": 520,
+      "w": 1300,
+      "fade": 0.35,
+      "fadeTop": 0.12
+    }
   },
   "series": {
     "name": "Фильм на вечер",

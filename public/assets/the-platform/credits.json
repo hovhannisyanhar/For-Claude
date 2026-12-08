@@ -13,5 +13,25 @@
     "source": "https://image.tmdb.org/t/p/original/vq7TCblq7UfbT9DDOAqZKtlMkik.jpg",
     "via": "TMDB API",
     "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "slab-a.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/QP7I3DzBaDiAixLNSBQXmWBqQ4.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "slab-b.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/3tkDMNfM2YuIAJlvGO6rfIzAnfG.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "slab-poster.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/3uvX0xUD57jwM5wWLchmojknDbA.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "slab.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/3S6RBxK9f6HTRj5gydmosvhy5D4.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
   }
 }
