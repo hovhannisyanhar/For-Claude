@@ -15,7 +15,7 @@
     },
     "tempo": 1.2
   },
-  "coverFrame": 185,
+  "coverFrame": 40,
   "caption": "Целая жизнь длиной почти в век — тихое, невероятно красивое кино, снятое при свете солнца, костров и свечей 🌲🚂 Без спойлеров. Смотрели «Сны поездов»? 👇",
   "hashtags": [
     "#кино",
@@ -120,12 +120,41 @@
   "instaCover": {
     "top": "Тайный",
     "main": "Отряд",
-    "textTop": 440
+    "base": [
+      "#140604",
+      "#2a0c06",
+      "#3a1408",
+      "#0c0302"
+    ],
+    "glows": [
+      {
+        "x": 820,
+        "y": 1600,
+        "r": 560,
+        "color": "#ff8a2a",
+        "opacity": 0.35
+      },
+      {
+        "x": 220,
+        "y": 420,
+        "r": 420,
+        "color": "#c8402a",
+        "opacity": 0.3
+      }
+    ],
+    "textTop": 440,
+    "cutout": {
+      "src": "assets/ungentlemanly-warfare/cover-cut.png",
+      "y": 900,
+      "w": 1150,
+      "fade": 0.22
+    }
   },
   "series": {
     "name": "Фильм на вечер",
     "number": 36,
     "show": false
   },
-  "art": "vector"
+  "art": "vector",
+  "textStyle": "pop"
 }
