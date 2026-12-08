@@ -1,0 +1,17 @@
+{
+  "poster.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/pUkFSDplC7MUZCaWOy97xsj7RNw.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "trimagasi-knife.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/7hQyopDwtmwVBQHHcj8l5hkcJLG.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "goreng-still.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/vq7TCblq7UfbT9DDOAqZKtlMkik.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  }
+}
