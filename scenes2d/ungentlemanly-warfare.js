@@ -233,6 +233,25 @@ function lifebuoy(x, y, r = 70) {
 function rope(x, y, s = 1) { let g = ''; for (let i = 0; i < 5; i++) g += `<ellipse cx="${x}" cy="${y - i * 9 * s}" rx="${(80 - i * 8) * s}" ry="${(22 - i * 2) * s}" fill="none" stroke="${shade('#b89a6a', -i * 0.05)}" stroke-width="${12 * s}"/>`; return `<g filter="url(#soft)">${g}</g>`; }
 function net(x, y, w, h) { let g = `<path d="M${x},${y} Q${x + w / 2},${y + h * 0.3} ${x + w},${y} L${x + w * 0.9},${y + h} Q${x + w / 2},${y + h * 1.1} ${x + w * 0.1},${y + h} Z" fill="#6a5a3a" opacity="0.55"/>`; for (let i = 1; i < 8; i++) g += `<path d="M${x + i * w / 8},${y + 6} L${x + w * 0.1 + i * w * 0.1},${y + h}" stroke="#cbb88a" stroke-width="3" opacity="0.6"/>`; for (let j = 1; j < 5; j++) g += `<path d="M${x + 6},${y + j * h / 5} Q${x + w / 2},${y + j * h / 5 + 20} ${x + w - 6},${y + j * h / 5}" stroke="#cbb88a" stroke-width="3" fill="none" opacity="0.6"/>`; return g; }
 
+const par = (dx, dy, svg) => `<g transform="translate(${dx.toFixed(1)} ${dy.toFixed(1)})">${svg}</g>`;
+// чайки: летят по дугам, взмахи крыльев
+function gulls(t, n, x0, y0, spread, s = 1, c = '#f4f4f0', seed = 21) {
+  reseed(seed); let g = '';
+  for (let i = 0; i < n; i++) {
+    const ph = rnd() * 6, sp = 40 + rnd() * 50, cx = ((x0 + rnd() * spread + t * sp) % 1600) - 250, cy = y0 + rnd() * 220 + Math.sin(t * 0.6 + ph) * 40, f = Math.sin(t * 5 + ph), sc = s * (0.6 + rnd() * 0.6);
+    g += `<path d="M${cx - 30 * sc},${cy - f * 12 * sc} Q${cx - 14 * sc},${cy - 14 * sc} ${cx},${cy} Q${cx + 14 * sc},${cy - 14 * sc} ${cx + 30 * sc},${cy - f * 12 * sc}" stroke="${c}" stroke-width="${5 * sc}" fill="none" stroke-linecap="round"/>`;
+  }
+  return g;
+}
+// искры над пожаром
+function embers(t, n, x, y, w, seed = 33) { reseed(seed); let g = ''; for (let i = 0; i < n; i++) { const k = (t * (0.15 + rnd() * 0.2) + rnd()) % 1, ex = x + (rnd() - 0.5) * w + Math.sin(t * 1.5 + i) * 30, ey = y - k * 900; g += `<circle cx="${ex}" cy="${ey}" r="${2 + rnd() * 3}" fill="#ffb040" opacity="${(1 - k) * 0.9}"/>`; } return g; }
+// обломки взрыва: летят по параболам первые ~2 с
+function debris(t, x, y, seed = 44) {
+  if (t > 2.4) return ''; reseed(seed); let g = '';
+  for (let i = 0; i < 14; i++) { const a = -Math.PI * (0.15 + rnd() * 0.7), v = 380 + rnd() * 500, dx = Math.cos(a) * v * t, dy = Math.sin(a) * v * t + 420 * t * t, w = 8 + rnd() * 16, h = 6 + rnd() * 10, r = t * 300 * (rnd() - 0.5); g += `<rect x="${x + dx}" y="${y + dy}" width="${w}" height="${h}" fill="#241e1a" transform="rotate(${r} ${x + dx} ${y + dy})" opacity="${clamp(1 - t / 2.4)}"/>`; }
+  return g;
+}
+
 const shots = {
   // 1. Палуба траулера, солнечное утро. Слои: небо (0–1180) → море (горизонт 1180) → мачта с охряным парусом слева (x 120) →
   // фальшборт (y 1420) → палуба (1480+) → Гас (x 260) с усмешкой поправляет кепку, Лассен (x 520, крупнее) скрестил руки →
@@ -243,20 +262,18 @@ const shots = {
     return {
       cam: { z: lerp(1.0, 1.1, ease(clamp(t / T))), x: lerp(40, 10, k), y: lerp(90, 20, k) },
       els: [
-        sky('#4a8ac8', '#9cc8e8', '#e6f2f4'),
-        sun(860, 420, 70, '#fffbe8', 0.8),
-        clouds(t, 520, '#ffffff', 0.6, 8, 14, 3),
-        sea(t, 1180, '#2c7aa8', '#e8f6fa', 0.8),
+        par(lerp(40, -40, ease(clamp(t / T))), 0, sky('#4a8ac8', '#9cc8e8', '#e6f2f4') + sun(860, 420, 70, '#fffbe8', 0.8) + clouds(t, 520, '#ffffff', 0.6, 8, 14, 3) + gulls(t, 4, 0, 760, 1200, 1.1)),
+        par(lerp(20, -20, ease(clamp(t / T))), 0, sea(t, 1180, '#2c7aa8', '#e8f6fa', 0.8)),
         // мачта и парус за героями
-        `<rect x="104" y="-300" width="26" height="1720" fill="${V('#5a4030', 0.2, 0.3)}"/><path d="M130,-200 L680,-60 L700,1180 L130,1180 Z" fill="${V('#c07a44', 0.2, 0.25)}" opacity="0.92"/><path d="M130,-200 L680,-60" stroke="#5a3420" stroke-width="16"/>`,
+        `<rect x="104" y="-300" width="26" height="1720" fill="${V('#5a4030', 0.2, 0.3)}"/><path d="M130,-200 L680,-60 Q${700 + wave(t, 0.45) * 26},560 700,1180 L130,1180 Z" fill="${V('#c07a44', 0.2, 0.25)}" opacity="0.92"/><path d="M130,-200 L680,-60" stroke="#5a3420" stroke-width="16"/>`,
         `<path d="M130,200 L700,280 M130,600 L700,640 M130,980 L700,1000" stroke="#a0603a" stroke-width="4" opacity="0.6"/>`,
         `<path d="M117,-300 L-300,1420 M117,-300 L1100,1420" stroke="#3a2a1c" stroke-width="3" opacity="0.5"/>`,
         bulwark(1420),
         deck(t),
         shadow(180, 1690, 130, 0.3), shadow(510, 1700, 150, 0.3),
         gus(180, 1690, 1.3, { cap: '#4a4036', look: 0.4, smile: false, frown: -0.1, blink: blink(t, 0.4), nod: wave(t, 0.5) * 1.2, hideArm: -1 }),
-        armTo(180, 1690, 1.3, GUS, -1, 180 - 60, geo(180, 1690, 1.3).headY - 100 + wave(t, 0.8) * 4, -0.6),
-        lassen(520, 1700, 1.42, { arms: 'down', look: -0.3, frown: 0.2, blink: blink(t, 2.1), nod: wave(t, 0.45, 1) * 1.2 }),
+        (() => { const g = geo(180, 1690, 1.3, GUS), k = io(clamp((t - at(0.1)) / 0.7)) - io(clamp((t - at(3.2)) / 0.6)) * 0.7; return armTo(180, 1690, 1.3, GUS, -1, lerp(180 - 150, 180 - 60, k), lerp(g.sy + 240, g.headY - 100, k) + wave(t, 0.8) * 4, lerp(0.4, -0.6, k)); })(),
+        lassen(520, 1700, 1.42, { arms: 'down', look: lerp(-0.4, 0.5, io(clamp((t - at(1.8)) / 0.6))), lean: wave(t, 0.3) * 1.2, frown: 0.2, blink: blink(t, 2.1), nod: wave(t, 0.45, 1) * 1.2 }),
         lifebuoy(960, 1360, 62),
         rope(820, 1700, 1),
         sticker(STICKERS.cavill, t, 1),
@@ -278,8 +295,10 @@ const shots = {
       sky('#3c7ab8', '#8cbce0', '#dcecf2'),
       clouds(t, 380, '#ffffff', 0.5, 7, 10, 8),
       sea(t, 980, '#1f6a98', '#e8f6fa', 1),
+      gulls(t, 3, 100, 700, 900, 0.9),
       trawler(300, 1330, 0.85, t),
       patrol(bx, 1400, 0.95, t, { wake: arrive < 0.95 }),
+      arrive < 0.97 ? `<g filter="url(#blur4)">${[0, 1, 2, 3, 4].map((i) => { const k = (t * 2 + i / 5) % 1; return `<circle cx="${bx - 500 * 0.95 - k * 60}" cy="${1400 - 40 - k * 80 + k * k * 120}" r="${8 + k * 14}" fill="#f4fbff" opacity="${(1 - k) * 0.8 * (1 - arrive)}"/>`; }).join('')}</g>` : '',
       grade('#ffe0a0', 0.08),
     ];
     const pz = lerp(1.0, 1.06, ease(clamp((t - at(3.6)) / 3)));
@@ -290,8 +309,9 @@ const shots = {
       sea(t, 1080, '#1f6a98', '#e8f6fa', 0.9),
       // борт катера справа: серый фальшборт, рубка
       `<path d="M600,1120 L1480,1100 L1480,1700 L620,1700 Z" fill="${V('#6a7076', 0.15, 0.35)}"/><rect x="600" y="1110" width="880" height="16" fill="#9aa0a6"/><path d="M760,1120 L790,820 L1480,820 L1480,1120 Z" fill="${V('#8a9096', 0.12, 0.3)}"/>` + [0, 1, 2].map((i) => `<rect x="${840 + i * 120}" y="870" width="90" height="70" fill="#1c2228"/>`).join(''),
-      figure(1010, 1480, 1.25, { ...GERMAN, arms: 'rifle', look: -0.6, blink: blink(t, 1.3) }),
-      figure(780, 1520, 1.5, { ...OFFICER, look: -0.8, frown: -0.3, smile: false, arms: 'down', nod: wave(t, 0.5) * 1.5 }),
+      figure(1010, 1480, 1.25, { ...GERMAN, arms: 'rifle', look: -0.6, blink: blink(t, 1.3), lean: wave(t, 0.4) * 1.5, nod: wave(t, 0.6) * 1.5 }),
+      figure(780, 1520, 1.5, { ...OFFICER, look: -0.8, frown: -0.3, smile: false, hideArm: -1, lean: -4 * io(clamp((t - at(4.0)) / 0.6)), nod: wave(t, 0.5) * 1.5 }),
+      (() => { const g = geo(780, 1520, 1.5, OFFICER), k = io(clamp((t - at(4.1)) / 0.6)); return `<g transform="rotate(${-4 * io(clamp((t - at(4.0)) / 0.6))} 780 1520)">${armTo(780, 1520, 1.5, OFFICER, -1, lerp(780 - 150, 780 - 300, k), lerp(g.sy + 250, g.sy + 20, k), lerp(0.4, 0, k))}</g>`; })(),
       `<rect x="600" y="1250" width="880" height="500" fill="${V('#5e646a', 0.1, 0.35)}"/><rect x="600" y="1240" width="880" height="18" fill="#a0a6aa"/><g transform="translate(980 1400)"><path d="M-40,-12 h80 v24 h-80 Z M-12,-40 h24 v80 h-24 Z" fill="#fff"/><path d="M-32,-6 h64 v12 h-64 Z M-6,-32 h12 v64 h-12 Z" fill="#111"/></g>`,
       // траулер слева: фальшборт, сети
       `<path d="M-400,1300 L640,1290 L620,1900 L-400,1900 Z" fill="${V('#3a2c20', 0.12, 0.35)}"/>`,
@@ -318,7 +338,7 @@ const shots = {
     const wipe = wave(t, 0.9) * 26;
     const L = geo(330, 1900, 1.6, LASSEN);
     return {
-      cam: { z: lerp(1.06, 1.0, ease(clamp(t / T))), x: lerp(-30, 10, ease(clamp(t / T))), y: 0 },
+      cam: { z: lerp(1.0, 1.1, ease(clamp(t / T))), x: lerp(-30, 20, ease(clamp(t / T))), y: lerp(0, 30, ease(clamp(t / T))) },
       els: [
         sky('#4a6a8a', '#b08a6a', '#e0b080'),
         clouds(t, 360, '#d8c8b0', 0.35, 6, 8, 2),
@@ -327,6 +347,8 @@ const shots = {
         patrol(780, 1180, 0.5, t, {}),
         flame(700, 1140, 0.6, t, 0), flame(860, 1150, 0.5, t, 1.4), flame(780, 1100, 0.7, t, 2.1),
         glow(780, 1120, 420, '#ff8a30', 0.45 + flash * 0.4),
+        debris(t, 780, 1120),
+        embers(t, 22, 780, 1150, 360),
         flash > 0 ? `<rect x="-400" y="-400" width="1880" height="2720" fill="#fff4d8" opacity="${flash * 0.6}"/>` : '',
         bulwark(1360, 120),
         deck(t, 1440),
@@ -361,7 +383,7 @@ const shots = {
       `<rect x="-400" y="-400" width="1880" height="2720" fill="${V('#2e3a30', 0.08, 0.4)}"/>`,
       ...[0, 1, 2, 3].map((i) => `<rect x="-400" y="${120 + i * 380}" width="1880" height="12" fill="#22281f" opacity="0.6"/>`),
       glow(540, 300, 600, '#ffd890', 0.25),
-      `<path d="M520,-400 L520,180" stroke="#1a1a16" stroke-width="6"/><path d="M450,180 L590,180 L560,240 L480,240 Z" fill="#3a4a34"/>` + glow(520, 250, 260, '#ffe0a0', 0.5),
+      `<g transform="rotate(${wave(t, 0.22) * 5} 520 -400)"><path d="M520,-400 L520,180" stroke="#1a1a16" stroke-width="6"/><path d="M450,180 L590,180 L560,240 L480,240 Z" fill="#3a4a34"/>${glow(520, 250, 260, '#ffe0a0', 0.5)}</g>`,
       // карта
       `<rect x="${mapX - 14}" y="${mapY - 14}" width="${mapW + 28}" height="${mapH + 28}" fill="#4a3a28" filter="url(#soft)"/><rect x="${mapX}" y="${mapY}" width="${mapW}" height="${mapH}" fill="${V('#6a94a8', 0.1, 0.25)}"/>`,
       `<path d="M${mapX + 200},${mapY + 40} q40,-30 70,10 q20,50 -10,90 q-40,20 -60,-10 q-20,-50 0,-90 Z" fill="#d8c89a"/>`, // Британия
@@ -388,10 +410,10 @@ const shots = {
       sky('#05080f', '#0c1424', '#18243a'),
       `<g>${[...Array(60)].map((_, i) => { reseed(300 + i); return `<circle cx="${rnd() * 1080}" cy="${rnd() * 700}" r="${rnd() < 0.1 ? 2.4 : 1.2}" fill="#fff" opacity="${0.3 + rnd() * 0.5}"/>`; }).join('')}</g>`,
       sea(t, 980, '#0c1828', '#3a5068', 0.6),
-      destroyer(640, 1010, 0.62, t),
+      destroyer(lerp(700, 600, clamp((t - at(3.7)) / (T - at(3.7)))), 1010, 0.62, t),
       // луч прожектора
       `<path d="M${lx},${ly} L${ex - 90},${ey2} L${ex + 90},${ey2 + 30} Z" fill="${grad([[0, '#fff6d8', 0.55], [1, '#fff6d8', 0]])}" filter="url(#blur8)"/>` + glow(lx, ly, 60, '#fff6d8', 0.9) + `<ellipse cx="${ex}" cy="${ey2 + 10}" rx="160" ry="34" fill="#dfe8f0" opacity="0.25" filter="url(#blur8)"/>`,
-      trawler(300, 1330, 0.55, t, { dark: true, wake: false }),
+      trawler(lerp(120, 420, ease(clamp((t - at(3.5)) / (T - at(3.5))))), 1330, 0.55, t, { dark: true, wake: false }),
       grade('#4a6a9a', 0.12),
       topShade(700, 0.35),
     ];
@@ -417,10 +439,10 @@ const shots = {
         ...[...Array(14)].map((_, i) => `<path d="M-400,${i * 160 - 100} Q540,${i * 160 - 60} 1480,${i * 160 - 120}" stroke="#2a1e14" stroke-width="5" fill="none" opacity="0.4"/>`),
         glow(540, 900, 800, '#ffd890', 0.3),
         // фото команды под папкой
-        `<g transform="rotate(-8 600 820)" filter="url(#soft)"><rect x="420" y="660" width="380" height="300" fill="#f2ece0"/><rect x="440" y="680" width="340" height="230" fill="${V('#9aa8a8', 0.2, 0.3)}"/>` +
+        `<g transform="translate(${lerp(-40, 0, io(clamp(t / 1.2)))} ${lerp(120, 0, io(clamp(t / 1.2)))}) rotate(${lerp(-2, -8, io(clamp(t / 1.2)))} 600 820)" filter="url(#soft)"><rect x="420" y="660" width="380" height="300" fill="#f2ece0"/><rect x="440" y="680" width="340" height="230" fill="${V('#9aa8a8', 0.2, 0.3)}"/>` +
           `<path d="M460,860 L760,860 L740,890 L480,890 Z" fill="#3a3a36"/><rect x="560" y="700" width="6" height="160" fill="#3a3a36"/>` + [0, 1, 2, 3, 4].map((i) => `<circle cx="${490 + i * 55}" cy="818" r="13" fill="#2a2a28"/><rect x="${480 + i * 55}" y="830" width="20" height="32" fill="#2a2a28"/>`).join('') + `</g>`,
         // папка
-        `<g transform="rotate(3 540 1080)" filter="url(#soft)"><rect x="270" y="770" width="540" height="620" rx="8" fill="${V('#c8a870', 0.15, 0.25)}"/><path d="M300,770 L300,740 L470,740 L490,770 Z" fill="#b8985e"/>` +
+        `<g transform="rotate(${lerp(5, 3, io(clamp(t / 0.9)))} 540 1080)" filter="url(#soft)"><rect x="270" y="770" width="540" height="620" rx="8" fill="${V('#c8a870', 0.15, 0.25)}"/><path d="M300,770 L300,740 L470,740 L490,770 Z" fill="#b8985e"/>` +
           `<text x="385" y="763" font-family="Montserrat, sans-serif" font-size="13" font-weight="700" fill="#5a4426" opacity="0.6" text-anchor="middle">kinoplot.film</text>` +
           `<text x="540" y="880" font-family="'Courier New', monospace" font-size="38" font-weight="700" fill="#2a2018" text-anchor="middle">СОВЕРШЕННО</text><text x="540" y="928" font-family="'Courier New', monospace" font-size="38" font-weight="700" fill="#2a2018" text-anchor="middle">СЕКРЕТНО</text>` +
           `<text x="540" y="1000" font-family="'Courier New', monospace" font-size="26" fill="#4a3a26" text-anchor="middle">ОПЕРАЦИЯ «ПОЧТМЕЙСТЕР» · 1942</text>` +
@@ -430,7 +452,7 @@ const shots = {
         !stampDown || t < at(1.6) ? `<g transform="translate(540 ${1180 + sy - (stampDown ? lerp(0, 600, io(clamp((t - at(1.15)) / 0.45))) : 0)})" filter="url(#soft)"><rect x="-110" y="-40" width="220" height="50" rx="8" fill="#4a2a1c"/><rect x="-36" y="-170" width="72" height="130" rx="20" fill="${V('#6a3a24', 0.2, 0.3)}"/><circle cx="0" cy="-200" r="48" fill="${V('#7a4a2e', 0.25, 0.3)}"/></g>` : '',
         stampK > 0.95 && t < at(1.4) ? glow(540, 1180, 300, '#ffffff', 0.35 * (1 - (t - at(1.12)) / 0.3)) : '',
         // пишущая машинка справа
-        `<g filter="url(#soft)" transform="translate(860 1470)"><path d="M-170,0 L170,0 L150,-120 L-150,-120 Z" fill="${V('#2a2a2a', 0.2, 0.3)}"/><rect x="-190" y="-170" width="380" height="50" rx="20" fill="#1a1a1a"/><rect x="-120" y="-260" width="240" height="100" fill="#f2ece0"/>` + [...Array(18)].map((_, i) => `<circle cx="${-130 + (i % 9) * 32}" cy="${-70 + Math.floor(i / 9) * 34}" r="11" fill="#d8d4c8"/>`).join('') + `</g>`,
+        `<g filter="url(#soft)" transform="translate(860 1470)"><path d="M-170,0 L170,0 L150,-120 L-150,-120 Z" fill="${V('#2a2a2a', 0.2, 0.3)}"/><rect x="-190" y="-170" width="380" height="50" rx="20" fill="#1a1a1a"/><rect x="${lerp(-170, -70, ease(clamp(t / T)))}" y="-260" width="240" height="100" fill="#f2ece0"/>` + [...Array(18)].map((_, i) => `<circle cx="${-130 + (i % 9) * 32}" cy="${-70 + Math.floor(i / 9) * 34}" r="11" fill="#d8d4c8"/>`).join('') + `</g>`,
         // бокал мартини слева внизу
         `<g filter="url(#soft)" transform="translate(170 1520)"><path d="M-80,-200 L80,-200 L6,-110 L6,0 L44,12 L-44,12 L-6,0 L-6,-110 Z" fill="#dfeef4" opacity="0.7"/><path d="M-64,-182 L64,-182 L8,-120 L-8,-120 Z" fill="#e8f0d0" opacity="0.6"/><path d="M-20,-200 L30,-140" stroke="#8a6a48" stroke-width="4"/><circle cx="16" cy="-156" r="14" fill="#6a8a3a"/></g>`,
         sticker(STICKERS.ritchie, t, 1),
@@ -466,7 +488,8 @@ const shots = {
         sea(t, 1060, '#3a2030', '#f0a060', 0.6),
         `<path d="M500,1060 L620,1060 L800,1920 L320,1920 Z" fill="${grad([[0, '#ffc070', 0.6], [1, '#ffc070', 0.05]])}" filter="url(#blur8)"/>`,
         `<rect x="-400" y="1060" width="1880" height="40" fill="${grad([[0, '#ffb060', 0.25], [1, '#ffb060', 0]])}"/>`,
-        trawler(560, 1430, 0.66, t, { dark: true, crew, wake: false }),
+        gulls(t, 4, 200, 820, 700, 0.9, '#1a0e12', 7),
+        trawler(lerp(500, 620, ease(clamp(t / T))), 1430, 0.66, t, { dark: true, crew, wake: false }),
         grade('#ff9a50', 0.12),
         topShade(700, 0.45),
       ],
