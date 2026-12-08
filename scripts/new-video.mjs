@@ -24,7 +24,7 @@ if (cinema) {
 		try { const s = JSON.parse(fs.readFileSync(path.join(ROOT, 'videos', d, 'script.json'), 'utf8')); if (d !== slug && s.series?.number > max) max = s.series.number; } catch {}
 	}
 	const sc = JSON.parse(fs.readFileSync(P.script, 'utf8'));
-	sc.series = {name: 'Фильм на вечер', number: max + 1};
+	sc.series = {name: 'Фильм на вечер', number: max + 1, show: false}; // show: false — полупрозрачную строку рубрики в первом кадре не показываем («Платформа»)
 	fs.writeFileSync(P.script, JSON.stringify(sc, null, 2) + '\n');
 	console.log(`Рубрика: ${sc.series.name} №${sc.series.number}`);
 	const progress = path.join(path.dirname(P.script), 'progress.md');

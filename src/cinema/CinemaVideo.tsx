@@ -381,7 +381,7 @@ export const CinemaVideo: React.FC<CinemaProps> = ({scenes, accent = '#e3b46a', 
 					<Sequence key={`t${i}`} from={from} durationInFrames={frames} name={`${i + 1}. текст`}>
 						{(shot.title || shot.stat || shot.credits) && <Titles shot={shot} frames={frames} accent={accent} isLast={isLast} />}
 						{i === 0 && shot.hookCard && <HookCard text={shot.hookCard} accent={accent} top={shot.textY ?? 290} hold={hookHold(frames, FPS, shot.hookSeconds)} series={series} words={shot.hookMode === 'full' ? undefined : words} />}
-						{i === 0 && !shot.hookCard && series && <SeriesLine series={series} top={(shot.textY ?? 290) + 360} hold={hookHold(frames, FPS, shot.hookSeconds)} />}
+						{i === 0 && !shot.hookCard && series && series.show !== false && <SeriesLine series={series} top={(shot.textY ?? 290) + 360} hold={hookHold(frames, FPS, shot.hookSeconds)} />}
 						{showCaptions && !(shot.onPoster && poster) && textStyle && <KineticM words={i === 0 && shot.hookCard ? words.filter((w) => AUDIO_DELAY + w.start * FPS >= hookHold(frames, FPS, shot.hookSeconds) - 6) : words} emphasis={shot.emphasis ?? []} accent={accent} frames={frames} top={shot.textY ?? 290} seed={`k${i}`} variant={textStyle} />}
 						{showCaptions && !(shot.onPoster && poster) && !textStyle && <KineticText words={words} emphasis={shot.emphasis ?? []} accent={accent} frames={frames} top={shot.textY ?? 290} finalTitle={Boolean(shot.finalTitle) && !poster} seed={`k${i}`} />}
 						{shot.finalTitle && !poster && (
