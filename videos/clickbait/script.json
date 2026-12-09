@@ -63,7 +63,14 @@
         "color": "#ff4d5e",
         "opacity": 0.18
       }
-    ]
+    ],
+    "textTop": 440,
+    "cutout": {
+      "src": "assets/clickbait/cover-cut.png",
+      "y": 720,
+      "w": 760,
+      "fade": 0.22
+    }
   },
   "caption": "",
   "hashtags": [],
