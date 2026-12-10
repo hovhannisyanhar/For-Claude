@@ -66,8 +66,8 @@
     "textTop": 440,
     "cutout": {
       "src": "assets/ready-player-one/cover-cut.png",
-      "y": 900,
-      "w": 700,
+      "y": 1007,
+      "w": 800,
       "fade": 0.22
     }
   },
