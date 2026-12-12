@@ -135,8 +135,8 @@
     "textTop": 440,
     "cutout": {
       "src": "assets/operation-fortune/cover-cut.png",
-      "y": 930,
-      "w": 660,
+      "y": 928,
+      "w": 640,
       "fade": 0.22
     }
   },

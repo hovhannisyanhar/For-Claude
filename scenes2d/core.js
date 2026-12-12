@@ -52,6 +52,7 @@ export function dust(t, n = 30, c = '#fff1d0', y0 = 600, y1 = 1600) { let o = ''
 
 // ---- персонаж: солдат / переводчик / женщина ----
 // x,y — середина низа фигуры; s — масштаб (голова r=90*s)
+// shaved: true — бритая голова без волос («Операция „Фортуна“»)
 // o: shirt, pants, vest, helmet, scarf, skin, hair, iris, frown, squint, closed, look (-1..1), beard (true),
 //    arms: down|rifle|pull|raise|phone|hold|point|salute, pose: stand|crouch|sit, veil, robe (длинная одежда), blink
 // пропорции по умолчанию для всех person() фильма: {head, legs, torso, slim} (1 — как в «Переводчике»)
@@ -104,7 +105,7 @@ export function person(x, y, s, o) {
   const hand = (hx, hy) => `<circle cx="${hx}" cy="${hy}" r="${27 * s * (o.hand ?? 1)}" fill="${o.glove ? R(o.glove, 0.35, 0.2) : R(skin)}"/>`; // glove: цвет перчаток («Лучшее предложение»)
   const sleeve = (sx, ex, ey, hx, hy) => `<path d="M${sx},${sy} Q${ex},${ey} ${hx},${hy}" stroke="${V(o.robe || sh, 0.25, 0.2)}" stroke-width="${60 * s}" fill="none" stroke-linecap="round"/>`;
   const arm = (side) => {
-    if (o.hideArm === side) return ''; // hideArm: -1|1 — рука рисуется отдельно поверх (напр. закрывает лицо, «Настоящая боль»)
+    if (o.hideArm === side || o.hideArm === 'both') return ''; // hideArm: -1|1 — рука рисуется отдельно поверх (напр. закрывает лицо, «Настоящая боль»)
     const sx = x + side * 108 * s, mode = o.arms || 'down';
     let hx = x + side * 128 * s, hy = sy + 250 * s, ex = x + side * 125 * s, ey = sy + 120 * s;
     if (mode === 'pull') { hx = x + side * 150 * s; hy = sy + 210 * s; ex = x + side * 140 * s; ey = sy + 100 * s; }
@@ -129,11 +130,11 @@ export function person(x, y, s, o) {
   const headY = top - hr * 0.8 + (o.nod || 0) * 6 * hs;
   let hd = '';
   if (o.veil) hd += `<path d="M${x - hr * 1.25},${top + 60 * hs} Q${x - hr * 1.35},${headY - hr * 1.4} ${x},${headY - hr * 1.3} Q${x + hr * 1.35},${headY - hr * 1.4} ${x + hr * 1.25},${top + 60 * hs} Z" fill="${V(o.veil, 0.15, 0.25)}"/>`;
-  else if (!o.helmet) hd += `<ellipse cx="${x}" cy="${headY - 18 * hs}" rx="${hr * 1.02}" ry="${hr * 0.92}" fill="${hairC}"/>`;
+  else if (!o.helmet && !o.shaved) hd += `<ellipse cx="${x}" cy="${headY - 18 * hs}" rx="${hr * 1.02}" ry="${hr * 0.92}" fill="${hairC}"/>`;
   if (o.longHair && !o.veil) hd += `<path d="M${x - hr * 1.12},${headY + hr * 0.95} Q${x - hr * 1.3},${headY - hr * 1.2} ${x},${headY - hr * 1.12} Q${x + hr * 1.3},${headY - hr * 1.2} ${x + hr * 1.12},${headY + hr * 0.95} Q${x + hr * 0.6},${headY + hr * 1.1} ${x + hr * 0.7},${headY + hr * 0.3} L${x - hr * 0.7},${headY + hr * 0.3} Q${x - hr * 0.6},${headY + hr * 1.1} ${x - hr * 1.12},${headY + hr * 0.95} Z" fill="${V(hairC, 0.15, 0.2)}"/>`;
   if (!o.veil) hd += `<ellipse cx="${x - hr}" cy="${headY + 10 * hs}" rx="${16 * hs}" ry="${24 * hs}" fill="${shade(skin, -0.1)}"/><ellipse cx="${x + hr}" cy="${headY + 10 * hs}" rx="${16 * hs}" ry="${24 * hs}" fill="${shade(skin, -0.1)}"/>`;
   hd += `<ellipse cx="${x}" cy="${headY}" rx="${hr * 0.95}" ry="${hr}" fill="${R(skin, 0.15, 0.18)}"/>`;
-  if (!o.helmet && !o.veil) hd += `<path d="M${x - hr * 0.95},${headY - 5 * hs} Q${x - hr * 0.6},${headY - hr * 1.15} ${x + hr * 0.3},${headY - hr * 0.95} Q${x + hr * 0.95},${headY - hr * 0.7} ${x + hr * 0.95},${headY - 5 * hs} Q${x + hr * 0.5},${headY - hr * 0.5} ${x},${headY - hr * 0.55} Q${x - hr * 0.6},${headY - hr * 0.5} ${x - hr * 0.95},${headY - 5 * hs} Z" fill="${hairC}"/>`;
+  if (!o.helmet && !o.veil && !o.shaved) hd += `<path d="M${x - hr * 0.95},${headY - 5 * hs} Q${x - hr * 0.6},${headY - hr * 1.15} ${x + hr * 0.3},${headY - hr * 0.95} Q${x + hr * 0.95},${headY - hr * 0.7} ${x + hr * 0.95},${headY - 5 * hs} Q${x + hr * 0.5},${headY - hr * 0.5} ${x},${headY - hr * 0.55} Q${x - hr * 0.6},${headY - hr * 0.5} ${x - hr * 0.95},${headY - 5 * hs} Z" fill="${hairC}"/>`;
   if (o.veil) hd += `<path d="M${x - hr * 0.98},${headY + 20 * hs} Q${x - hr},${headY - hr * 1.05} ${x},${headY - hr * 1.02} Q${x + hr},${headY - hr * 1.05} ${x + hr * 0.98},${headY + 20 * hs} Q${x + hr * 0.8},${headY - hr * 0.62} ${x},${headY - hr * 0.68} Q${x - hr * 0.8},${headY - hr * 0.62} ${x - hr * 0.98},${headY + 20 * hs} Z" fill="${V(o.veil, 0.25, 0.1)}"/>`;
   if (o.beard !== false) hd += `<path d="M${x - hr * 0.88},${headY + 5 * hs} Q${x - hr * 0.85},${headY + hr * 1.25} ${x},${headY + hr * 1.22} Q${x + hr * 0.85},${headY + hr * 1.25} ${x + hr * 0.88},${headY + 5 * hs} Q${x + hr * 0.6},${headY + hr * 0.45} ${x},${headY + hr * 0.5} Q${x - hr * 0.6},${headY + hr * 0.45} ${x - hr * 0.88},${headY + 5 * hs} Z" fill="${hairC}"/>`;
   const ey = headY + 2 * hs, lk = o.look || 0;
