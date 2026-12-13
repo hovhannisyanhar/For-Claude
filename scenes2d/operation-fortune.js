@@ -68,25 +68,46 @@ function dress(x, y, s, o) {
   if (o.earpiece) front += `<path d="M${x + hr * 0.98},${headY + 6 * hs} q${14 * hs},${30 * hs} ${-6 * hs},${80 * hs}" stroke="#e8e8ea" stroke-width="${3 * hs}" fill="none"/>`;
   return { b, front, back };
 }
+// Руки: двухзвенные (плечо → локоть → кисть) с обводкой, манжетой и кистью; длина звеньев фиксирована, кисть не улетает дальше вытянутой руки.
+// o.L / o.R — точка кисти [x, y] в координатах сцены (по умолчанию — опущена вдоль тела); o.LH / o.RH — svg-предмет в кисти (функция (hx, hy) => svg).
+function arm(x, y, s, o, side, target, item) {
+  const { top } = geo(x, y, s, o);
+  const sl = o.slim ?? PROPS.slim;
+  const Sx = x + side * 96 * s * sl, Sy = top + 38 * s;
+  const L1 = 120 * s, L2 = 116 * s;
+  let [Hx, Hy] = target || [x + side * 104 * s * sl, Sy + 230 * s];
+  let dx = Hx - Sx, dy = Hy - Sy, d = Math.hypot(dx, dy);
+  const dmax = L1 + L2 - 2, dmin = Math.abs(L1 - L2) + 30 * s;
+  if (d > dmax) { Hx = Sx + dx * dmax / d; Hy = Sy + dy * dmax / d; d = dmax; }
+  if (d < dmin) { Hx = Sx + dx * dmin / (d || 1); Hy = Sy + dy * dmin / (d || 1); d = dmin; }
+  const ux = (Hx - Sx) / d, uy = (Hy - Sy) / d, a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  const Px = Sx + ux * a, Py = Sy + uy * a;
+  const c1 = [Px - uy * h, Py + ux * h], c2 = [Px + uy * h, Py - ux * h];
+  const score = (E) => 0.45 * side * (E[0] - Sx) + (E[1] - Sy); // локоть вниз и чуть наружу
+  const [Ex, Ey] = score(c1) >= score(c2) ? c1 : c2;
+  const sleeve = o.jacket || o.shirt, w = 50 * s * sl;
+  const line = `M${Sx},${Sy} L${Ex},${Ey} L${Hx},${Hy}`;
+  const cx = Hx + (Ex - Hx) * 0.2, cy = Hy + (Ey - Hy) * 0.2, cx2 = Hx + (Ex - Hx) * 0.1, cy2 = Hy + (Ey - Hy) * 0.1;
+  let g = `<path d="${line}" stroke="${shade(sleeve, -0.5)}" stroke-width="${w + 7}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  g += `<path d="${line}" stroke="${shade(sleeve, 0.06)}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  g += `<path d="M${Sx + (Ex - Sx) * 0.15},${Sy + (Ey - Sy) * 0.15 - 6 * s} L${Ex},${Ey - 6 * s}" stroke="${shade(sleeve, 0.25)}" stroke-width="${w * 0.25}" fill="none" stroke-linecap="round" opacity="0.5"/>`;
+  g += `<path d="M${cx},${cy} L${cx2},${cy2}" stroke="${o.cuff || '#f2efe6'}" stroke-width="${w * 0.86}" stroke-linecap="butt"/>`;
+  g += `<circle cx="${Hx}" cy="${Hy}" r="${22 * s}" fill="${R(o.glove || o.skin)}" stroke="${shade(o.glove || o.skin, -0.35)}" stroke-width="${2.5 * s}"/>`;
+  if (item) g += item(Hx, Hy);
+  return g;
+}
 function figure(x, y, s, o) {
   const { b, front, back } = dress(x, y, s, o);
-  const body = person(x, y, s, { ...o, overlay: b });
+  const body = person(x, y, s, { ...o, overlay: b, hideArm: 'both' });
   const tr = [o.lean ? `rotate(${o.lean} ${x} ${y})` : '', o.rot ? `rotate(${o.rot} ${o.rx ?? x} ${o.ry ?? y})` : ''].filter(Boolean).join(' ');
   const wrap = (g) => g ? `<g filter="url(#soft)"${tr ? ` transform="${tr}"` : ''}>${g}</g>` : '';
-  return wrap(back) + body + wrap(front);
+  const arms = (o.noL ? '' : arm(x, y, s, o, -1, o.L, o.LH)) + (o.noR ? '' : arm(x, y, s, o, 1, o.R, o.RH));
+  return wrap(back) + body + wrap(front) + wrap(arms);
 }
 const fortune = (x, y, s, o = {}) => figure(x, y, s, { ...FORTUNE, ...o });
 const greg = (x, y, s, o = {}) => figure(x, y, s, { ...GREG, ...o });
 const danny = (x, y, s, o = {}) => figure(x, y, s, { ...DANNY, ...o });
 const guard = (x, y, s, o = {}) => figure(x, y, s, { ...GUARD, earpiece: true, ...o });
-// своя рука: из плеча к точке (hx, hy); side 1 — правая (на экране справа)
-function armTo(x, y, s, o, side, hx, hy, bend = 1, extra = '') {
-  const { top } = geo(x, y, s, o);
-  const sl = o.slim ?? PROPS.slim;
-  const sx = x + side * 108 * s * sl, sy = top + 40 * s;
-  const mx = (sx + hx) / 2 + side * 60 * s * bend, my = (sy + hy) / 2 + 50 * s * bend;
-  return `<g filter="url(#soft)"><path d="M${sx},${sy} Q${mx},${my} ${hx},${hy}" stroke="${V(o.jacket || o.shirt, 0.25, 0.2)}" stroke-width="${60 * s * sl}" fill="none" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="${27 * s * PROPS.hand}" fill="${R(o.skin)}"/>${extra}</g>`;
-}
 
 // ---------- фото-стикеры ----------
 const IMG = {}, SIZE = {};
@@ -214,10 +235,8 @@ const shots = {
       els: [
         dressingRoom(t, 820),
         shadow(fx, fy, 150, 0.35),
-        fortune(fx, fy, fs, { look: lerp(-0.7, 0, turn), nod: lerp(2, 0, turn), frown: lerp(0.5, 0.1, turn), blink: blink(t, 1.1), hideArm: 'both', arms: 'down' }),
+        fortune(fx, fy, fs, { look: lerp(-0.7, 0, turn), nod: lerp(2, 0, turn), frown: lerp(0.5, 0.1, turn), blink: blink(t, 1.1), L: [fx - 20, g.sy + 205], R: [fx + 2 + cuff, g.sy + 190], RH: (hx, hy) => `<circle cx="${hx - 22}" cy="${hy + 14}" r="6" fill="#e8b84a" stroke="#8a6a20" stroke-width="2"/>` }),
         // левая рука согнута к поясу, правая поправляет на ней манжету
-        armTo(fx, fy, fs, FORTUNE, -1, fx - 30, g.sy + 190, 0.6),
-        armTo(fx, fy, fs, FORTUNE, 1, fx - 10 + cuff, g.sy + 175, 0.3, `<rect x="${fx - 58}" y="${g.sy + 178}" width="30" height="16" rx="4" fill="#f2efe6"/><circle cx="${fx - 43}" cy="${g.sy + 186}" r="6" fill="#e8b84a"/>`),
         sticker(STICKERS.tux, t, 1), sticker(STICKERS.polo, t, 2), sticker(STICKERS.tan, t, 3),
         grade('#ffcf80', 0.14),
         topShade(760, 0.55),
@@ -243,13 +262,13 @@ const shots = {
         shots_ ? flash(500, 1040, 30, blinkOn(t, 6, 0)) + flash(590, 1030, 26, blinkOn(t, 6, 0.5)) : '',
         // охранники падают назад (поворот вокруг ступней)
         shadow(230, 1720, 120, 0.3), shadow(870, 1720, 120, 0.3),
-        guard(230, 1720, 1.18, { rot: -58 * hit1, rx: 230, ry: 1720, closed: hit1 > 0.4, look: 0.6, arms: hit1 > 0.1 ? 'raise' : 'pull' }),
-        guard(870, 1720, 1.18, { rot: 58 * hit2, rx: 870, ry: 1720, closed: hit2 > 0.4, look: -0.6, arms: 'pull' }),
+        guard(230, 1720, 1.18, { rot: -58 * hit1, rx: 230, ry: 1720, closed: hit1 > 0.4, look: 0.6, L: hit1 > 0.1 ? [230 - 190, geo(230, 1720, 1.18, GUARD).sy - 60] : undefined, R: hit1 > 0.1 ? [230 + 190, geo(230, 1720, 1.18, GUARD).sy - 40] : undefined }),
+        guard(870, 1720, 1.18, { rot: 58 * hit2, rx: 870, ry: 1720, closed: hit2 > 0.4, look: -0.6, L: hit2 > 0.1 ? [870 - 190, geo(870, 1720, 1.18, GUARD).sy - 40] : undefined, R: hit2 > 0.1 ? [870 + 190, geo(870, 1720, 1.18, GUARD).sy - 60] : undefined }),
         shadow(fx, fy, 150, 0.35),
-        fortune(fx, fy, fs, { look: lerp(-0.6, 0.6, io(clamp((t - at(0.6)) / 0.4))) * (1 - io(clamp((t - at(1.9)) / 0.4))), frown: 0.55, blink: blink(t, 0.5), hideArm: 'both', arms: 'down', lean: lerp(-6, 6, io(clamp((t - at(0.6)) / 0.3))) * (1 - adj), nod: wave(t, 0.6) * 1.2 }),
+        fortune(fx, fy, fs, { look: lerp(-0.6, 0.6, io(clamp((t - at(0.6)) / 0.4))) * (1 - io(clamp((t - at(1.9)) / 0.4))), frown: 0.55, blink: blink(t, 0.5), lean: lerp(-6, 6, io(clamp((t - at(0.6)) / 0.3))) * (1 - adj), nod: wave(t, 0.6) * 1.2,
+          L: adj > 0 && adj < 1 ? [fx - 60, g.sy + lerp(300, 222, Math.sin(adj * Math.PI)) + tug] : adj >= 1 ? undefined : [fx - lerp(150, 340, punchL), g.sy + lerp(300, 30, punchL)],
+          R: adj > 0 && adj < 1 ? [fx + 60, g.sy + lerp(300, 222, Math.sin(adj * Math.PI)) + tug] : adj >= 1 ? undefined : [fx + lerp(150, 340, punchR), g.sy + lerp(300, 30, punchR)] }),
         // удары: левая рука выстреливает влево, правая — вправо; потом обе одёргивают полы пиджака
-        adj > 0 ? armTo(fx, fy, fs, FORTUNE, -1, fx - 70, g.sy + 230 + tug, 0.2) + armTo(fx, fy, fs, FORTUNE, 1, fx + 70, g.sy + 230 + tug, 0.2)
-          : armTo(fx, fy, fs, FORTUNE, -1, fx - lerp(140, 330, punchL), g.sy + lerp(240, 40, punchL), lerp(0.6, -0.2, punchL)) + armTo(fx, fy, fs, FORTUNE, 1, fx + lerp(140, 330, punchR), g.sy + lerp(240, 40, punchR), lerp(0.6, -0.2, punchR)),
         // щепки от пуль в стене
         shots_ ? (() => { reseed(9); let s = ''; for (let i = 0; i < 10; i++) { const dt = ((t - at(3.2)) * 1.6 + i / 10) % 1, px = (i % 2 ? 960 : 120) + (rnd() - 0.5) * 60, py = 900 + rnd() * 300; s += `<rect x="${px + (i % 2 ? -1 : 1) * dt * 120}" y="${py - dt * 80 + dt * dt * 200}" width="10" height="5" fill="#c8a070" opacity="${1 - dt}"/>`; } return s; })() : '',
         grade('#ff9a60', 0.12),
@@ -274,10 +293,12 @@ const shots = {
         // столик: скатерть, бутылка, ваза с фруктами
         `<rect x="500" y="1470" width="16" height="250" fill="#4a3a2a"/><rect x="640" y="1470" width="16" height="250" fill="#4a3a2a"/><path d="M470,1440 L690,1440 L700,1490 L460,1490 Z" fill="${V('#f4ece0', 0.1, 0.2)}"/><rect x="600" y="1330" width="26" height="110" rx="8" fill="${V('#2a4a2a', 0.3, 0.3)}"/><rect x="606" y="1300" width="14" height="40" fill="#2a4a2a"/>` + [[520, 1420, '#e8a030'], [548, 1426, '#c84030'], [534, 1404, '#6a9a30']].map(([cx, cy, c]) => `<circle cx="${cx}" cy="${cy}" r="18" fill="${R(c)}"/>`).join(''),
         shadow(gx, gy, 150, 0.3),
-        greg(gx, gy, gs, { look: lerp(0.3, 0, raise), frown: -0.35, smile: true, wink, blink: !wink && blink(t, 1.4), hideArm: 'both', nod: wave(t, 0.5) * 1.5, lean: wave(t, 0.3) * 1.2 }),
+        greg(gx, gy, gs, { look: lerp(0.3, 0, raise), frown: -0.35, smile: true, wink, blink: !wink && blink(t, 1.4), nod: wave(t, 0.5) * 1.5, lean: wave(t, 0.3) * 1.2,
+          R: [gx + lerp(105, 150, raise), lerp(g.sy + 215, g.headY + 30, raise)],
+          RH: (hx, hy) => `<path d="M${hx - 20},${hy - 58} l40,0 l-5,52 l-30,0 Z" fill="#f0c070" fill-opacity="0.55" stroke="#fff" stroke-width="3" stroke-opacity="0.8"/><circle cx="${hx}" cy="${hy}" r="${22 * gs}" fill="${R(GREG.skin)}" stroke="${shade(GREG.skin, -0.35)}" stroke-width="3"/>`,
+          L: [gx - 60, g.sy + 200],
+          LH: (hx, hy) => `<rect x="${hx - 66}" y="${hy - 8}" width="56" height="13" rx="5" fill="#7a4a2a"/><circle cx="${hx - 68}" cy="${hy - 2}" r="6" fill="#ff7a30"/>` + [0, 1, 2].map((i) => { const kk = (t * 0.4 + i / 3) % 1; return `<circle cx="${hx - 72 + Math.sin(kk * 6 + i) * 14}" cy="${hy - 10 - kk * 160}" r="${6 + kk * 16}" fill="#e8e0d8" opacity="${0.35 * (1 - kk)}"/>`; }).join('') }),
         // правая рука с бокалом виски поднимается; левая держит сигару у пояса, дымок
-        armTo(gx, gy, gs, GREG, 1, gx + lerp(120, 170, raise), lerp(g.sy + 200, g.headY - 20, raise), lerp(0.5, -0.4, raise), `<path d="M${gx + lerp(120, 170, raise) - 18},${lerp(g.sy + 200, g.headY - 20, raise) - 56} l36,0 l-4,50 l-28,0 Z" fill="#f0c070" fill-opacity="0.55" stroke="#fff" stroke-width="3" stroke-opacity="0.7"/>`),
-        armTo(gx, gy, gs, GREG, -1, gx - 110, g.sy + 210, 0.5, `<rect x="${gx - 170}" y="${g.sy + 200}" width="60" height="12" rx="5" fill="#7a4a2a"/><circle cx="${gx - 172}" cy="${g.sy + 206}" r="6" fill="#ff7a30"/>` + [0, 1, 2].map((i) => { const kk = (t * 0.4 + i / 3) % 1; return `<circle cx="${gx - 175 + Math.sin(kk * 6 + i) * 14}" cy="${g.sy + 196 - kk * 160}" r="${6 + kk * 16}" fill="#e8e0d8" opacity="${0.35 * (1 - kk)}"/>`; }).join('')),
         sticker(STICKERS.grant, t, 1),
         grade('#ffb070', 0.16),
         topShade(740, 0.5),
@@ -327,11 +348,9 @@ const shots = {
       const gf = geo(fx, fy, fs, FORTUNE), gd = geo(dx, fy + 10, fs, DANNY);
       const wv = wave(t, 1.3) * 26;
       g += shadow(dx, fy + 10, 140, 0.4) + shadow(fx, fy, 140, 0.4);
-      g += fortune(fx, fy, fs, { look: -0.7, frown: 0.45, blink: blink(t, 0.8), hideArm: -1 });
-      g += danny(dx, fy + 10, fs, { look: 0.3, frown: -0.5, smile: false, worried: true, blink: blink(t, 2.0), hideArm: 1, nod: wave(t, 0.7) * 1.5 });
+      g += fortune(fx, fy, fs, { look: -0.7, frown: 0.45, blink: blink(t, 0.8) });
+      g += danny(dx, fy + 10, fs, { look: 0.3, frown: -0.5, smile: false, worried: true, blink: blink(t, 2.0), nod: wave(t, 0.7) * 1.5, L: [dx - 150 + wv * 0.3, gd.headY - 90 + Math.abs(wv) * 0.3] });
       // Дэнни машет фотографам правой рукой; Фортуна левой держит его за локоть
-      g += armTo(dx, fy + 10, fs, DANNY, 1, dx + 150 + wv * 0.3, gd.headY - 120 + Math.abs(wv) * 0.3, -0.8);
-      g += armTo(fx, fy, fs, FORTUNE, -1, dx + 115, gd.sy + 150, 0.2);
       return [g, sticker(STICKERS.hartnett, t, 2), grade('#8090ff', 0.08), topShade(760, 0.5)];
     })();
     return {
@@ -386,9 +405,9 @@ const shots = {
       els: [
         par(lerp(-280, -300, k), 0, dressingRoom(t, 820)),
         shadow(fx, fy, 150, 0.35),
-        fortune(fx, fy, fs, { look: lerp(0.8, 0, turn), frown: lerp(0.4, -0.3, io(clamp((t - at(0.7)) / 0.4))), blink: blink(t, 2.3), hideArm: 1, nod: wave(t, 0.5) * 1.2 }),
-        armTo(fx, fy, fs, FORTUNE, 1, fx + lerp(130, 190, point), lerp(g.sy + 240, g.sy + 40, point), lerp(0.5, -0.1, point),
-          point > 0.5 ? `<rect x="${fx + lerp(130, 190, point) - 6}" y="${lerp(g.sy + 240, g.sy + 40, point) - 44}" width="12" height="32" rx="6" fill="${R(FORTUNE.skin)}"/>` : ''),
+        fortune(fx, fy, fs, { look: lerp(0.8, 0, turn), frown: lerp(0.4, -0.3, io(clamp((t - at(0.7)) / 0.4))), blink: blink(t, 2.3), nod: wave(t, 0.5) * 1.2,
+          R: [fx + lerp(118, 175, point), lerp(g.sy + 300, g.sy + 20, point)],
+          RH: (hx, hy) => point > 0.5 ? `<rect x="${hx - 7}" y="${hy - 46}" width="14" height="34" rx="7" fill="${R(FORTUNE.skin)}" stroke="${shade(FORTUNE.skin, -0.35)}" stroke-width="2.5"/>` : '' }),
         grade('#ffcf80', 0.14),
         topShade(760, 0.55),
       ],
