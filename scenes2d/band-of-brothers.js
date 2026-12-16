@@ -315,7 +315,7 @@ const shots = {
       const wx = 650 + wave(t, 0.25) * 12, wy = lerp(1380, 1500, io(kb)), ws = 0.92, sw = wave(t, 0.3) * 4;
       const wg = geo(wx, wy, ws, WIN);
       const cy = wg.headY - 470;
-      let p = `<path d="M${wx - 330},${cy + 60} Q${wx - 320},${cy - 190} ${wx},${cy - 200} Q${wx + 320},${cy - 190} ${wx + 330},${cy + 60} Q${wx + 220},${cy + 20} ${wx + 110},${cy + 60} Q${wx},${cy + 20} ${wx - 110},${cy + 60} Q${wx - 220},${cy + 20} ${wx - 330},${cy + 60} Z" fill="${V('#dcdcd0', 0.1, 0.35)}"/>`;
+      let p = `<path d="M${wx - 330},${cy + 60} Q${wx - 320},${cy - 190} ${wx},${cy - 200} Q${wx + 320},${cy - 190} ${wx + 330},${cy + 60} Q${wx + 220},${cy + 20} ${wx + 110},${cy + 60} Q${wx},${cy + 20} ${wx - 110},${cy + 60} Q${wx - 220},${cy + 20} ${wx - 330},${cy + 60} Z" fill="${V('#6a7288', 0.12, 0.35)}"/>`;
       for (let i = -2; i <= 2; i++) p += `<path d="M${wx + i * 120},${cy - 150 + Math.abs(i) * 30} Q${wx + i * 110},${cy} ${wx + i * 110},${cy + 40}" stroke="#a8a89a" stroke-width="3" fill="none" opacity="0.7"/>`;
       [-330, -110, 110, 330].forEach((dx) => p += `<path d="M${wx + dx},${cy + 50} L${wx + Math.sign(dx) * 55},${wg.headY - 70}" stroke="#d8d8cc" stroke-width="2.5" opacity="0.8"/>`);
       p += winters(wx, wy, ws, { look: 0.1, lookUp: lerp(0.6, -0.6, io(clamp((t - at(5.3)) / 0.6))), frown: 0.4, blink: blink(t, 0.6), rifle: true,
