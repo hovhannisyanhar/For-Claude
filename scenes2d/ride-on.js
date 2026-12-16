@@ -185,8 +185,8 @@ function sticker(s, t, i) {
   return `<defs>${STICKER_FILTER}</defs><g transform="translate(${s.x} ${s.y + bob}) rotate(${s.tilt + wob}) scale(${pop})" opacity="${clamp(f / 3)}"><image href="${IMG[s.k]}" x="${-s.w / 2}" y="${-s.h / 2}" width="${s.w}" height="${s.h}" preserveAspectRatio="xMidYMid meet" filter="url(#stk)"/></g>`;
 }
 const STICKERS = {
-  role: stk('jackie-role', 770, 860, 320, 2.6, 4),     // сц. 1, «а каскадёра играет Джеки Чан»
-  young: stk('jackie-young', 250, 1420, 250, 1.78, -5), // сц. 7, «трюки Джеки»
+  role: stk('jackie-role', 220, 1430, 300, 0.7, -4),    // сц. 7, «А играет его Джеки Чан»
+  young: stk('jackie-young', 480, 1330, 210, 5.4, 5),   // сц. 7, «трюки Джеки из…»
 };
 
 // ---------- окружение: киностудия-городок ----------
@@ -257,6 +257,57 @@ function bucket(x, y, s = 1, rot = 0) { return `<g transform="rotate(${rot} ${x}
 function dustPuff(x, y, k, s = 1) { if (k <= 0 || k >= 1) return ''; let g = ''; for (let i = 0; i < 6; i++) { const a = i * 1.05; g += `<circle cx="${x + Math.cos(a) * 80 * k * s}" cy="${y - Math.abs(Math.sin(a)) * 50 * k * s}" r="${(30 + 40 * k) * s}" fill="#e8d2a8" opacity="${0.7 * (1 - k)}"/>`; } return `<g filter="url(#blur8)">${g}</g>`; }
 function heart(x, y, s, c = '#ff4a6a') { return `<path d="M${x},${y + 14 * s} C${x - 30 * s},${y - 8 * s} ${x - 16 * s},${y - 30 * s} ${x},${y - 14 * s} C${x + 16 * s},${y - 30 * s} ${x + 30 * s},${y - 8 * s} ${x},${y + 14 * s} Z" fill="${c}"/>`; }
 
+// План «съёмочная площадка» (сц. 5, план Б). Проезд камеры вправо. Слои: павильон-декорация, прожекторы на стойках (x 120, 980) со свечением,
+  // кинокамера на кране (справа, x 860, стрела над кадром) → Лао в доспехе воина (шлем) верхом на коне (x 500, копыта 1600, s 0.85,
+  // с седлом), конь бьёт копытом → передний план слева: ящик (x 190, y 1720) с хлопушкой «kinoplot.film» и пачкой счетов
+  // с красным штампом, на «долги» (1.57) ветер срывает и кружит верхний счёт.
+function filmSet(t, lt) {
+  {
+    const k = io(clamp(lt / 2));
+    const h = horse(500, 1600, 0.85, t, { saddle: true, nod: wave(t, 0.9) * 6, walk: 0 });
+    const [bx, by] = h.back;
+    let g = studio(t, { sky: ['#4a7ab8', '#98c0e0', '#f8e0b8'] });
+    // прожекторы
+    [[120, 1500], [990, 1480]].forEach(([x, y], i) => { g += `<path d="M${x},${y} L${x - 50},${y + 160} M${x},${y} L${x + 50},${y + 160} M${x},${y} L${x},${y - 420}" stroke="#2a2a30" stroke-width="10"/><rect x="${x - 70}" y="${y - 520}" width="140" height="110" rx="12" fill="#2a2a30" transform="rotate(${i ? -20 : 20} ${x} ${y - 465})"/>` + glow(x + (i ? -60 : 60), y - 450, 300, '#fff4d0', 0.55 + wave(t, 0.5, i) * 0.05); });
+    // кинокамера на штативе справа, смотрит на всадника
+    g += `<path d="M900,1420 L840,1720 M900,1420 L960,1720 M900,1420 L900,1730" stroke="#2a2a30" stroke-width="10"/><g transform="rotate(${wave(t, 0.3) * 2} 900 1400)"><rect x="830" y="1310" width="150" height="100" rx="12" fill="${V('#2a2a34', 0.2, 0.3)}"/><rect x="790" y="1335" width="50" height="50" rx="6" fill="#1a1a20"/><circle cx="790" cy="1360" r="20" fill="#3a4a6a" stroke="#888" stroke-width="4"/><circle cx="870" cy="1290" r="34" fill="none" stroke="#1a1a20" stroke-width="10"/><circle cx="940" cy="1290" r="34" fill="none" stroke="#1a1a20" stroke-width="10"/><circle cx="960" cy="1330" r="8" fill="#e03a2a" opacity="${(t % 1) < 0.5 ? 1 : 0.3}"/></g>`;
+    g += h.svg;
+    // всадник: Лао в доспехе, сидит в седле, нога свисает по боку коня
+    const rs = 0.95, rx = bx + 10, ry = by - 10;
+    g += lao(rx, ry, rs, { pose: 'sit', helmet: '#9a8a6a', shirt: '#8a3a2a', jacket: '#8a3a2a', inner: '#4a2a1a', plaid: false, look: 0.5, frown: 0.5, blink: blink(t, 1.3), nod: wave(t, 0.9) * 2,
+      R: [rx + 200, by - 60 + wave(t, 0.9) * 10], L: [rx + 120, by - 30], RH: (hx, hy) => `<path d="M${hx},${hy} L${hx + 40},${hy - 260}" stroke="#d8d8e0" stroke-width="10" stroke-linecap="round"/><path d="M${hx - 20},${hy + 4} L${hx + 22},${hy - 6}" stroke="#c8a040" stroke-width="12"/>` });
+    g += `<path d="M${rx - 20},${ry - 10} Q${rx + 10},${ry + 90} ${rx + 30},${ry + 150}" stroke="#5a2a1e" stroke-width="44" stroke-linecap="round" fill="none"/><ellipse cx="${rx + 40}" cy="${ry + 168}" rx="34" ry="18" fill="#1e1612"/>`;
+    // передний план: ящик, хлопушка, счета
+    g += `<rect x="40" y="1640" width="320" height="260" rx="8" fill="${V('#8a6a3a', 0.2, 0.35)}"/><path d="M40,1700 L360,1700 M40,1800 L360,1800" stroke="#5a4020" stroke-width="6"/>`;
+    g += `<g transform="rotate(-8 250 1560)"><rect x="170" y="1520" width="180" height="120" fill="#1a1a1e"/><g transform="rotate(${-18 + Math.max(0, Math.sin(t * 3)) * 18} 170 1520)"><rect x="170" y="1494" width="180" height="26" fill="#1a1a1e"/>${[0, 1, 2, 3].map((i) => `<path d="M${180 + i * 45},1494 l22,26" stroke="#f0f0f0" stroke-width="12"/>`).join('')}</g><text x="182" y="1572" font-family="Montserrat, sans-serif" font-weight="700" font-size="20" fill="#e8e8e8" opacity="0.75">kinoplot.film</text><path d="M180,1590 L340,1590" stroke="#e8e8e8" stroke-width="2" opacity="0.5"/></g>`;
+    g += [0, 1, 2, 3].map((i) => `<rect x="${70 + i * 3}" y="${1624 - i * 6}" width="130" height="90" fill="#f4f0e4" stroke="#c8c0b0" stroke-width="2" transform="rotate(${-6 + i * 3} 130 1660)"/>`).join('');
+    g += `<g transform="rotate(-4 130 1640)"><rect x="80" y="1600" width="130" height="90" fill="#fbf8ee"/><path d="M92,1620 h90 M92,1636 h70 M92,1652 h80" stroke="#8a8a8a" stroke-width="4"/><rect x="140" y="1650" width="62" height="32" fill="none" stroke="#d02a2a" stroke-width="4" transform="rotate(-12 170 1666)"/></g>`;
+    const fly = clamp((lt - 0.4) / 1.4);
+    if (fly > 0) { const fx = lerp(140, 760, fly), fy = lerp(1620, 1040, Math.sin(fly * Math.PI * 0.7)); g += `<g transform="rotate(${fly * 540} ${fx} ${fy})"><rect x="${fx - 60}" y="${fy - 40}" width="120" height="84" fill="#fbf8ee"/><path d="M${fx - 48},${fy - 22} h80 M${fx - 48},${fy - 6} h60" stroke="#8a8a8a" stroke-width="4"/><rect x="${fx}" y="${fy + 6}" width="50" height="26" fill="none" stroke="#d02a2a" stroke-width="4"/></g>`; }
+    return {
+      cam: { z: lerp(1.02, 1.08, k), x: lerp(40, -40, k), y: 0 },
+      els: [g, grade('#ffd8a0', 0.12), topShade(760, 0.45)],
+    };
+  }
+}
+
+// Закат у ворот студии: Лао гладит коня. o.sad — грустный, смотрит на коня; o.turnAt — поворот к зрителю;
+// o.bao — с какого момента вдали слева у ворот появляется Бао; o.back — Лао оборачивается к ней.
+function dusk(t, o = {}) {
+  const turn = o.turnAt != null ? io(clamp((t - o.turnAt) / 0.5)) : 0;
+  const back = o.back != null ? io(clamp((t - o.back) / 0.4)) : 0;
+  let g = studio(t, { sky: ['#4a3a6a', '#e07a5a', '#ffc880'], sunX: 560, sunY: 1050, sunC: '#ffb060', wheelC: '#3a2a3a', ground: '#a87a52' });
+  if (o.bao != null) { const ba = io(clamp((t - o.bao) / 0.6)); g += `<g opacity="${ba}">${shadow(95, 1290, 40, 0.3)}${bao(95, 1290, 0.42, { look: 1, frown: 0.1, blink: blink(t, 0.8), L: down(95, 1290, 0.42, BAO, -1), R: down(95, 1290, 0.42, BAO, 1) })}</g>`; }
+  const h = horse(840, 1800, 1.0, t, { dir: -1, nod: -12 + wave(t, 0.6) * 3, eyeClosed: (o.turnAt ?? 99) < t });
+  g += h.svg;
+  const lx = 340, ly = 1820, ls = 1.45;
+  const pat = wave(t, 1.2) * 14;
+  const look = o.sad ? 0.8 : lerp(lerp(0.8, 0, turn), -1, back);
+  g += shadow(lx, ly, 170, 0.35) + lao(lx, ly, ls, { look, smile: !o.sad && back < 0.5, frown: o.sad ? -0.6 : -0.3, worried: o.sad || back > 0.5, blink: blink(t, 1.7), nod: wave(t, 0.5),
+    R: [h.nose[0] + 70 + pat, h.nose[1] - 70], L: down(lx, ly, ls, LAO, -1) });
+  return [g, grade('#ff9a60', 0.16), topShade(760, 0.45)];
+}
+
 const shots = {
   // 1. ХУК. Двор конюшни на киностудии, день. Слои: небо, колесо обозрения, павильоны (y 900–1190) → пыльный двор →
   // толстый коллектор (x 640, ноги 1480, s 0.72) позади коня, тычет пальцем → конь (x 430, копыта 1600, s 0.8, смотрит вправо)
@@ -269,7 +320,7 @@ const shots = {
     const h = horse(470, 1640, 0.95, t, { nod: toss, kick: 0 });
     const pull = wave(t, 1.3) * 4;
     const c1x = 880, c1y = 1680, c1s = 1.0;
-    const turn = io(clamp(t / 0.5)), fist = io(clamp((t - at(1.6)) / 0.4));
+    const turn = io(clamp(t / 0.5)), fist = io(clamp((t - at(0.35)) / 0.4));
     const lx = 190, ly = 1860, ls = 1.45, lg = geo(lx, ly, ls, LAO);
     const c2g = geo(1000, 1420, 0.6, COL2);
     return {
@@ -285,7 +336,6 @@ const shots = {
         lao(lx, ly, ls, { look: lerp(-0.4, 0.9, turn), frown: lerp(-0.1, 0.5, turn), blink: blink(t, 2.2), nod: wave(t, 0.6),
           R: [lerp(lx + 150, lx + 70, fist), lerp(lg.sy + 210 * ls, lg.sy + 20, fist)], L: down(lx, ly, ls, LAO, -1) }),
         dustPuff(560, 1600, (t % 1.2) / 1.2, 0.8),
-        sticker(STICKERS.role, t, 1),
         grade('#ffd8a0', 0.14),
         topShade(760, 0.45),
       ],
@@ -298,7 +348,7 @@ const shots = {
   // План Б: день, двор. Конь (x 110, s 0.8, смотрит вправо) позади Лао; Лао (x 520, ноги 1820, s 1.45) встаёт между конём
   // и коллекторами, вытягивает правую ладонь к ним; левая рука назад к коню. Коллекторы справа (x 860, 1640) остановились. Нижний ракурс.
   foal(t, T) {
-    const cut = dissolve(t, at(2.8), 0.5);
+    const cut = dissolve(t, at(3.7), 0.5);
     const A = (() => {
       let g = `<rect x="-400" y="-400" width="1880" height="2720" fill="${grad([[0, '#1a100a'], [1, '#2a1a10']])}"/>`;
       for (let x = -380; x < 1480; x += 96) g += `<rect x="${x}" y="600" width="90" height="960" fill="${V('#5a3a22', 0.1, 0.35)}"/><circle cx="${x + 20}" cy="${700 + (x % 3) * 30}" r="4" fill="#2a1a0c"/>`;
@@ -318,9 +368,9 @@ const shots = {
       return [g, grade('#ffa040', 0.16), topShade(760, 0.55)];
     })();
     const B = (() => {
-      const kb = ease(clamp((t - at(2.8)) / 3));
+      const kb = ease(clamp((t - at(3.7)) / 3));
       const lx = 580, ly = 1820, ls = 1.45, lg = geo(lx, ly, ls, LAO);
-      const stop = io(clamp((t - at(2.9)) / 0.5));
+      const stop = io(clamp((t - at(3.8)) / 0.5));
       const h = horse(170, 1620, 0.8, t, { nod: wave(t, 0.8) * 4 });
       let g = par(lerp(20, -20, kb), 0, studio(t));
       g += h.svg;
@@ -330,9 +380,9 @@ const shots = {
         R: [lx + lerp(120, 240, stop), lerp(lg.sy + 200 * ls, lg.sy - 10, stop)], L: [lx - 220, lg.sy + 150] });
       return [g, grade('#ffd8a0', 0.14), topShade(760, 0.45)];
     })();
-    const kb = ease(clamp((t - at(2.8)) / 3));
+    const kb = ease(clamp((t - at(3.7)) / 3));
     return {
-      cam: cut < 0.01 ? { z: lerp(1.0, 1.08, ease(clamp(t / at(2.8)))), x: 0, y: lerp(30, 0, ease(clamp(t / at(2.8)))) } : { z: lerp(1.02, 1.08, kb), x: 0, y: lerp(-60, -20, kb) },
+      cam: cut < 0.01 ? { z: lerp(1.0, 1.08, ease(clamp(t / at(3.7)))), x: 0, y: lerp(30, 0, ease(clamp(t / at(3.7)))) } : { z: lerp(1.02, 1.08, kb), x: 0, y: lerp(-60, -20, kb) },
       els: cut >= 0.99 ? B : [...A, `<g opacity="${cut}">${B.join('')}</g>`],
     };
   },
@@ -343,15 +393,15 @@ const shots = {
   // конь лягает задними — коллектор №1 улетает вправо-вверх, летят вёдра, пыль; толстый в шоке.
   fight(t, T) {
     const k = ease(clamp(t / T));
-    const roll = clamp((t - at(0.15)) / 0.8);
-    const lx = lerp(250, 120, io(clamp((t - at(0.15)) / 0.9))), ly = 1720, ls = 1.1;
-    const dodge = t > at(0.95) && t < at(1.95) ? Math.sin((t - at(0.95)) / 1.0 * Math.PI) : 0;
-    const snap = io(clamp((t - at(2.0)) / 0.25)) * (1 - io(clamp((t - at(3.4)) / 0.4)));
-    const kick = t > at(2.25) ? Math.max(0, Math.sin(clamp((t - at(2.25)) / 1.1) * Math.PI)) : 0;
-    const fly = clamp((t - at(2.4)) / 1.1);
+    const roll = clamp((t - at(0.9)) / 0.8);
+    const lx = lerp(250, 120, io(clamp((t - at(0.9)) / 0.9))), ly = 1720, ls = 1.1;
+    const dodge = t > at(0.15) && t < at(0.9) ? Math.sin((t - at(0.15)) / 0.75 * Math.PI) : 0;
+    const snap = io(clamp((t - at(2.2)) / 0.25)) * (1 - io(clamp((t - at(3.6)) / 0.4)));
+    const kick = t > at(2.65) ? Math.max(0, Math.sin(clamp((t - at(2.65)) / 1.1) * Math.PI)) : 0;
+    const fly = clamp((t - at(2.8)) / 1.1);
     const h = horse(770, 1660, 0.78, t, { dir: -1, kick, nod: wave(t, 1) * 4 + snap * -6 });
     const lg = geo(lx, ly, ls, LAO);
-    const punch = t > at(0.6) && t < at(1.9) ? Math.max(0, Math.sin((t - at(0.6)) * Math.PI * 1.6)) : 0;
+    const punch = t > at(0.05) && t < at(0.9) ? Math.max(0, Math.sin((t - at(0.05)) * Math.PI * 1.3)) : 0;
     const c2g = geo(360, 1780, 1.0, COL2);
     const c1x = lerp(960, 1250, io(fly)), c1y = lerp(1640, 1100, Math.sin(fly * Math.PI * 0.8)), c1r = fly * 220;
     let laoSvg;
@@ -368,7 +418,7 @@ const shots = {
         par(lerp(30, -30, k), 0, studio(t)),
         hay(1000, 1560, 1.0),
         h.svg,
-        dustPuff(940, 1600, (t - at(2.35)) / 0.9, 1.2),
+        dustPuff(940, 1600, (t - at(2.75)) / 0.9, 1.2),
         `<g transform="rotate(${c1r} ${c1x} ${c1y - 200})">${col1(c1x, c1y, 0.95, { look: -0.6, frown: fly > 0 ? -0.8 : 0.6, closed: fly > 0, blink: blink(t, 0.2), L: fly > 0 ? [c1x - 160, c1y - 480] : down(c1x, c1y, 0.95, COL1, -1), R: fly > 0 ? [c1x + 160, c1y - 480] : down(c1x, c1y, 0.95, COL1, 1) })}</g>`,
         fly > 0 ? bucket(lerp(980, 1150, fly), lerp(1600, 1200, Math.sin(fly * 2.4)), 1, fly * 400) + bucket(lerp(860, 760, fly), lerp(1610, 1300, Math.sin(fly * 2.8)), 0.8, -fly * 300) : bucket(980, 1600, 1) + bucket(860, 1610, 0.8),
         shadow(360, 1780, 130, 0.32),
@@ -387,7 +437,7 @@ const shots = {
   // План Б: утро, ворота студии, толпа с телефонами и вспышками по бокам; Лао (x 330, ноги 1820, s 1.35) смущённо машет,
   // конь (x 760, s 0.85, смотрит влево) кивает рядом.
   viral(t, T) {
-    const cut = dissolve(t, at(1.8), 0.5);
+    const cut = dissolve(t, at(3.2), 0.5);
     const A = (() => {
       let g = studio(t, { sky: ['#6aa8e0', '#b8d8f0', '#fbecd0'] });
       g += `<g filter="url(#blur8)" opacity="0.5"><rect x="-400" y="-400" width="1880" height="2720" fill="#f0e0c0"/></g>`;
@@ -404,7 +454,7 @@ const shots = {
       scr += `<g transform="rotate(${kk * 360} ${sx + sw * 0.25} ${sy + sh * 0.72})">${person(sx + sw * 0.25, sy + sh * 0.8, 0.28, { ...LAO, pose: 'crouch' })}</g>`;
       scr += `<g transform="translate(${lerp(0, 60, kick)} ${-lerp(0, 80, kick)}) rotate(${kick * 40} ${sx + sw * 0.9} ${sy + sh * 0.7})">${person(sx + sw * 0.9, sy + sh * 0.8, 0.26, { ...COL1, look: -1 })}</g>`;
       scr += `<rect x="${sx}" y="${sy + sh - 70}" width="${sw}" height="70" fill="#000" opacity="0.45"/>`;
-      const views = Math.floor(lerp(1200, 2400000, Math.pow(clamp(t / at(1.8)), 2)));
+      const views = Math.floor(lerp(1200, 2400000, Math.pow(clamp(t / at(2.6)), 2)));
       scr += `<text x="${sx + 20}" y="${sy + sh - 26}" font-family="Montserrat, sans-serif" font-weight="800" font-size="30" fill="#fff">▶ ${views.toLocaleString('ru-RU')}</text>`;
       g += `<g transform="rotate(${tilt} ${px} ${py})"><rect x="${px - pw / 2}" y="${py - ph / 2}" width="${pw}" height="${ph}" rx="44" fill="#16161c"/><rect x="${px - 40}" y="${py - ph / 2 + 18}" width="80" height="12" rx="6" fill="#2a2a34"/><g clip-path="url(#scr)">${scr}</g>`;
       for (let i = 0; i < 7; i++) { const hk = (t * 0.7 + i / 7) % 1; g += `<g opacity="${Math.sin(hk * Math.PI)}">${heart(sx + sw - 30 + Math.sin(hk * 6 + i) * 20, sy + sh - 100 - hk * 380, 1.1 + (i % 3) * 0.3, i % 2 ? '#ff4a6a' : '#ff8aa0')}</g>`; }
@@ -414,55 +464,10 @@ const shots = {
       g += `<ellipse cx="${px + 150}" cy="${py + ph / 2 - 70}" rx="70" ry="56" fill="${R('#e0aa84')}" stroke="#a87050" stroke-width="3"/><path d="M${px + pw / 2 - 10},${py + 40} q30,10 26,60 M${px + pw / 2 - 10},${py + 130} q30,10 26,60" stroke="#a87050" stroke-width="34" stroke-linecap="round" fill="none"/><path d="M${px + pw / 2 - 10},${py + 40} q30,10 26,60 M${px + pw / 2 - 10},${py + 130} q30,10 26,60" stroke="#e0aa84" stroke-width="28" stroke-linecap="round" fill="none"/>`;
       return [g, grade('#ffd8a0', 0.12), topShade(760, 0.45)];
     })();
-    const B = (() => {
-      const kb = ease(clamp((t - at(1.8)) / 2.5));
-      let g = par(lerp(20, -20, kb), 0, studio(t, { sky: ['#f0a878', '#f8d0a8', '#fff0d8'], sunX: 900, sunY: 900, sunC: '#ffd8a0', sign: '片场' }));
-      // толпа с телефонами по бокам
-      const crowd = [[-20, 1600, 0.85], [120, 1640, 0.9], [980, 1600, 0.85], [1080, 1640, 0.9], [40, 1520, 0.7], [1000, 1500, 0.7]];
-      crowd.forEach(([x, y, s], i) => { const fl = ((t * 1.7 + i * 0.37) % 1) < 0.08; g += crowdPerson(x, y, s, t, i, fl); });
-      const h = horse(780, 1700, 0.85, t, { dir: -1, nod: wave(t, 1.1) * 8 - 4 });
-      g += h.svg;
-      const lx = 330, ly = 1820, ls = 1.35, lg = geo(lx, ly, ls, LAO);
-      const waveA = wave(t, 2.2) * 30;
-      g += shadow(lx, ly, 160, 0.3) + lao(lx, ly, ls, { look: 0.2, smile: true, frown: -0.3, worried: true, blink: blink(t, 0.6), nod: wave(t, 0.7),
-        R: [lx + 170 + waveA, lg.headY - 60], L: down(lx, ly, ls, LAO, -1) });
-      return [g, grade('#ffc890', 0.14), topShade(760, 0.45)];
-    })();
+    const B = filmSet(t, t - at(3.2)).els;
     return {
-      cam: cut < 0.01 ? { z: lerp(1.0, 1.1, ease(clamp(t / at(1.8)))), x: 0, y: 0 } : { z: lerp(1.02, 1.08, ease(clamp((t - at(1.8)) / 2.5))), x: 0, y: 0 },
+      cam: cut < 0.01 ? { z: lerp(1.0, 1.1, ease(clamp(t / at(3.2)))), x: 0, y: 0 } : { z: lerp(1.04, 1.08, ease(clamp((t - at(3.2)) / 1.8))), x: lerp(30, -20, ease(clamp((t - at(3.2)) / 1.8))), y: 0 },
       els: cut >= 0.99 ? B : [...A, `<g opacity="${cut}">${B.join('')}</g>`],
-    };
-  },
-
-  // 5. Съёмочная площадка. Проезд камеры вправо. Слои: павильон-декорация, прожекторы на стойках (x 120, 980) со свечением,
-  // кинокамера на кране (справа, x 860, стрела над кадром) → Лао в доспехе воина (шлем) верхом на коне (x 500, копыта 1600, s 0.85,
-  // с седлом), конь бьёт копытом → передний план слева: ящик (x 190, y 1720) с хлопушкой «kinoplot.film» и пачкой счетов
-  // с красным штампом, на «долги» (1.57) ветер срывает и кружит верхний счёт.
-  set(t, T) {
-    const k = io(clamp(t / T));
-    const h = horse(500, 1600, 0.85, t, { saddle: true, nod: wave(t, 0.9) * 6, walk: 0 });
-    const [bx, by] = h.back;
-    let g = studio(t, { sky: ['#4a7ab8', '#98c0e0', '#f8e0b8'] });
-    // прожекторы
-    [[120, 1500], [990, 1480]].forEach(([x, y], i) => { g += `<path d="M${x},${y} L${x - 50},${y + 160} M${x},${y} L${x + 50},${y + 160} M${x},${y} L${x},${y - 420}" stroke="#2a2a30" stroke-width="10"/><rect x="${x - 70}" y="${y - 520}" width="140" height="110" rx="12" fill="#2a2a30" transform="rotate(${i ? -20 : 20} ${x} ${y - 465})"/>` + glow(x + (i ? -60 : 60), y - 450, 300, '#fff4d0', 0.55 + wave(t, 0.5, i) * 0.05); });
-    // кинокамера на штативе справа, смотрит на всадника
-    g += `<path d="M900,1420 L840,1720 M900,1420 L960,1720 M900,1420 L900,1730" stroke="#2a2a30" stroke-width="10"/><g transform="rotate(${wave(t, 0.3) * 2} 900 1400)"><rect x="830" y="1310" width="150" height="100" rx="12" fill="${V('#2a2a34', 0.2, 0.3)}"/><rect x="790" y="1335" width="50" height="50" rx="6" fill="#1a1a20"/><circle cx="790" cy="1360" r="20" fill="#3a4a6a" stroke="#888" stroke-width="4"/><circle cx="870" cy="1290" r="34" fill="none" stroke="#1a1a20" stroke-width="10"/><circle cx="940" cy="1290" r="34" fill="none" stroke="#1a1a20" stroke-width="10"/><circle cx="960" cy="1330" r="8" fill="#e03a2a" opacity="${(t % 1) < 0.5 ? 1 : 0.3}"/></g>`;
-    g += h.svg;
-    // всадник: Лао в доспехе, сидит в седле, нога свисает по боку коня
-    const rs = 0.95, rx = bx + 10, ry = by - 10;
-    g += lao(rx, ry, rs, { pose: 'sit', helmet: '#9a8a6a', shirt: '#8a3a2a', jacket: '#8a3a2a', inner: '#4a2a1a', plaid: false, look: 0.5, frown: 0.5, blink: blink(t, 1.3), nod: wave(t, 0.9) * 2,
-      R: [rx + 200, by - 60 + wave(t, 0.9) * 10], L: [rx + 120, by - 30], RH: (hx, hy) => `<path d="M${hx},${hy} L${hx + 40},${hy - 260}" stroke="#d8d8e0" stroke-width="10" stroke-linecap="round"/><path d="M${hx - 20},${hy + 4} L${hx + 22},${hy - 6}" stroke="#c8a040" stroke-width="12"/>` });
-    g += `<path d="M${rx - 20},${ry - 10} Q${rx + 10},${ry + 90} ${rx + 30},${ry + 150}" stroke="#5a2a1e" stroke-width="44" stroke-linecap="round" fill="none"/><ellipse cx="${rx + 40}" cy="${ry + 168}" rx="34" ry="18" fill="#1e1612"/>`;
-    // передний план: ящик, хлопушка, счета
-    g += `<rect x="40" y="1640" width="320" height="260" rx="8" fill="${V('#8a6a3a', 0.2, 0.35)}"/><path d="M40,1700 L360,1700 M40,1800 L360,1800" stroke="#5a4020" stroke-width="6"/>`;
-    g += `<g transform="rotate(-8 250 1560)"><rect x="170" y="1520" width="180" height="120" fill="#1a1a1e"/><g transform="rotate(${-18 + Math.max(0, Math.sin(t * 3)) * 18} 170 1520)"><rect x="170" y="1494" width="180" height="26" fill="#1a1a1e"/>${[0, 1, 2, 3].map((i) => `<path d="M${180 + i * 45},1494 l22,26" stroke="#f0f0f0" stroke-width="12"/>`).join('')}</g><text x="182" y="1572" font-family="Montserrat, sans-serif" font-weight="700" font-size="20" fill="#e8e8e8" opacity="0.75">kinoplot.film</text><path d="M180,1590 L340,1590" stroke="#e8e8e8" stroke-width="2" opacity="0.5"/></g>`;
-    g += [0, 1, 2, 3].map((i) => `<rect x="${70 + i * 3}" y="${1624 - i * 6}" width="130" height="90" fill="#f4f0e4" stroke="#c8c0b0" stroke-width="2" transform="rotate(${-6 + i * 3} 130 1660)"/>`).join('');
-    g += `<g transform="rotate(-4 130 1640)"><rect x="80" y="1600" width="130" height="90" fill="#fbf8ee"/><path d="M92,1620 h90 M92,1636 h70 M92,1652 h80" stroke="#8a8a8a" stroke-width="4"/><rect x="140" y="1650" width="62" height="32" fill="none" stroke="#d02a2a" stroke-width="4" transform="rotate(-12 170 1666)"/></g>`;
-    const fly = clamp((t - at(1.5)) / 1.4);
-    if (fly > 0) { const fx = lerp(140, 760, fly), fy = lerp(1620, 1040, Math.sin(fly * Math.PI * 0.7)); g += `<g transform="rotate(${fly * 540} ${fx} ${fy})"><rect x="${fx - 60}" y="${fy - 40}" width="120" height="84" fill="#fbf8ee"/><path d="M${fx - 48},${fy - 22} h80 M${fx - 48},${fy - 6} h60" stroke="#8a8a8a" stroke-width="4"/><rect x="${fx}" y="${fy + 6}" width="50" height="26" fill="none" stroke="#d02a2a" stroke-width="4"/></g>`; }
-    return {
-      cam: { z: lerp(1.02, 1.08, k), x: lerp(40, -40, k), y: 0 },
-      els: [g, grade('#ffd8a0', 0.12), topShade(760, 0.45)],
     };
   },
 
@@ -472,7 +477,7 @@ const shots = {
   // План Б: воспоминание, сепия. Маленькая Бао (x 330, ноги 1720, s 0.72) у тумбы с телевизором (экран x 600–940, y 1080–1340),
   // держит рисунок «ПАПА»; в телевизоре на «падал с крыш» (4.07) силуэт каскадёра срывается с края крыши.
   daughter(t, T) {
-    const cut = dissolve(t, at(2.95), 0.5);
+    const cut = dissolve(t, at(3.4), 0.5);
     const A = (() => {
       let g = `<rect x="-400" y="-400" width="1880" height="2720" fill="${grad([[0, '#3a2a24'], [1, '#5a3e30']])}"/>`;
       g += `<rect x="120" y="760" width="840" height="560" fill="${grad([[0, '#2a3a5a'], [1, '#5a5a78']])}"/>`;
@@ -482,7 +487,7 @@ const shots = {
       g += `<rect x="-400" y="1520" width="1880" height="800" fill="${V('#6a4a36', 0.05, 0.35)}"/>`;
       const lgS = geo(300, 1520, 1.15, { ...LAO, pose: 'sit' });
       const push = io(clamp((t - at(0.3)) / 1.6));
-      const glance = t > at(2.1) && t < at(2.8) ? -1 : 1;
+      const glance = t > at(2.7) && t < at(3.4) ? -1 : 1;
       const bg = geo(780, 1520, 1.1, { ...BAO, pose: 'sit' });
       // стулья
       g += [[300, 1520], [780, 1520]].map(([x, y]) => `<rect x="${x - 100}" y="${y - 300}" width="200" height="300" rx="14" fill="${V('#7a3a22', 0.15, 0.35)}"/><rect x="${x - 110}" y="${y - 8}" width="220" height="26" rx="8" fill="${V('#8a4a2a', 0.2, 0.3)}"/><rect x="${x - 96}" y="${y + 16}" width="14" height="${1730 - y}" fill="#3a1e12"/><rect x="${x + 82}" y="${y + 16}" width="14" height="${1730 - y}" fill="#3a1e12"/>`).join('');
@@ -498,7 +503,7 @@ const shots = {
       return [g, grade('#ffb880', 0.12), topShade(760, 0.5)];
     })();
     const B = (() => {
-      const kb = ease(clamp((t - at(2.95)) / 3));
+      const kb = ease(clamp((t - at(3.4)) / 3));
       let g = `<rect x="-400" y="-400" width="1880" height="2720" fill="${grad([[0, '#5a4a36'], [1, '#8a7050']])}"/>`;
       g += `<rect x="-400" y="760" width="1880" height="800" fill="#a88a62"/>`;
       for (let x = -360; x < 1480; x += 120) g += `<path d="M${x},760 L${x},1560" stroke="#8a6e4a" stroke-width="4" opacity="0.5"/>`;
@@ -522,9 +527,9 @@ const shots = {
       void pk;
       return [g, `<rect x="-400" y="-400" width="1880" height="2720" fill="#7a5a30" opacity="0.18" style="mix-blend-mode:multiply"/>`, grade('#ffcc88', 0.2), topShade(760, 0.55)];
     })();
-    const kb = ease(clamp((t - at(2.95)) / 3));
+    const kb = ease(clamp((t - at(3.4)) / 3));
     return {
-      cam: cut < 0.01 ? { z: lerp(1.0, 1.08, ease(clamp(t / at(2.95)))), x: lerp(20, -10, ease(clamp(t / at(2.95)))), y: 0 } : { z: lerp(1.04, 1.12, kb), x: lerp(0, -30, kb), y: 0 },
+      cam: cut < 0.01 ? { z: lerp(1.0, 1.08, ease(clamp(t / at(3.4)))), x: lerp(20, -10, ease(clamp(t / at(3.4)))), y: 0 } : { z: lerp(1.04, 1.12, kb), x: lerp(0, -30, kb), y: 0 },
       els: cut >= 0.99 ? B : [...A, `<g opacity="${cut}">${B.join('')}</g>`],
     };
   },
@@ -541,7 +546,7 @@ const shots = {
     // экран
     def(`<clipPath id="scr7"><rect x="70" y="760" width="650" height="390"/></clipPath>`);
     const fl = 0.85 + 0.15 * Math.abs(wave(t, 7.3)) * Math.abs(wave(t, 3.1));
-    const ci = Math.floor(t / 1.9) % 3, ck = (t % 1.9) / 1.9;
+    const ci = t < at(2.3) ? 1 : t < at(4.5) ? 2 : 0, ck = (t % 1.9) / 1.9;
     let s = `<rect x="70" y="760" width="650" height="390" fill="${grad([[0, '#e8d8b0'], [1, '#b8a070']])}"/>`;
     const sil = '#2a2014';
     if (ci === 0) { // висит сбоку автобуса, автобус едет
@@ -572,30 +577,52 @@ const shots = {
     // свет экрана на лице
     g += glow(lx - 60, lg.headY, 180, '#ffe8b0', 0.22 * fl);
     // слеза
-    const tear = clamp((t - at(4.2)) / 1.2);
+    const tear = clamp((t - at(4.5)) / 1.2);
     if (tear > 0) { const hr = 90 * ls * PROPS.head; g += `<path d="M${lx - hr * 0.42},${lg.headY + 14 + tear * 70} q-7,12 0,18 q7,-6 0,-18 Z" fill="#cfe8ff" opacity="${0.9 * Math.min(1, tear * 4)}"/><path d="M${lx - hr * 0.42},${lg.headY + 10} L${lx - hr * 0.42},${lg.headY + 10 + tear * 70}" stroke="#cfe8ff" stroke-width="3" opacity="0.5"/>`; }
     return {
       cam: { z: lerp(1.0, 1.1, k), x: lerp(0, -40, k), y: lerp(0, -30, k) },
-      els: [g, sticker(STICKERS.young, t, 1), grade('#ffb070', 0.1), topShade(760, 0.5)],
+      els: [g, sticker(STICKERS.role, t, 0), sticker(STICKERS.young, t, 1), grade('#ffb070', 0.1), topShade(760, 0.5)],
     };
   },
 
-  // 8. Посадка-выстрел: закат у ворот студии, колесо обозрения силуэтом. Лао (x 340, ноги 1820, s 1.45) стоит, правой рукой гладит
-  // морду коня; конь (x 880, s 1.0, смотрит влево) тянется мордой к его плечу, прикрывает глаза. На «помнишь» (0.23) Лао поворачивается
-  // к зрителю и улыбается. Мягкий наезд.
+  // 8. Посадка-выстрел: закат у ворот студии. Лао (x 340, ноги 1820, s 1.45) гладит морду коня (x 840, s 1.0, смотрит влево);
+  // на «Сможет» (0.13) поворачивается к зрителю; на «хоть раз» (3.33) вдали у ворот слева появляется Бао (x 95, ноги 1290, s 0.42),
+  // на «дочери» (4.33) Лао оборачивается к ней. Мягкий наезд.
   sunset(t, T) {
     const k = ease(clamp(t / T));
-    const turn = io(clamp((t - at(0.15)) / 0.5));
-    let g = studio(t, { sky: ['#4a3a6a', '#e07a5a', '#ffc880'], sunX: 560, sunY: 1050, sunC: '#ffb060', wheelC: '#3a2a3a', ground: '#a87a52' });
-    const h = horse(840, 1800, 1.0, t, { dir: -1, nod: -12 + wave(t, 0.6) * 3, eyeClosed: t > at(0.6) });
-    g += h.svg;
-    const lx = 340, ly = 1820, ls = 1.45, lg = geo(lx, ly, ls, LAO);
-    const pat = wave(t, 1.2) * 14;
-    g += shadow(lx, ly, 170, 0.35) + lao(lx, ly, ls, { look: lerp(0.8, 0, turn), smile: true, frown: -0.3, blink: blink(t, 1.7), nod: wave(t, 0.5),
-      R: [h.nose[0] + 70 + pat, h.nose[1] - 70], L: down(lx, ly, ls, LAO, -1) });
+    return { cam: { z: lerp(1.02, 1.12, k), x: lerp(0, 10, k), y: lerp(20, -10, k) }, els: dusk(t, { turnAt: at(0.1), bao: at(3.3), back: at(4.3) }) };
+  },
+
+  // 1. ХУК. План А (0–2.55): съёмка трюка. Крупный павильон, край черепичной крыши y≈1000. Лао (x 560, s 1.0) с t=0 балансирует
+  // на краю, на «падал» (0.8) срывается: летит вниз с поворотом на синие маты (y 1740), лицо видно; на «фильмов» (1.93) лёжа
+  // поднимает большой палец. Камера на штативе справа. Камера кадра следует за ним вниз.
+  // Растворение на «а теперь» (2.57) → План Б: закат, пустой двор, Лао один гладит коня, грустный.
+  roof(t, T) {
+    const cut = dissolve(t, at(2.5), 0.5);
+    const A = (() => {
+      let g = studio(t, { sky: ['#5a9ad8', '#a8d0ee', '#fbe8c8'] });
+      g += pavilion(140, 1420, 780, 400, t, { roof: '#3a3a48' });
+      g += `<rect x="380" y="1700" width="640" height="110" rx="20" fill="${V('#3a6ad0', 0.2, 0.3)}"/><path d="M540,1700 L540,1810 M700,1700 L700,1810 M860,1700 L860,1810" stroke="#2a4aa0" stroke-width="5"/>`;
+      g += `<path d="M930,1520 L880,1780 M930,1520 L980,1780" stroke="#2a2a30" stroke-width="10"/><rect x="870" y="1430" width="130" height="90" rx="10" fill="#22222a"/><rect x="830" y="1450" width="44" height="44" rx="6" fill="#1a1a20"/><circle cx="960" cy="1440" r="8" fill="#e03a2a" opacity="${(t % 1) < 0.5 ? 1 : 0.3}"/>`;
+      const fall = clamp((t - at(0.75)) / 0.75), ff = fall * fall;
+      const x = lerp(560, 720, ff), y = lerp(1000, 1740, ff), rot = lerp(0, -82, io(fall));
+      const bal = fall > 0 ? 0 : wave(t, 1.6) * 6;
+      const lg = geo(x, y, 1.0, LAO);
+      const thumb = io(clamp((t - at(1.9)) / 0.3));
+      let who;
+      if (fall < 1) who = `<g transform="rotate(${rot + bal} ${x} ${y - 200})">${lao(x, y, 1.0, { look: 0.3, frown: fall > 0 ? -0.9 : -0.3, worried: true, blink: false,
+        L: [x - 200, lg.sy - 40 + wave(t, 2.2) * 30], R: [x + 200, lg.sy - 40 - wave(t, 2.2) * 30] })}</g>`;
+      else who = `<g transform="rotate(-82 ${x} ${y - 60})">${lao(x, y + 60, 1.0, { look: 0, smile: true, frown: -0.3, blink: blink(t, 0.3),
+        R: [x + 60, lerp(lg.sy + 260, lg.sy, thumb)], L: down(x, y + 60, 1.0, LAO, -1) })}</g>`;
+      g += who + dustPuff(700, 1720, (t - at(1.5)) / 0.8, 1.2);
+      return [g, grade('#ffd8a0', 0.12), topShade(760, 0.45)];
+    })();
+    const B = dusk(t, { sad: true });
+    const ka = ease(clamp(t / at(2.5))), kb = ease(clamp((t - at(2.5)) / 2));
+    const fy = clamp((t - at(0.75)) / 0.75);
     return {
-      cam: { z: lerp(1.02, 1.12, k), x: lerp(0, 10, k), y: lerp(20, -10, k) },
-      els: [g, grade('#ff9a60', 0.16), topShade(760, 0.45)],
+      cam: cut < 0.01 ? { z: lerp(1.3, 1.36, ka), x: lerp(-30, 30, fy), y: lerp(230, -700, fy * fy) } : { z: lerp(1.02, 1.08, kb), x: 0, y: lerp(10, 0, kb) },
+      els: cut >= 0.99 ? B : [...A, `<g opacity="${cut}">${B.join('')}</g>`],
     };
   },
 };
