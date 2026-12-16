@@ -1,0 +1,27 @@
+{
+  "poster.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/6CFvWOEmMta2LnY93oDPWX5Bwiv.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "cover-src.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/z9ymiC3cMOULb76gDSK7l1BNzKP.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "gleeson-fiddle.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/rQW6tRz0pjVaMvsAkBCHMcx4101.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "farrell-role.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/fvmZQp0oVqAc0LJitVnhZJbynlu.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "farrell-walk.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/coBi63TRBW8OiMryjCQ0NV93Fjs.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  }
+}
