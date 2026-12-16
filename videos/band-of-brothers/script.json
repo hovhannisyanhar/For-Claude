@@ -1,301 +1,201 @@
 {
-  "title": "Сны поездов (2025): о чём фильм — без спойлеров",
-  "style": "cinema",
-  "brand": "kinoplot.film",
-  "accent": "#e3b46a",
-  "tts": {
-    "voiceId": "1kb4Md8n0kMNktygYhDF",
-    "model": "eleven_multilingual_v2",
-    "speed": 1,
-    "settings": {
-      "stability": 0.55,
-      "similarity_boost": 0.8,
-      "style": 0.3,
-      "use_speaker_boost": true
-    }
+ "style": "cinema",
+ "brand": "kinoplot.film",
+ "tts": {
+  "voiceId": "6A9D8WSMm4rFsg2DWFeE",
+  "model": "eleven_v4",
+  "speed": 1.0,
+  "settings": {
+   "stability": 0.35,
+   "similarity_boost": 0.8,
+   "style": 0.5,
+   "use_speaker_boost": true
   },
-  "musicVolume": 0.3,
-  "coverFrame": 185,
-  "caption": "Целая жизнь длиной почти в век — тихое, невероятно красивое кино, снятое при свете солнца, костров и свечей 🌲🚂 Без спойлеров. Смотрели «Сны поездов»? 👇",
-  "hashtags": [
-    "#кино",
-    "#чтопосмотреть",
-    "#фильмы",
-    "#netflix",
-    "#сныпоездов",
-    "#traindreams",
-    "#джоэлэдгертон",
-    "#оскар"
+  "tempo": 1.2
+ },
+ "musicSeparate": true,
+ "series": {
+  "name": "Фильм на вечер",
+  "number": 43,
+  "show": false
+ },
+ "art": "vector",
+ "textStyle": "pop",
+ "title": "«Братья по оружию» (2001): о чём сериал без спойлеров",
+ "accent": "#e8c35a",
+ "coverFrame": 40,
+ "caption": "Он ни разу не был в бою, а этой ночью командует ротой в тылу врага 🪂 Какой сериал о войне ты пересматривал? 👇",
+ "hashtags": [
+  "#чтопосмотреть",
+  "#сериалнавечер",
+  "#втораямировая",
+  "#десант",
+  "#реальнаяистория"
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/Band_of_Brothers_(miniseries)",
+  "https://www.hollywoodreporter.com/tv/tv-news/band-of-brothers-emmys-tom-hanks-1235160954/",
+  "https://www.tvguide.com/tvshows/band-of-brothers/1000895127/",
+  "https://en.wikipedia.org/wiki/Dick_Winters",
+  "https://news.va.gov/60974/hero-brecourt-manor-richard-winters/",
+  "https://www.beachesofnormandy.com/articles/Dick_Winters_first_battle/",
+  "https://en.wikipedia.org/wiki/E_Company,_506th_Infantry_Regiment_(United_States)",
+  "https://www.normandywarguide.com/articles/lieutenant-meehan",
+  "https://en.wikipedia.org/wiki/Br%C3%A9court_Manor_Assault",
+  "https://warfarehistorynetwork.com/article/screaming-eagles-at-brecourt-manor/",
+  "https://sofrep.com/news/this-is-how-easy-company-assaulted-brecourt-manor/",
+  "https://en.wikipedia.org/wiki/Camp_Toccoa",
+  "https://taskandpurpose.com/news/101st-airborne-runs-up-currahee/",
+  "https://thecinemaholic.com/are-there-real-soldiers-in-hbos-band-of-brothers",
+  "https://www.nationalww2museum.org/sites/default/files/2022-08/BoB_Program_DIGITAL_web.pdf",
+  "https://www.imdb.com/title/tt1247465/"
+ ],
+ "poster": {
+  "src": "assets/band-of-brothers/poster.jpg",
+  "titleRu": "Братья по оружию",
+  "titleEn": "Band of Brothers",
+  "year": "2001",
+  "cta": "Подпишись",
+  "seconds": 1
+ },
+ "instaCover": {
+  "top": "Прыжок",
+  "main": "в темноту",
+  "base": [
+   "#070b12",
+   "#101a26",
+   "#1c2a36",
+   "#05080c"
   ],
-  "sources": [
-    "https://en.wikipedia.org/wiki/Train_Dreams_(film)",
-    "https://www.whats-on-netflix.com/news/train-dreams-netflix-movie-release-date-cast/",
-    "https://blackbearpictures.com/film-and-tv/train-dreams",
-    "https://www.screendaily.com/features/how-depression-era-photography-inspired-the-oscar-nominated-visuals-for-train-dreams/5213736.article",
-    "https://www.motionpictures.org/2026/03/train-dreams-behind-the-majestic-visuals-of-joel-edgertons-pacific-northwest-epic-2/",
-    "https://en.wikipedia.org/wiki/Adolpho_Veloso"
+  "glows": [
+   {
+    "x": 820,
+    "y": 1600,
+    "r": 560,
+    "color": "#9aa86a",
+    "opacity": 0.32
+   },
+   {
+    "x": 220,
+    "y": 420,
+    "r": 420,
+    "color": "#4a6a8a",
+    "opacity": 0.34
+   },
+   {
+    "x": 700,
+    "y": 1150,
+    "r": 380,
+    "color": "#d8c890",
+    "opacity": 0.12
+   }
   ],
-  "scenes": [
-    {
-      "set": "station",
-      "voice": "Его привезли на поезде, когда ему было семь лет. Ни семьи, ни дома. Только железная дорога и бесконечный лес.",
-      "emphasis": [
-        "семь",
-        "бесконечный",
-        "лес."
-      ],
-      "sfx": [
-        {
-          "prompt": "old steam locomotive slowly arriving at a small wooden country station at dawn, chuffing slowing down, brakes squealing, long steam hiss",
-          "at": 0,
-          "duration": 9,
-          "volume": 0.22
-        },
-        {
-          "prompt": "cold early morning forest ambience, light wind, distant crows",
-          "at": 0,
-          "duration": 10,
-          "volume": 0.12
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "valley",
-      "voice": "Так начинается «Сны поездов». История одной жизни длиной почти в целый век.",
-      "emphasis": [
-        "«Сны",
-        "поездов».",
-        "век."
-      ],
-      "sfx": [
-        {
-          "prompt": "distant steam train whistle echoing across a wide night valley, then soft rumble of a far away train",
-          "at": 0.3,
-          "duration": 7,
-          "volume": 0.22
-        },
-        {
-          "prompt": "quiet night in the mountains, crickets, soft wind, an owl far away",
-          "at": 0,
-          "duration": 8,
-          "volume": 0.12
-        }
-      ],
-      "pause": 36
-    },
-    {
-      "set": "logging",
-      "voice": "Роберт вырастает молчаливым лесорубом. Он валит сосны выше любого дома и строит мосты, по которым в эту глушь приходит новое время.",
-      "emphasis": [
-        "лесорубом.",
-        "сосны",
-        "новое",
-        "время."
-      ],
-      "sfx": [
-        {
-          "prompt": "deep old growth forest ambience, birds singing, light breeze in tall pines",
-          "at": 0,
-          "duration": 11,
-          "volume": 0.12
-        },
-        {
-          "prompt": "single heavy axe chop into a thick tree trunk, crisp wooden thunk",
-          "at": 0.9,
-          "duration": 1,
-          "volume": 0.22,
-          "repeat": {
-            "every": 1.4,
-            "count": 5
-          }
-        },
-        {
-          "prompt": "giant tree creaking and cracking then crashing down to the forest floor far away",
-          "at": 7,
-          "duration": 5,
-          "volume": 0.22
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "bridge",
-      "voice": "На одной из строек он видит то, что потом будет преследовать его годами.",
-      "emphasis": [
-        "видит",
-        "годами."
-      ],
-      "sfx": [
-        {
-          "prompt": "railroad bridge construction at dusk, distant hammers striking wooden beams and iron spikes, gusty wind",
-          "at": 0,
-          "duration": 7,
-          "volume": 0.22
-        },
-        {
-          "prompt": "crows cawing ominously, low wind gust, tense atmosphere",
-          "at": 1.5,
-          "duration": 5,
-          "volume": 0.12
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "cabin",
-      "voice": "А потом появляется Глэдис. Они ставят маленький дом у реки, и впервые у Роберта есть место, куда хочется возвращаться.",
-      "emphasis": [
-        "Глэдис.",
-        "дом",
-        "возвращаться."
-      ],
-      "sfx": [
-        {
-          "prompt": "gentle river flowing past a cabin on a warm summer evening, crickets, soft frogs",
-          "at": 0,
-          "duration": 11,
-          "volume": 0.12
-        },
-        {
-          "prompt": "crackling fireplace heard from a cabin porch, soft and cozy",
-          "at": 1,
-          "duration": 8,
-          "volume": 0.12
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "seasons",
-      "voice": "Но работа снова и снова уводит его в лес, на долгие месяцы. А мир вокруг меняется быстрее, чем он успевает заметить.",
-      "emphasis": [
-        "лес,",
-        "месяцы.",
-        "быстрее,"
-      ],
-      "sfx": [
-        {
-          "prompt": "footsteps crunching on autumn leaves then on snow, wind through bare trees, wind slowly turning into winter blizzard",
-          "at": 0,
-          "duration": 11,
-          "volume": 0.12
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "campfire",
-      "voice": "Фильм снимали почти без ламп. Солнце, костры, свечи. Поэтому каждый кадр похож на старую фотографию, которая вдруг ожила.",
-      "emphasis": [
-        "Солнце,",
-        "костры,",
-        "свечи.",
-        "ожила."
-      ],
-      "sfx": [
-        {
-          "prompt": "campfire crackling and popping at night in a pine forest, gentle",
-          "at": 0,
-          "duration": 11,
-          "volume": 0.12
-        },
-        {
-          "prompt": "old film projector whirring softly",
-          "at": 6,
-          "duration": 5,
-          "volume": 0.12
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "lake",
-      "voice": "Здесь нет погонь и громких сцен. Есть тишина, лес и гудок поезда вдалеке. И от этого почему-то невозможно оторваться.",
-      "emphasis": [
-        "тишина,",
-        "гудок",
-        "оторваться."
-      ],
-      "sfx": [
-        {
-          "prompt": "still lake at night in a misty forest, very quiet water lapping, loon call far away",
-          "at": 0,
-          "duration": 11,
-          "volume": 0.12
-        },
-        {
-          "prompt": "lonely steam train whistle far away across a lake at night, long echo",
-          "at": 3.4,
-          "duration": 5,
-          "volume": 0.22
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "dawn",
-      "voice": "Четыре номинации на «Оскар». Кино, после которого хочется выключить свет и просто посидеть в тишине.",
-      "emphasis": [
-        "«Оскар».",
-        "тишине."
-      ],
-      "sfx": [
-        {
-          "prompt": "soft dawn in the mountains, first birds waking up, gentle breeze",
-          "at": 0,
-          "duration": 11,
-          "volume": 0.12
-        }
-      ],
-      "finalTitle": "Сны поездов",
-      "pause": 28
-    }
-  ],
-  "musicSeparate": true,
-  "poster": {
-    "src": "assets/train-dreams/poster.jpg",
-    "titleRu": "Сны поездов",
-    "titleEn": "Train Dreams",
-    "year": "2025",
-    "seconds": 1
-  },
-  "instaCover": {
-    "top": "Одна жизнь",
-    "main": "Длиной\nв век",
-    "base": [
-      "#08130f",
-      "#0e2b25",
-      "#123630",
-      "#0a1a16"
-    ],
-    "glows": [
-      {
-        "x": 230,
-        "y": 1650,
-        "r": 540,
-        "color": "#d08a3a",
-        "opacity": 0.75
-      },
-      {
-        "x": 940,
-        "y": 1250,
-        "r": 420,
-        "color": "#b9925a",
-        "opacity": 0.45
-      },
-      {
-        "x": 700,
-        "y": 230,
-        "r": 440,
-        "color": "#1d5a52",
-        "opacity": 0.55
-      }
-    ]
-  },
-  "series": {
-    "name": "Фильм на вечер",
-    "number": 43,
-    "show": false
+  "textTop": 440,
+  "cutout": {
+   "src": "assets/band-of-brothers/cover-cut.png",
+   "y": 900,
+   "w": 1300,
+   "fade": 0.22
   }
+ },
+ "scenes": [
+  {
+   "set": "plane",
+   "voice": "Он ни разу не был в бою, а этой ночью командует ротой в тылу врага.",
+   "emphasis": [
+    "ни",
+    "разу",
+    "ротой",
+    "тылу",
+    "врага."
+   ],
+   "pause": 6
+  },
+  {
+   "set": "jump",
+   "voice": "Над Нормандией сбивают самолёт с командиром роты, и лейтенант Дик Уинтерс прыгает в темноту, ещё не зная, что главный теперь он.",
+   "emphasis": [
+    "сбивают",
+    "Дик",
+    "Уинтерс",
+    "главный"
+   ],
+   "pause": 6,
+   "ttsText": "Над Нормандией сбивают самолёт с командиром роты, и лейтенант Дик Уи́нтерс прыгает в темноту, ещё не зная, что главный теперь он."
+  },
+  {
+   "set": "lane",
+   "voice": "К утру он собирает чуть больше десятка своих, и тут приказ:",
+   "emphasis": [
+    "утру",
+    "десятка",
+    "приказ:"
+   ],
+   "pause": 6,
+   "ttsText": "К утру́ он собирает чуть больше деся́тка своих, и тут приказ:"
+  },
+  {
+   "set": "guns",
+   "voice": "за изгородью четыре немецкие пушки бьют по пляжу, где высаживаются тысячи американцев.",
+   "emphasis": [
+    "изгородью",
+    "четыре",
+    "тысячи"
+   ],
+   "pause": 6,
+   "ttsText": "за и́згородью четыре немецкие пушки бьют по пля́жу, где высаживаются тысячи американцев."
+  },
+  {
+   "set": "ditch",
+   "voice": "Немцев в разы больше, и ему решать, как вести под пулемёт парней, с которыми два года бегал в гору.",
+   "emphasis": [
+    "разы",
+    "решать,",
+    "пулемёт",
+    "гору."
+   ],
+   "pause": 6,
+   "ttsText": "Немцев в разы́ больше, и ему решать, как вести под пулемёт парней, с которыми два года бегал в го́ру."
+  },
+  {
+   "set": "westpoint",
+   "voice": "Эту атаку до сих пор разбирают в Вест-Пойнте, а в начале серий говорят настоящие ветераны той самой роты.",
+   "emphasis": [
+    "Вест-Пойнте,",
+    "настоящие",
+    "ветераны"
+   ],
+   "pause": 6,
+   "ttsText": "Эту атаку до сих пор разбирают в Вест-По́йнте, а в начале серий говорят настоящие ветераны той самой роты."
+  },
+  {
+   "set": "ridge",
+   "voice": "И это лишь вторая серия из десяти, а вопрос тянется через весь сериал:",
+   "emphasis": [
+    "вторая",
+    "десяти,",
+    "весь",
+    "сериал:"
+   ],
+   "pause": 6
+  },
+  {
+   "set": "dawn",
+   "voice": "как парень, который ни разу не был в бою, становится тем, за кем идут под пули?",
+   "emphasis": [
+    "ни",
+    "разу",
+    "за",
+    "кем",
+    "пули?"
+   ],
+   "pause": 6
+  },
+  {
+   "set": "poster",
+   "voice": "Сериал «Братья по оружию», две тысячи первый год. Сохрани на выходные и подпишись, здесь каждый день новое кино.",
+   "pause": 6,
+   "onPoster": true
+  }
+ ]
 }
