@@ -93,7 +93,7 @@
   "textTop": 440,
   "cutout": {
    "src": "assets/band-of-brothers/cover-cut.png",
-   "y": 900,
+   "y": 843,
    "w": 1300,
    "fade": 0.22
   }
