@@ -1,0 +1,27 @@
+{
+  "poster.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/2iNMRNKt36sJX04upuW7rGXAWuU.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "cover.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/w1zLcTQrex2VoVUS5YPDx9udrk6.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "jackie-role.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/eUyqTiJjggatKRKK82gam82KDTn.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "jackie-horse.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/nxB2tFHsINO9TWOoIhSmIR0Ai02.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "jackie-young.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/fdkJ0UsG7WuID3damcFmWvGZVP7.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  }
+}
