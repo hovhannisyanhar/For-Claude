@@ -323,7 +323,7 @@ const shots = {
     // шов-диагональ
     const clipL = `<clipPath id="cl"><path d="M-600,-600 L650,-600 L520,2600 L-600,2600 Z"/></clipPath>`, clipR = `<clipPath id="cr"><path d="M650,-600 L1700,-600 L1700,2600 L520,2600 Z"/></clipPath>`;
     let g = `<defs>${clipL}${clipR}</defs><g clip-path="url(#cl)">${L}${tint('#fff4e0', 0.05)}</g><g clip-path="url(#cr)">${Rr}${tint('#1a2a20', 0.15)}</g><path d="M650,-600 L520,2600" stroke="#0e0e12" stroke-width="16"/><path d="M650,-600 L520,2600" stroke="#ffffff" stroke-width="3" opacity="0.5"/>`;
-    return { cam: { z: 1.0, x: pan, y: 0 }, els: [g, grade('#a8c0e0', 0.12), topShade(760, 0.55)] };
+    return { cam: { z: 1.0, x: pan, y: 0 }, els: [g, grade('#a8c0e0', 0.12), topShade(840, 0.85)] };
   },
 
   // 3. Общий, сбоку, уровень дороги. Проезд вправо вместе с машиной: фон уходит влево с параллаксом.

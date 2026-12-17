@@ -90,8 +90,8 @@
   "textTop": 440,
   "cutout": {
    "src": "assets/batya/cover-cut.png",
-   "y": 941,
-   "w": 1350,
+   "y": 977,
+   "w": 1050,
    "fade": 0.22
   }
  },
