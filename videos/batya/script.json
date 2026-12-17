@@ -24,13 +24,13 @@
  "title": "«Батя» (2021): о чём фильм без спойлеров",
  "accent": "#7db4ff",
  "coverFrame": 40,
- "caption": "Всю жизнь он клялся растить детей не как батя, а теперь везёт их к нему 🚗 Чему тебя научил твой батя? 👇",
+ "caption": "Всю жизнь он клялся растить детей не так, как его отец, а теперь везёт их прямо к нему 🚗 А чему научил тебя твой отец? 👇",
  "hashtags": [
   "#чтопосмотреть",
   "#фильмнавечер",
   "#девяностые",
-  "#батя",
-  "#комедия"
+  "#отцыидети",
+  "#чтопосмотретьнаканикулах"
  ],
  "sources": [
   "https://ru.wikipedia.org/wiki/Батя_(фильм)",
@@ -42,7 +42,10 @@
   "https://www.kino-teatr.ru/kino/art/tv/5889/",
   "https://rtvi.com/news/vdovichenkov-batya-film/",
   "https://www.vokrug.tv/article/show/16138646501/",
-  "https://www.business-gazeta.ru/article/669264"
+  "https://www.business-gazeta.ru/article/669264",
+  "https://kino.rambler.ru/movies/46606228-vyshel-nostalgicheskiy-saundtrek-k-bate-s-bulanovoy-i-dobryninym/",
+  "https://tnt4.ru/news/samyy-rodnoy-saundtrek-vykhodit-muzykalnyy-sbornik-k-filmu-batya",
+  "https://www.intermedia.ru/news/359788"
  ],
  "poster": {
   "src": "assets/batya/poster.jpg",
@@ -84,7 +87,13 @@
     "opacity": 0.12
    }
   ],
-  "textTop": 440
+  "textTop": 440,
+  "cutout": {
+   "src": "assets/batya/cover-cut.png",
+   "y": 941,
+   "w": 1350,
+   "fade": 0.22
+  }
  },
  "scenes": [
   {
