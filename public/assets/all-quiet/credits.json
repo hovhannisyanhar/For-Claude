@@ -18,5 +18,15 @@
     "source": "https://image.tmdb.org/t/p/original/xZc9mUq9b5E93cI7IDLEC17yMyo.jpg",
     "via": "TMDB API",
     "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "still01.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/xBwtP27cx8WfjHJVFkpuV6F1RES.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "cover-cut.png": {
+    "source": "https://image.tmdb.org/t/p/original/xBwtP27cx8WfjHJVFkpuV6F1RES.jpg",
+    "via": "TMDB API, вырезка BiRefNet",
+    "note": "кадр правообладателя фильма"
   }
 }

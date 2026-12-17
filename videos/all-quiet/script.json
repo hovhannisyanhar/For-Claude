@@ -25,7 +25,13 @@
  "accent": "#e0804f",
  "coverFrame": 40,
  "caption": "Он подделал подпись, чтобы попасть на войну, а на новой форме уже чужое имя 🪖 Какой фильм о войне тебя не отпускал после титров? 👇",
- "hashtags": [],
+ "hashtags": [
+  "#чтопосмотреть",
+  "#фильмнавечер",
+  "#перваямировая",
+  "#ремарк",
+  "#антивоенноекино"
+ ],
  "sources": [
   "https://en.wikipedia.org/wiki/All_Quiet_on_the_Western_Front_(2022_film)",
   "https://www.npr.org/2022/10/28/1132405481/movie-review-all-quiet-on-the-western-front",
@@ -85,8 +91,8 @@
   "textTop": 440,
   "cutout": {
    "src": "assets/all-quiet/cover-cut.png",
-   "y": 900,
-   "w": 1300,
+   "y": 941,
+   "w": 1250,
    "fade": 0.22
   }
  },
