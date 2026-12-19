@@ -1,0 +1,22 @@
+{
+  "poster.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/z5XQ7v9CqpNKfKG851RGhw7NyAl.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "cover-src.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/uszXynxcLSTqcVxui4sLz8mVuro.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "ove-cap.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/5DHwhvdRSpqXdXmZd5WX55UovFm.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "ove-grave.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/oPN2AgCMNB3DiM2fxwth8t0Jvuz.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  }
+}
