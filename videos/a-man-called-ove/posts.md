@@ -39,6 +39,6 @@
 #фильмы #чтопосмотреть #трагикомедия #фильмдослёз #рольфлассгорд #shorts
 
 ## Саундтреки из фильма
-- Музыка к фильму — норвежский композитор **Gaute Storaas**, альбом **A Man Called Ove (Original Motion Picture Soundtrack)** (en.wikipedia.org, ru.wikipedia.org, tunefind.com).
-- Отдельные треки альбома, по данным Tunefind: «First Attempt» (первая попытка Уве «уйти»), «Renovating the House», «Bookshelves», «At the Hospital». ⚠ Второго независимого источника с названиями треков поиск не дал (moviescoremedia.com и tunefind.com в облаке недоступны) — перед добавлением в публикацию сверить в Spotify / Apple Music.
+- Музыка к фильму: норвежский композитор **Gaute Storaas**, альбом **A Man Called Ove (Original Motion Picture Soundtrack)** (en.wikipedia.org, ru.wikipedia.org, tunefind.com).
+- Отдельные треки альбома, по данным Tunefind: «First Attempt» (первая попытка Уве «уйти»), «Renovating the House», «Bookshelves», «At the Hospital». ⚠ Второго независимого источника с названиями треков поиск не дал (moviescoremedia.com и tunefind.com в облаке недоступны): перед добавлением в публикацию сверить в Spotify / Apple Music.
 - Песен сторонних исполнителей в найденных источниках нет; сомнительное не добавлено.
