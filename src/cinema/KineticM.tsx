@@ -27,10 +27,14 @@ const toBlocks = (phrases: Phrase[], maxWords: number): Phrase[] => {
 		}
 		if (cur) out.push(cur);
 		// фраза длиннее лимита — режем
-		for (let i = 0; i < ph.words.length; i += maxWords) {
-			const ws = ph.words.slice(i, i + maxWords);
+		// предлог/союз (≤ 2 буквы) не оставляем в конце куска: он уходит в следующий вместе со своим словом («уйти | к ней»)
+		for (let i = 0; i < ph.words.length; ) {
+			let n = Math.min(maxWords, ph.words.length - i);
+			if (i + n < ph.words.length && n > 1 && clean(ph.words[i + n - 1].text).length <= 2) n--;
+			const ws = ph.words.slice(i, i + n);
 			const b = {words: ws, start: ws[0].start, end: ws[ws.length - 1].end};
-			if (i + maxWords < ph.words.length) out.push(b);
+			i += n;
+			if (i < ph.words.length) out.push(b);
 			else cur = b;
 		}
 	}
@@ -113,6 +117,7 @@ const PopWord: React.FC<{it: Item; accent: string; next?: number}> = ({it, accen
 				fontWeight: key ? 900 : 800,
 				// не шире ~65% кадра: длинное слово уменьшается (Montserrat 800 капслок ≈ 0,78 em на букву)
 				fontSize: Math.min(key ? 86 : 70, 700 / ([...it.text].length * 0.78)),
+				paddingRight: key ? 8 : 0, // курсив выносит последнюю букву вправо
 				fontStyle: key ? 'italic' : 'normal',
 				textTransform: 'uppercase',
 				letterSpacing: '-0.02em',
@@ -224,7 +229,7 @@ export const KineticM: React.FC<{
 					return (
 						<div
 							key={i}
-							style={{position: 'absolute', top: top + 120, left: 189, right: 189, fontFamily: F, color: CREAM, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'baseline', columnGap: 26, lineHeight: 1.0, textAlign: 'center', opacity: 1 - x, filter: `blur(${x * 8}px)`, transform: `translateY(${-x * 60}px) scale(${1 - x * 0.08})`, textShadow: '0 8px 0 rgba(0,0,0,0.55), 0 10px 40px rgba(0,0,0,0.7)'}}
+							style={{position: 'absolute', top: top + 120, left: 189, right: 189, fontFamily: F, color: CREAM, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'baseline', columnGap: 34, lineHeight: 1.0, textAlign: 'center', opacity: 1 - x, filter: `blur(${x * 8}px)`, transform: `translateY(${-x * 60}px) scale(${1 - x * 0.08})`, textShadow: '0 8px 0 rgba(0,0,0,0.55), 0 10px 40px rgba(0,0,0,0.7)'}}
 						>
 							{its.map((it, k) => (
 								<PopWord key={it.i} it={it} accent={accent} next={its[k + 1]?.st ?? (x > 0 ? -1 : undefined)} />

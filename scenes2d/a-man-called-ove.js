@@ -267,11 +267,11 @@ const shots = {
     // Уве
     const ox = 600, oy = 1940, os = 1.7, og = geo(ox, oy, os, OVE);
     const nb = [ox + 70, og.sy + 150]; // блокнот у груди (правая рука)
-    const point = [lerp(ox - 330, ox - 300, wave(t, 2.2) * 0.5 + 0.5), og.sy + 40 + wave(t, 2.2) * 14];
+    const point = [lerp(ox - 330, ox - 300, wave(t, 2.2) * 0.5 + 0.5), og.sy + 230 + wave(t, 2.2) * 14]; // тычет вниз-влево, в велосипед
     const L = write > 0 ? [lerp(point[0], nb[0] - 30, write) + wave(t, 6) * 8 * write, lerp(point[1], nb[1] - 16, write)] : point;
     const notebook = (hx, hy) => `<g transform="rotate(-12 ${hx} ${hy})"><rect x="${hx - 46}" y="${hy - 70}" width="92" height="120" rx="6" fill="#f2ead4" stroke="#8a7a5a" stroke-width="3"/>${[0, 1, 2, 3].map((i) => `<path d="M${hx - 34},${hy - 46 + i * 22} l${i < 2 + write * 2 ? 66 : 20},0" stroke="#5a6a8a" stroke-width="3"/>`).join('')}<rect x="${hx - 48}" y="${hy - 74}" width="96" height="12" fill="#8a3a2a"/></g>`;
     const pen = (hx, hy) => write > 0.2 ? `<path d="M${hx + 6},${hy - 20} l-26,40" stroke="#1a2a4a" stroke-width="7" stroke-linecap="round"/>` : `<path d="M${hx - 24},${hy - 6} l-34,-6" stroke="#e8b294" stroke-width="14" stroke-linecap="round"/>`;
-    g += ove(ox, oy, os, { look: lerp(-0.9, 0, turn), frown: lerp(0.75, 0.6, turn), shout: write < 1 ? (0.6 + 0.4 * Math.abs(wave(t, 2.6))) * (1 - write) : 0, blink: blink(t, 0.8), R: nb, RH: notebook, L, LH: pen, elbowUp: write < 0.5 });
+    g += ove(ox, oy, os, { look: lerp(-0.9, 0, turn), frown: lerp(0.75, 0.6, turn), shout: write < 1 ? (0.6 + 0.4 * Math.abs(wave(t, 2.6))) * (1 - write) : 0, blink: blink(t, 0.8), R: nb, RH: notebook, L, LH: pen, elbowUp: false });
     // велосипед — передний план
     g += par(-k * 120, k * 40, bicycle(280, 1620, 1.5, '#c83a3a', -8) + hedge(-300, 120, 1700, 160, '#2e5a32'));
     const cam = camTo(lerp(1.0, 1.35, k), lerp(540, ox - 40, k), lerp(980, og.headY + 120, k), 540, lerp(980, 1010, k));
@@ -311,13 +311,19 @@ const shots = {
     // перрон
     g += `<rect x="-900" y="1480" width="2880" height="800" fill="${V('#7a7c80', 0.1, 0.3)}"/><path d="M-900,1490 L1980,1490" stroke="#e8d070" stroke-width="10"/>`;
     // Уве с коробкой
-    const ox = lerp(360, 760, walk), oy = 1800, os = 1.25, og = geo(ox, oy, os, OVE), step = wave(t, 1.6);
+    const ox = lerp(360, 600, walk), oy = 1800, os = 1.25, og = geo(ox, oy, os, OVE), step = wave(t, 1.6);
     const boxC = [ox + 6, og.sy + 150];
     const box = `<g transform="rotate(${wave(t, 1.6) * 1.5} ${boxC[0]} ${boxC[1]})"><rect x="${boxC[0] - 120}" y="${boxC[1] - 90}" width="240" height="150" fill="${V('#c8a06a', 0.15, 0.25)}"/><path d="M${boxC[0] - 120},${boxC[1] - 90} l-30,-30 l60,0 Z M${boxC[0] + 120},${boxC[1] - 90} l30,-30 l-60,0 Z" fill="#b8905a"/>` +
       `<rect x="${boxC[0] - 80}" y="${boxC[1] - 150}" width="70" height="90" fill="#5a3a2a" stroke="#d8c8a0" stroke-width="5"/><rect x="${boxC[0] + 20}" y="${boxC[1] - 170}" width="30" height="110" rx="10" fill="#2a5a7a"/>` + (mug <= 0 ? `<rect x="${boxC[0] + 60}" y="${boxC[1] - 130}" width="44" height="50" rx="6" fill="#f4f0e6"/>` : '') + `</g>`;
     g += ove(ox, oy, os, { look: 0.6, step: step * 0.6, L: [boxC[0] - 112, boxC[1] - 10], R: [boxC[0] + 112, boxC[1] - 10], frown: 0.75, blink: blink(t, 1.4), over: box });
-    if (mug > 0) { const mx = boxC[0] + 82 + mug * 140, my = boxC[1] - 105 - Math.sin(mug * Math.PI) * 120 + mug * mug * 260; g += `<g transform="rotate(${mug * 260} ${mx} ${my})"><rect x="${mx - 22}" y="${my - 25}" width="44" height="50" rx="6" fill="#f4f0e6"/><path d="M${mx + 22},${my - 12} q18,0 18,14 q0,14 -18,14" stroke="#f4f0e6" stroke-width="6" fill="none"/></g>`; }
-    const cam = { z: 1.08, x: lerp(60, -230, walk), y: -30 };
+    if (mug > 0) { // кружка: синяя, с белой полосой, ободком и ушком; падает и ложится на бок, брызги кофе
+      const m = Math.min(1, mug), mx = boxC[0] + 82 + m * 150, my = Math.min(1452, boxC[1] - 105 - Math.sin(m * Math.PI) * 120 + m * m * 300);
+      const cup = (x, y) => `<path d="M${x + 26},${y - 16} q26,0 26,18 q0,18 -26,18" stroke="#2a5a9a" stroke-width="9" fill="none"/><rect x="${x - 28}" y="${y - 32}" width="56" height="64" rx="8" fill="#2f6ab0"/><rect x="${x - 28}" y="${y - 6}" width="56" height="12" fill="#f4f0e6"/><ellipse cx="${x}" cy="${y - 32}" rx="28" ry="8" fill="#1a3a6a"/>`;
+      g += `<g transform="rotate(${m * 450} ${mx} ${my})">${cup(mx, my)}</g>`;
+      if (m > 0.85) for (let i = 0; i < 5; i++) { const q = clamp((mug - 0.85) / 0.4); g += `<circle cx="${mx + 50 + i * 18 * q}" cy="${my + 30 - Math.sin(q * Math.PI) * (20 + i * 8)}" r="${7 - i}" fill="#5a3a1a" opacity="${1 - q * 0.5}"/>`; }
+      if (m >= 1) g += `<ellipse cx="${mx + 80}" cy="${my + 30}" rx="${60 * clamp((mug - 1) / 0.3)}" ry="10" fill="#4a2e14" opacity="0.8"/>`;
+    }
+    const cam = { z: 1.08, x: lerp(60, -90, walk), y: -30 };
     return { cam, els: [g, grade('#a8b8d0', 0.2), topShade(840, 0.7), screen(cam, sticker(STICKERS.s2, t, 0))] };
   },
 
@@ -378,7 +384,7 @@ const shots = {
     // комод, часы, фото Сони
     g += `<g transform="translate(130 0)"><rect x="0" y="1360" width="380" height="600" fill="${V('#5a3a24', 0.2, 0.3)}"/><rect x="-10" y="1340" width="400" height="30" fill="#6a4a2c"/>`;
     const jump = bang > 0 ? Math.sin(Math.min(1, bang * 2) * Math.PI) * 30 : 0;
-    g += glow(280, 1250, 180, '#ffd890', 0.6 * toPhoto * (1 - back));
+    g += glow(280, 1250, 240, '#ffd890', 0.95 * toPhoto * (1 - back));
     g += `<g transform="rotate(${-jump * 0.3} 150 1340) translate(0 ${-jump})"><rect x="85" y="1170" width="130" height="170" fill="#c8a050"/><rect x="97" y="1182" width="106" height="146" fill="#e8dcc0"/><circle cx="150" cy="1240" r="30" fill="#f2c8a8"/><path d="M118,1250 Q112,1200 150,1196 Q188,1200 182,1250 Q176,1222 150,1222 Q124,1222 118,1250 Z" fill="#e0b868"/><path d="M114,1328 Q150,1270 186,1328 Z" fill="#f2c840"/><path d="M138,1252 Q150,1262 162,1252" stroke="#8a3a30" stroke-width="3" fill="none"/></g>`;
     g += `<circle cx="300" cy="1290" r="44" fill="#f4f0e6" stroke="#8a6a3a" stroke-width="8"/><path d="M300,1290 L300,1260 M300,1290 L${300 + Math.cos(t * 0.6) * 22},${1290 + Math.sin(t * 0.6) * 22}" stroke="#1a1a1a" stroke-width="4"/></g>`;
     // Уве
@@ -390,12 +396,13 @@ const shots = {
     const dL = down(ox, oy, os, OVE_SUIT, -1), dR = down(ox, oy, os, OVE_SUIT, 1);
     const L = rel > 0 ? [lerp(Lt[0], dL[0], rel), lerp(Lt[1], dL[1], rel)] : Lt, Rr = rel > 0 ? [lerp(Rt[0], dR[0], rel), lerp(Rt[1], dR[1], rel)] : Rt;
     const look = bang > 0 || back > 0 ? lerp(-0.9, 0.9, back) : lerp(0, -0.9, toPhoto);
-    g += oveSuit(ox, oy, os, { look, frown: lerp(0.55, 0.15, toPhoto) + back * 0.4, worried: toPhoto < 0.5 || back > 0.5, tieY: (1 - tie) * 18, L, R: Rr, elbowUp: false, blink: blink(t, 1.1) && back === 0, browUp: 0 });
+    g += oveSuit(ox, oy, os, { look, frown: lerp(0.55, 0.15, toPhoto) + back * 0.4, worried: toPhoto < 0.5 || back > 0.5, tieY: (1 - tie) * 18, L, R: Rr, elbowUp: false, blink: blink(t, 1.1) && back === 0, browUp: back, shout: back * 0.55, nod: toPhoto * (1 - back) * 4 });
     // спинка кресла — передний план
     g += par(-k * 50, 0, `<path d="M-60,1920 L-40,1640 Q-30,1560 60,1560 L330,1560 Q420,1560 430,1640 L450,1920 Z" fill="${V('#6a2a2a', 0.2, 0.35)}"/><path d="M-20,1600 Q190,1580 400,1600" stroke="#8a3a3a" stroke-width="8" fill="none"/>`);
-    const fx = lerp(ox - 40, 470, toPhoto * (1 - back)), fy = og.headY + 150;
+    const fx = lerp(ox - 40, 470, toPhoto * (1 - back)) + back * 200, fy = og.headY + 150;
     const cam = camTo(lerp(1.15, 1.3, k), fx, fy, 540, 1000);
-    return { cam, els: [g, grade('#ffb070', 0.26), topShade(820, 0.7)] };
+    const flash = bang > 0 ? Math.max(0, 1 - bang * 0.7) : 0; // «грохот»: белая вспышка из окна на весь кадр
+    return { cam, els: [g, grade('#ffb070', 0.26), topShade(820, 0.7), flash > 0 ? `<rect x="-200" y="-200" width="1480" height="2320" fill="${grad([[0, '#ffffff', 0.15 * flash], [1, '#fff4d8', 0.15 * flash]])}"/>` + glow(1080, 1000, 700, '#ffffff', 0.85 * flash) : ''] };
   },
 
   // 5. Общий, верхний ракурс через окно Уве. Панорама справа налево: от машины к почтовому ящику.
@@ -421,18 +428,18 @@ const shots = {
     if (letters > 0) for (let i = 0; i < 7; i++) { const a = -2.6 + i * 0.42, d = letters * (200 + i * 34); const lx = 280 + Math.cos(a) * d, ly = 1040 + Math.sin(a) * d * 0.7 + letters * letters * 300; g += `<rect x="${lx - 30}" y="${ly - 20}" width="60" height="40" fill="#f8f4ea" stroke="#b8b0a0" stroke-width="2" transform="rotate(${letters * (120 + i * 60)} ${lx} ${ly})"/>`; }
     if (hit > 0 && hit < 1) g += `<g opacity="${1 - hit}">${[0, 1, 2, 3, 4].map((i) => `<path d="M${360 + Math.cos(i * 1.3) * 40},${1200 + Math.sin(i * 1.3) * 40} l${Math.cos(i * 1.3) * 60},${Math.sin(i * 1.3) * 60}" stroke="#fff6c8" stroke-width="8" stroke-linecap="round"/>`).join('')}</g>`;
     // прицеп и машина (сдают назад справа налево)
-    const ts = 1.15, tx = lerp(1060, 640, back) + jolt, cx = tx + 640 * ts;
+    const ts = 1.15, tx = lerp(1000, 560, back) + jolt, cx = tx + 640 * ts;
     g += trailer(tx, 1370, ts);
     const ws = 1.15, wy = 1370, clip = 'cw5';
     const win = `M${cx - 152 * ws},${wy - 160 * ws} L${cx - 100 * ws},${wy - 244 * ws} L${cx + 86 * ws},${wy - 244 * ws} L${cx + 160 * ws},${wy - 160 * ws} Z`;
     const inner = `<clipPath id="${clip}"><path d="${win}"/></clipPath><g clip-path="url(#${clip})">${figure(cx + 70, wy - 60, 0.62, { ...PATRICK, pose: 'sit', look: -0.9, worried: true, noL: true, noR: true })}</g>`;
     g += saab(cx, wy, ws, inner).replace(/#5a7aa8/g, '#8a8e94');
     // девочки — у газона слева внизу
-    const g1 = geo(170, 1860, 0.62, GIRL1);
-    g += girl1(170, 1860, 0.62, { look: 0.6, smile: head < 0.5, L: head > 0 ? [170 - 34, g1.headY + 50] : undefined, R: head > 0 ? [170 + 34, g1.headY + 50] : undefined });
-    g += girl2(265, 1880, 0.58, { look: 0.7, smile: head < 0.5, R: head > 0 ? [265 + 10, geo(265, 1880, 0.58, GIRL2).headY + 48] : undefined });
+    const g1 = geo(240, 1860, 0.62, GIRL1);
+    g += girl1(240, 1860, 0.62, { look: 0.6, smile: head < 0.5, L: head > 0 ? [240 - 34, g1.headY + 50] : undefined, R: head > 0 ? [240 + 34, g1.headY + 50] : undefined });
+    g += girl2(335, 1880, 0.58, { look: 0.7, smile: head < 0.5, R: head > 0 ? [335 + 10, geo(335, 1880, 0.58, GIRL2).headY + 48] : undefined });
     // Парване: «стоп» двумя руками в стороны → за голову
-    const px = 690, py = 1800, ps = 1.15, pg = geo(px, py, ps, PARV);
+    const px = 820, py = 1800, ps = 1.15, pg = geo(px, py, ps, PARV);
     const wv = wave(t, 2.6) * 26;
     const PL = [lerp(px - 210 + wv * 0.4, px - pg.hr * 1.25, head), lerp(pg.headY - 70 + wv, pg.headY - 20, head)];
     const PR = [lerp(px + 210 - wv * 0.4, px + pg.hr * 1.25, head), lerp(pg.headY - 70 - wv, pg.headY - 20, head)];
@@ -500,9 +507,9 @@ const shots = {
     let far = ''; for (let i = 0; i < 22; i++) { const x = ((i * 110 - v * 0.15) % 2420 + 2420) % 2420 - 600; far += `<path d="M${x - 60},1000 L${x},${820 + (i % 4) * 20} L${x + 60},1000 Z" fill="${shade('#2a4a32', (i % 3) * 0.05)}"/>`; }
     g += far + `<rect x="-900" y="990" width="2880" height="300" fill="${V('#8ab05a', 0.1, 0.2)}"/>`;
     // указатели — средний план
-    const signX = 1450 - v * 0.9;
+    const signX = 850 - v * 0.9; // H проходит центр на «больницу»
     g += `<rect x="${signX - 6}" y="900" width="12" height="420" fill="#6a6e74"/><rect x="${signX - 160}" y="800" width="320" height="116" rx="10" fill="#1e5aa8" stroke="#fff" stroke-width="6"/><rect x="${signX - 140}" y="822" width="72" height="72" rx="8" fill="#fff"/>` + txt(signX - 104, 880, 'H', 58, '#1e5aa8', 1, 0, 900) + txt(signX + 44, 872, 'БОЛЬНИЦА', 30, '#fff', 1, 0, 800, 'Montserrat, sans-serif', 1);
-    const sign2 = 2750 - v * 0.9;
+    const sign2 = 1500 - v * 0.9; // «У» — на «научи водить»
     g += `<rect x="${sign2 - 6}" y="900" width="12" height="420" fill="#6a6e74"/><path d="M${sign2 - 96},900 L${sign2},750 L${sign2 + 96},900 Z" fill="#fff" stroke="#d82a2a" stroke-width="14" stroke-linejoin="round"/>` + txt(sign2, 878, 'У', 58, '#1a1a1a', 1, 0, 900);
     // дорога
     g += `<rect x="-900" y="1290" width="2880" height="300" fill="${V('#5a5e64', 0.1, 0.2)}"/>`;
@@ -512,9 +519,9 @@ const shots = {
     const win = `M${cx - 152 * cs},${cy - 160 * cs} L${cx - 100 * cs},${cy - 244 * cs} L${cx + 86 * cs},${cy - 244 * cs} L${cx + 160 * cs},${cy - 160 * cs} Z`;
     let inner = `<rect x="${cx - 160 * cs}" y="${cy - 250 * cs}" width="${330 * cs}" height="${100 * cs}" fill="#3a3430"/>`;
     inner += `<ellipse cx="${cx + 120 * cs}" cy="${cy - 186 * cs}" rx="${10 * cs}" ry="${34 * cs}" fill="none" stroke="#1a1a1a" stroke-width="${6 * cs}"/>`;
-    inner += figure(cx + 60 * cs, cy - 139, 0.7, { ...PARV, pose: 'sit', look: grab > 0.3 ? 0.9 : -0.6, worried: grab > 0.3, smile: grab < 0.3, L: [cx + 112 * cs, cy - 170 * cs], R: [cx + 118 * cs, cy - 205 * cs], elbowUp: false });
-    const og = geo(cx - 20 * cs + 30, cy - 100, 0.8, { ...OVE, pose: 'sit' });
-    inner += figure(cx - 20 * cs + 30, cy - 100, 0.8, { ...OVE, pose: 'sit', look: jump > 0.5 ? -0.4 : 0.8, frown: 0.7 + grab * 0.2, squint: jump > 0.6, R: grab > 0 ? [lerp(cx + 20, cx + 40 * cs, grab), lerp(og.sy + 160, cy - 236 * cs, grab)] : undefined, noL: true });
+    inner += figure(cx + 60 * cs, cy - 139 + 40, 0.82, { ...PARV, pose: 'sit', look: grab > 0.3 ? 0.9 : -0.6, worried: grab > 0.3, smile: grab < 0.3, L: [cx + 112 * cs, cy - 170 * cs], R: [cx + 118 * cs, cy - 205 * cs], elbowUp: false });
+    const og = geo(cx - 20 * cs + 30, cy - 100 + 50, 0.95, { ...OVE, pose: 'sit' });
+    inner += figure(cx - 20 * cs + 30, cy - 100 + 50, 0.95, { ...OVE, pose: 'sit', look: jump > 0.5 ? -0.4 : 0.8, frown: 0.7 + grab * 0.2, squint: jump > 0.6, R: grab > 0 ? [lerp(cx + 20, cx + 40 * cs, grab), lerp(og.sy + 160, cy - 236 * cs, grab)] : undefined, noL: true });
     const cp = [lerp(cx - 100 * cs, cx - 20 * cs - 20, jump), lerp(cy - 170 * cs, og.top + 6, jump) - Math.sin(jump * Math.PI) * 50];
     inner += cat(cp[0], cp[1], 0.5, t, { sit: jump < 0.05 || jump > 0.9, dir: 1, squint: jump > 0.9 });
     g += saab(cx, cy, cs, `<clipPath id="cw7"><path d="${win}"/></clipPath><g clip-path="url(#cw7)">${inner}</g>`);
@@ -522,7 +529,7 @@ const shots = {
     let fg = ''; for (let i = 0; i < 10; i++) { const x = ((i * 320 - v * 1.7) % 3200 + 3200) % 3200 - 900; fg += `<rect x="${x}" y="1640" width="22" height="160" fill="#f4f4ea"/><rect x="${x}" y="1660" width="22" height="20" fill="#2a2a2a"/>`; }
     for (let i = 0; i < 40; i++) { const x = ((i * 80 - v * 1.7) % 3200 + 3200) % 3200 - 900; fg += `<path d="M${x},1920 Q${x + 10},1760 ${x + 30},${1720 + (i % 5) * 20}" stroke="${shade('#4a7a3a', (i % 4) * 0.05)}" stroke-width="16" fill="none"/>`; }
     g += `<rect x="-900" y="1610" width="2880" height="700" fill="${V('#5a8a3a', 0.1, 0.3)}"/>` + fg;
-    const cam = { z: 1.0, x: 0, y: -20 + jolt * 0.2 };
+    const cam = { z: 1.1, x: 0, y: -60 + jolt * 0.2 };
     return { cam, els: [g, grade('#ffe8b0', 0.14), topShade(780, 0.6)] };
   },
 
@@ -564,11 +571,11 @@ const shots = {
       [[110, '#7a2a2a'], [970, '#7a2a2a']].forEach(([sx, c]) => b += `<rect x="${sx - 180}" y="1080" width="360" height="420" rx="40" fill="${V(c, 0.2, 0.3)}"/><rect x="${sx - 190}" y="1480" width="380" height="80" rx="20" fill="${shade(c, -0.1)}"/><rect x="${sx - 150}" y="1560" width="20" height="280" fill="#3a2a1a"/><rect x="${sx + 130}" y="1560" width="20" height="280" fill="#3a2a1a"/>`);
       b += `<rect x="-900" y="1840" width="2880" height="400" fill="#4a2c1a"/>`;
       // столик у окна
-      b += `<rect x="440" y="1170" width="200" height="22" fill="#6a4a2c"/><rect x="530" y="1192" width="20" height="200" fill="#4a3220"/>`;
+      b += `<rect x="410" y="1268" width="260" height="26" rx="6" fill="#8a5e36"/><rect x="410" y="1292" width="260" height="8" fill="#4a3220"/><rect x="528" y="1300" width="24" height="200" fill="#4a3220"/>`;
       const yx = 250, sx = 830, gy = 1500, s = 1.1;
       const yg = geo(yx, gy, s, { ...YOUNG, pose: 'sit' }), sg = geo(sx, gy, s, { ...SONJA, pose: 'sit' });
-      b += young(yx, gy, s, { pose: 'sit', sitLegs: true, shin: 300, look: 0.9, frown: 0.1, blush: touch, grin: touch, L: [yx - 90, yg.sy + 250], R: [lerp(yx + 110, 470, 0.6 + 0.4 * touch), lerp(yg.sy + 210, 1160, 0.6 + 0.4 * touch)] });
-      b += sonja(sx, gy, s, { pose: 'sit', sitLegs: true, shin: 300, look: -0.9, smile: true, L: [lerp(sx - 110, 510, touch), lerp(sg.sy + 220, 1160, touch)], R: [sx + 90, sg.sy + 250], nod: wave(t, 2.2) * 0.6 * (1 - touch) });
+      b += young(yx, gy, s, { pose: 'sit', sitLegs: true, shin: 300, look: 0.9, frown: 0.1, blush: touch, grin: touch, L: [yx - 90, yg.sy + 250], R: [lerp(yx + 70, 500, touch), lerp(yg.sy + 250, 1262, touch)] }); // рука на колене до «слёзы»
+      b += sonja(sx, gy, s, { pose: 'sit', sitLegs: true, shin: 300, look: -0.9, smile: true, L: [lerp(sx - 110, 548, touch), lerp(sg.sy + 220, 1258, touch)], R: [sx + 90, sg.sy + 250], nod: wave(t, 2.2) * 0.6 * (1 - touch) });
       const cam2 = camTo(lerp(1.15, 1.0, k2), 540, 1150, 540, 1000);
       b = `<g transform="translate(${540 + cam2.x} ${960 + cam2.y}) scale(${cam2.z}) translate(-540 -960)">${b}</g>`;
     }
@@ -590,14 +597,14 @@ const shots = {
     g += mailbox(820, 1300, 1.0) + thuja(990, 1320, 1.2);
     // Парване и девочки
     g += parv(200, 1560, 0.85, { look: 0.8, smile: true, R: [200 + 190 + wave(t, 2.4) * 26 * wavP, geo(200, 1560, 0.85, PARV).headY - 30], L: down(200, 1560, 0.85, PARV, -1) });
-    const gx1 = lerp(300, 400, run), gx2 = lerp(360, 470, run);
-    g += girl1(gx1, 1580 + run * 30, 0.6, { look: 0.8, step: wave(t, 3) * run, R: [gx1 + 80, geo(gx1, 1580, 0.6, GIRL1).top - 30] });
+    const gx1 = lerp(290, 380, run), gx2 = lerp(390, 500, run); // девочки не перекрывают друг друга, машут наружными руками
+    g += girl1(gx1, 1580 + run * 30, 0.6, { look: 0.8, step: wave(t, 3) * run, L: [gx1 - 80, geo(gx1, 1580, 0.6, GIRL1).top - 30] });
     // Уве и кот
     const ox = 640, oy = 1660, os = 1.05;
     const step = wave(t, 1.6) * walkK;
     g += ove(ox, oy + Math.abs(step) * 4, os, { look: lerp(0, -0.5, run), step, frown: lerp(0.6, 0.2, smile), worried: smile < 0.4, grin: smile, blink: blink(t, 1.6) });
     g += cat(ox + 140, oy + 10, 0.45, t, { walk: walkK > 0.5, sit: walkK <= 0.5, dir: -1 });
-    g += girl2(gx2, 1600 + run * 30, 0.56, { look: 0.6, step: wave(t, 3, 1) * run, L: [gx2 - 70, geo(gx2, 1600, 0.56, GIRL2).top - 20] });
+    g += girl2(gx2, 1600 + run * 30, 0.56, { look: 0.6, step: wave(t, 3, 1) * run, R: [gx2 + 70, geo(gx2, 1600, 0.56, GIRL2).top - 20] });
     // передний план — изгородь снизу
     g += par(0, k * 60, hedge(-300, 1400, 2000, 160, '#3a5a2a'));
     const cam = camTo(lerp(1.3, 1.0, k), 540, lerp(1380, 1200, k), 540, 1010);
