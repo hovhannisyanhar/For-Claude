@@ -87,8 +87,8 @@
   "textTop": 440,
   "cutout": {
    "src": "assets/a-man-called-ove/cover-cut.png",
-   "y": 900,
-   "w": 1340,
+   "y": 814,
+   "w": 1000,
    "fade": 0.22
   }
  },
