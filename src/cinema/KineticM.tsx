@@ -17,6 +17,7 @@ const clean = (w: string) => w.replace(/́/g, '').replace(/[.,;:!?…]+$/g, '').
 type Kind = 'key' | 'main' | 'stop';
 
 /** Фразы → блоки до maxWords слов */
+export const toBlocksM = (p: Phrase[], m: number) => toBlocks(p, m);
 const toBlocks = (phrases: Phrase[], maxWords: number): Phrase[] => {
 	const out: Phrase[] = [];
 	let cur: Phrase | null = null;
@@ -39,7 +40,36 @@ const toBlocks = (phrases: Phrase[], maxWords: number): Phrase[] => {
 		}
 	}
 	if (cur) out.push(cur);
-	return out;
+	return tieForward(out, maxWords);
+};
+// Предлог/союз/притяжательное слово в конце блока уходит в следующий блок вместе со своим словом:
+// «на ярмарку без | гроша» → «на ярмарку | без гроша», «и её | муж: тайный код» → «и её муж: | тайный код» («Аллея кошмаров»)
+const TIE = new Set(['без', 'для', 'под', 'над', 'при', 'про', 'через', 'из', 'от', 'до', 'за', 'на', 'в', 'во', 'к', 'ко', 'с', 'со', 'о', 'об', 'у', 'по', 'и', 'а', 'но', 'или', 'ни', 'не', 'её', 'его', 'их', 'свой', 'своя', 'своё', 'свои', 'мой', 'твой', 'этот', 'эта', 'тот', 'та', 'самый', 'чтобы', 'что', 'как', 'весь', 'вся', 'всё', 'всю', 'все', 'только', 'очень', 'две', 'тысячи', 'двадцать', 'тридцать', 'сорок', 'пятьдесят', 'шестьдесят', 'семьдесят', 'восемьдесят', 'девяносто']);
+const isTie = (w: Word) => !/[.,;:!?…—]»?$/.test(w.text) && TIE.has(clean(w.text).toLowerCase());
+const mk = (ws: Word[]): Phrase => ({words: ws, start: ws[0].start, end: ws[ws.length - 1].end});
+const tieForward = (blocks: Phrase[], maxWords: number): Phrase[] => {
+	const b = blocks.map((x) => [...x.words]);
+	for (let i = 0; i < b.length - 1; i++) {
+		let k = b[i].length;
+		while (k > 0 && isTie(b[i][k - 1])) k--;
+		if (k === b[i].length) continue;
+		const run = b[i].splice(k);
+		const next = [...run, ...b[i + 1]];
+		if (next.length <= maxWords) b[i + 1] = next;
+		else {
+			const head = next.slice(0, Math.max(run.length + 1, Math.min(maxWords, next.length)));
+			// голова не длиннее нужного: связки + своё слово, дальше до знака препинания
+			let h = run.length + 1;
+			while (h < head.length && !/[.,;:!?…—]»?$/.test(next[h - 1].text)) h++;
+			b[i + 1] = next.slice(0, h);
+			if (h < next.length) b.splice(i + 2, 0, next.slice(h));
+		}
+		if (!b[i].length) {
+			b.splice(i, 1);
+			i--;
+		}
+	}
+	return b.filter((x) => x.length).map(mk);
 };
 const MAX: Record<TextStyle, number> = {weight: 8, slide: 8, pop: 3, title: 7, stack: 4};
 

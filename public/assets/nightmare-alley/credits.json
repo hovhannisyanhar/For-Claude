@@ -38,5 +38,10 @@
     "source": "https://image.tmdb.org/t/p/original/gldeyCtKcaqnK1v4Vu9vqayhzUQ.jpg",
     "via": "TMDB API",
     "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "frame-comment.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/mqDnDhG5N6fn1H4MKQqr8E5wfeK.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
   }
 }

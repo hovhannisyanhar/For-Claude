@@ -90,8 +90,8 @@
   "textTop": 440,
   "cutout": {
    "src": "assets/nightmare-alley/cover-cut.png",
-   "y": 802,
-   "w": 1100,
+   "y": 884,
+   "w": 1000,
    "fade": 0.22
   }
  },
