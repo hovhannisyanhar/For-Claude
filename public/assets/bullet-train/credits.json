@@ -1,0 +1,37 @@
+{
+  "still12.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/nevJUbvBKsmk4H8gs3wkIGurbNM.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "still18.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/qbnZOPPUAipuX4erfeP4svARjOi.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "still03.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/cqLcUHx0WRwLg7Qeqd0Ret5vVIB.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "still23.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/zoG68lQDWH3o410wQFKAFlF7PhA.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "leitch.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/7n0Y4lbe93NWDlF7Mvf04reYFIF.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "pitt.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/dtjUmQPplX7O9QBjBnRWwK0zCGw.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "poster.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/3vk1ihDg3ydN5CmjdaQyyRJuLiT.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  }
+}
