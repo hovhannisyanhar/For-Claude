@@ -1,0 +1,42 @@
+{
+  "still4.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/fIlVvcmfjmbnWSjG9yZkRy9FAmE.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "still5.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/qMEApsyR5nRwnYpFVQADJpgDd2C.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "still10.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/CEkImEGQMFavUwFVK2i3zYbTq3.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "still13.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/zdTRW3MAknVRNfIu01SI2ETRwlL.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "still21.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/zXEQOmlgmrbh1GCoq086gVxRatR.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "still14.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/wj5Ome1etBS9ukVhTE5yqgJtLml.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "poster.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/k7pNzEdZclEZPkUqKvyXVdPQFaU.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "deltoro.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/gldeyCtKcaqnK1v4Vu9vqayhzUQ.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  }
+}
