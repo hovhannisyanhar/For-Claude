@@ -103,7 +103,9 @@ const PopWord: React.FC<{it: Item; accent: string; next?: number}> = ({it, accen
 	const f = useCurrentFrame();
 	const {fps} = useVideoConfig();
 	const k = Math.max(0, f - it.st);
-	const spring = f < it.st ? 0 : 1 - Math.exp(-k / 3.2) * Math.cos(k / 2.6);
+	const raw = f < it.st ? 0 : 1 - Math.exp(-k / 3.2) * Math.cos(k / 2.6);
+	// перелёт пружины у длинного слова «съедает» пробел до соседнего («ВСКОРОСТНОМ»): гасим его пропорционально длине
+	const spring = raw > 1 ? 1 + (raw - 1) * Math.min(1, 4 / Math.max(1, [...it.text].length)) : raw;
 	const speaking = f >= it.st && (next === undefined || f < next);
 	const key = it.kind === 'key';
 	return (
@@ -229,7 +231,7 @@ export const KineticM: React.FC<{
 					return (
 						<div
 							key={i}
-							style={{position: 'absolute', top: top + 120, left: 189, right: 189, fontFamily: F, color: CREAM, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'baseline', columnGap: 34, lineHeight: 1.0, textAlign: 'center', opacity: 1 - x, filter: `blur(${x * 8}px)`, transform: `translateY(${-x * 60}px) scale(${1 - x * 0.08})`, textShadow: '0 8px 0 rgba(0,0,0,0.55), 0 10px 40px rgba(0,0,0,0.7)'}}
+							style={{position: 'absolute', top: top + 120, left: 189, right: 189, fontFamily: F, color: CREAM, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'baseline', columnGap: 40, lineHeight: 1.0, textAlign: 'center', opacity: 1 - x, filter: `blur(${x * 8}px)`, transform: `translateY(${-x * 60}px) scale(${1 - x * 0.08})`, textShadow: '0 8px 0 rgba(0,0,0,0.55), 0 10px 40px rgba(0,0,0,0.7)'}}
 						>
 							{its.map((it, k) => (
 								<PopWord key={it.i} it={it} accent={accent} next={its[k + 1]?.st ?? (x > 0 ? -1 : undefined)} />

@@ -66,8 +66,8 @@ export const InstaCover: React.FC<InstaCoverProps> = ({
 			<rect width="100%" height="100%" filter="url(#g)" />
 		</svg>
 		{cutout && (
-			<Img
-				src={staticFile(cutout.src)}
+			// тень — на обёртке: на самой картинке маска обрезала бы размытую тень по рамке и давала тёмный прямоугольник («Быстрее пули»)
+			<div
 				style={{
 					position: 'absolute',
 					left: (cutout.x ?? 540) - cutout.w / 2,
@@ -76,11 +76,19 @@ export const InstaCover: React.FC<InstaCoverProps> = ({
 					filter: cutout.outline
 						? 'drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 24px 40px rgba(0,0,0,0.55))'
 						: 'drop-shadow(0 24px 50px rgba(0,0,0,0.6))',
-					// fadeTop — растворение и сверху (целый кадр без вырезки, «Платформа»)
-					WebkitMaskImage: `linear-gradient(180deg, ${cutout.fadeTop ? `transparent 0%, #000 ${cutout.fadeTop * 100}%, ` : ''}#000 ${100 - (cutout.fade ?? 0.25) * 100}%, transparent 100%)`,
-					maskImage: `linear-gradient(180deg, ${cutout.fadeTop ? `transparent 0%, #000 ${cutout.fadeTop * 100}%, ` : ''}#000 ${100 - (cutout.fade ?? 0.25) * 100}%, transparent 100%)`,
 				}}
-			/>
+			>
+				<Img
+					src={staticFile(cutout.src)}
+					style={{
+						display: 'block',
+						width: '100%',
+						// fadeTop — растворение и сверху (целый кадр без вырезки, «Платформа»)
+						WebkitMaskImage: `linear-gradient(180deg, ${cutout.fadeTop ? `transparent 0%, #000 ${cutout.fadeTop * 100}%, ` : ''}#000 ${100 - (cutout.fade ?? 0.25) * 100}%, transparent 100%)`,
+						maskImage: `linear-gradient(180deg, ${cutout.fadeTop ? `transparent 0%, #000 ${cutout.fadeTop * 100}%, ` : ''}#000 ${100 - (cutout.fade ?? 0.25) * 100}%, transparent 100%)`,
+					}}
+				/>
+			</div>
 		)}
 		{/* Текст всегда на одной высоте и одного размера — чтобы обложки в сетке профиля стояли ровно.
 		    Верхняя строка: базовая линия ~y 770; главная фраза начинается с y 800 (1–2 строки). Всё внутри зоны 3:4 (y 240–1680). */}
