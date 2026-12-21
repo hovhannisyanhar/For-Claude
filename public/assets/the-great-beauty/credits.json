@@ -1,0 +1,32 @@
+{
+ "poster.jpg": {
+  "source": "https://image.tmdb.org/t/p/original/8C96VNDm5GhlnronOhhaYwZApYv.jpg",
+  "via": "TMDB API",
+  "note": "кадр/промо-фото правообладателя фильма"
+ },
+ "still-yellow.jpg": {
+  "source": "https://image.tmdb.org/t/p/original/4j69V4cWHoxPPVzAqrIyc5xGhE7.jpg",
+  "via": "TMDB API",
+  "note": "кадр/промо-фото правообладателя фильма"
+ },
+ "still-cigarette.jpg": {
+  "source": "https://image.tmdb.org/t/p/original/pB2Sp6vNhF5eH0luYVZL71KxzPD.jpg",
+  "via": "TMDB API",
+  "note": "кадр/промо-фото правообладателя фильма"
+ },
+ "still-party.jpg": {
+  "source": "https://image.tmdb.org/t/p/original/waFioowclTkj2gTYXlhkkSS3PUm.jpg",
+  "via": "TMDB API",
+  "note": "кадр/промо-фото правообладателя фильма"
+ },
+ "still-terrace.jpg": {
+  "source": "https://image.tmdb.org/t/p/original/lq5h8TQH8EP6fLMFJivwWmrCnYk.jpg",
+  "via": "TMDB API",
+  "note": "кадр/промо-фото правообладателя фильма"
+ },
+ "still-colosseum.jpg": {
+  "source": "https://image.tmdb.org/t/p/original/bxBZkY6n25nPbiMhVG04P1OF3Xz.jpg",
+  "via": "TMDB API",
+  "note": "кадр/промо-фото правообладателя фильма"
+ }
+}

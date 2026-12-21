@@ -1,301 +1,199 @@
 {
-  "title": "Сны поездов (2025): о чём фильм — без спойлеров",
-  "style": "cinema",
-  "brand": "kinoplot.film",
-  "accent": "#e3b46a",
-  "tts": {
-    "voiceId": "1kb4Md8n0kMNktygYhDF",
-    "model": "eleven_multilingual_v2",
-    "speed": 1,
-    "settings": {
-      "stability": 0.55,
-      "similarity_boost": 0.8,
-      "style": 0.3,
-      "use_speaker_boost": true
-    }
+ "style": "cinema",
+ "brand": "kinoplot.film",
+ "tts": {
+  "voiceId": "6A9D8WSMm4rFsg2DWFeE",
+  "model": "eleven_v4",
+  "speed": 1.0,
+  "settings": {
+   "stability": 0.35,
+   "similarity_boost": 0.8,
+   "style": 0.5,
+   "use_speaker_boost": true
   },
-  "musicVolume": 0.3,
-  "coverFrame": 185,
-  "caption": "Целая жизнь длиной почти в век — тихое, невероятно красивое кино, снятое при свете солнца, костров и свечей 🌲🚂 Без спойлеров. Смотрели «Сны поездов»? 👇",
-  "hashtags": [
-    "#кино",
-    "#чтопосмотреть",
-    "#фильмы",
-    "#netflix",
-    "#сныпоездов",
-    "#traindreams",
-    "#джоэлэдгертон",
-    "#оскар"
+  "tempo": 1.2
+ },
+ "musicSeparate": true,
+ "art": "vector",
+ "textStyle": "pop",
+ "series": {
+  "name": "Фильм на вечер",
+  "number": 50,
+  "show": false
+ },
+ "title": "«Великая красота» (2013): о чём фильм без спойлеров",
+ "accent": "#ff8a65",
+ "coverFrame": 40,
+ "caption": "Почти сорок лет его роман называют шедевром, а второго он так и не написал 🍸 А ты бы выбрал книгу или вечеринку? 👇",
+ "hashtags": [
+  "#чтопосмотреть",
+  "#фильмнавечер",
+  "#рим",
+  "#италия",
+  "#чтопосмотретьнавыходных"
+ ],
+ "sources": [
+  "https://en.wikipedia.org/wiki/The_Great_Beauty",
+  "https://www.imdb.com/title/tt2358891/",
+  "https://www.themoviedb.org/movie/179144",
+  "https://www.criterion.com/films/28604-the-great-beauty",
+  "https://www.hollywoodreporter.com/movies/movie-news/oscar-winners-2014-full-list-results-86th-academy-awards-kodak-theater-684748/",
+  "https://www.palacefilms.com.au/the-great-beauty",
+  "https://www.filmlinc.org/daily/european-film-awards-2013-the-great-beauty/",
+  "https://www.austinchronicle.com/screens/the-great-beauty-11922561/",
+  "https://lifehacker.ru/eto-my-smotrim-velikaya-krasota/",
+  "https://tvtropes.org/pmwiki/pmwiki.php/Film/TheGreatBeauty",
+  "https://www.sensesofcinema.com/2014/feature-articles/cultural-and-political-exhaustion-in-paolo-sorrentinos-the-great-beauty/",
+  "https://www.italia.it/en/lazio/things-to-do/visit-rome-sorrentino-the-great-beauty",
+  "https://turismoroma.it/en/itineraries/discovering-%E2%80%9C-great-beauty%E2%80%9D",
+  "https://www.sbs.com.au/whats-on/article/the-great-beauty-review/joew6u5p5"
+ ],
+ "poster": {
+  "src": "assets/the-great-beauty/poster.jpg",
+  "titleRu": "Великая красота",
+  "titleEn": "La grande bellezza",
+  "year": "2013",
+  "cta": "Подпишись",
+  "seconds": 1
+ },
+ "instaCover": {
+  "top": "Король",
+  "main": "вечеринок",
+  "base": [
+   "#1c0a0a",
+   "#3a1414",
+   "#5a2418",
+   "#0e0505"
   ],
-  "sources": [
-    "https://en.wikipedia.org/wiki/Train_Dreams_(film)",
-    "https://www.whats-on-netflix.com/news/train-dreams-netflix-movie-release-date-cast/",
-    "https://blackbearpictures.com/film-and-tv/train-dreams",
-    "https://www.screendaily.com/features/how-depression-era-photography-inspired-the-oscar-nominated-visuals-for-train-dreams/5213736.article",
-    "https://www.motionpictures.org/2026/03/train-dreams-behind-the-majestic-visuals-of-joel-edgertons-pacific-northwest-epic-2/",
-    "https://en.wikipedia.org/wiki/Adolpho_Veloso"
+  "glows": [
+   {
+    "x": 820,
+    "y": 420,
+    "r": 520,
+    "color": "#ff8a65",
+    "opacity": 0.3
+   },
+   {
+    "x": 200,
+    "y": 1500,
+    "r": 560,
+    "color": "#e8b04a",
+    "opacity": 0.24
+   },
+   {
+    "x": 620,
+    "y": 1150,
+    "r": 380,
+    "color": "#ffd0a0",
+    "opacity": 0.12
+   }
   ],
-  "scenes": [
-    {
-      "set": "station",
-      "voice": "Его привезли на поезде, когда ему было семь лет. Ни семьи, ни дома. Только железная дорога и бесконечный лес.",
-      "emphasis": [
-        "семь",
-        "бесконечный",
-        "лес."
-      ],
-      "sfx": [
-        {
-          "prompt": "old steam locomotive slowly arriving at a small wooden country station at dawn, chuffing slowing down, brakes squealing, long steam hiss",
-          "at": 0,
-          "duration": 9,
-          "volume": 0.22
-        },
-        {
-          "prompt": "cold early morning forest ambience, light wind, distant crows",
-          "at": 0,
-          "duration": 10,
-          "volume": 0.12
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "valley",
-      "voice": "Так начинается «Сны поездов». История одной жизни длиной почти в целый век.",
-      "emphasis": [
-        "«Сны",
-        "поездов».",
-        "век."
-      ],
-      "sfx": [
-        {
-          "prompt": "distant steam train whistle echoing across a wide night valley, then soft rumble of a far away train",
-          "at": 0.3,
-          "duration": 7,
-          "volume": 0.22
-        },
-        {
-          "prompt": "quiet night in the mountains, crickets, soft wind, an owl far away",
-          "at": 0,
-          "duration": 8,
-          "volume": 0.12
-        }
-      ],
-      "pause": 36
-    },
-    {
-      "set": "logging",
-      "voice": "Роберт вырастает молчаливым лесорубом. Он валит сосны выше любого дома и строит мосты, по которым в эту глушь приходит новое время.",
-      "emphasis": [
-        "лесорубом.",
-        "сосны",
-        "новое",
-        "время."
-      ],
-      "sfx": [
-        {
-          "prompt": "deep old growth forest ambience, birds singing, light breeze in tall pines",
-          "at": 0,
-          "duration": 11,
-          "volume": 0.12
-        },
-        {
-          "prompt": "single heavy axe chop into a thick tree trunk, crisp wooden thunk",
-          "at": 0.9,
-          "duration": 1,
-          "volume": 0.22,
-          "repeat": {
-            "every": 1.4,
-            "count": 5
-          }
-        },
-        {
-          "prompt": "giant tree creaking and cracking then crashing down to the forest floor far away",
-          "at": 7,
-          "duration": 5,
-          "volume": 0.22
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "bridge",
-      "voice": "На одной из строек он видит то, что потом будет преследовать его годами.",
-      "emphasis": [
-        "видит",
-        "годами."
-      ],
-      "sfx": [
-        {
-          "prompt": "railroad bridge construction at dusk, distant hammers striking wooden beams and iron spikes, gusty wind",
-          "at": 0,
-          "duration": 7,
-          "volume": 0.22
-        },
-        {
-          "prompt": "crows cawing ominously, low wind gust, tense atmosphere",
-          "at": 1.5,
-          "duration": 5,
-          "volume": 0.12
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "cabin",
-      "voice": "А потом появляется Глэдис. Они ставят маленький дом у реки, и впервые у Роберта есть место, куда хочется возвращаться.",
-      "emphasis": [
-        "Глэдис.",
-        "дом",
-        "возвращаться."
-      ],
-      "sfx": [
-        {
-          "prompt": "gentle river flowing past a cabin on a warm summer evening, crickets, soft frogs",
-          "at": 0,
-          "duration": 11,
-          "volume": 0.12
-        },
-        {
-          "prompt": "crackling fireplace heard from a cabin porch, soft and cozy",
-          "at": 1,
-          "duration": 8,
-          "volume": 0.12
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "seasons",
-      "voice": "Но работа снова и снова уводит его в лес, на долгие месяцы. А мир вокруг меняется быстрее, чем он успевает заметить.",
-      "emphasis": [
-        "лес,",
-        "месяцы.",
-        "быстрее,"
-      ],
-      "sfx": [
-        {
-          "prompt": "footsteps crunching on autumn leaves then on snow, wind through bare trees, wind slowly turning into winter blizzard",
-          "at": 0,
-          "duration": 11,
-          "volume": 0.12
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "campfire",
-      "voice": "Фильм снимали почти без ламп. Солнце, костры, свечи. Поэтому каждый кадр похож на старую фотографию, которая вдруг ожила.",
-      "emphasis": [
-        "Солнце,",
-        "костры,",
-        "свечи.",
-        "ожила."
-      ],
-      "sfx": [
-        {
-          "prompt": "campfire crackling and popping at night in a pine forest, gentle",
-          "at": 0,
-          "duration": 11,
-          "volume": 0.12
-        },
-        {
-          "prompt": "old film projector whirring softly",
-          "at": 6,
-          "duration": 5,
-          "volume": 0.12
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "lake",
-      "voice": "Здесь нет погонь и громких сцен. Есть тишина, лес и гудок поезда вдалеке. И от этого почему-то невозможно оторваться.",
-      "emphasis": [
-        "тишина,",
-        "гудок",
-        "оторваться."
-      ],
-      "sfx": [
-        {
-          "prompt": "still lake at night in a misty forest, very quiet water lapping, loon call far away",
-          "at": 0,
-          "duration": 11,
-          "volume": 0.12
-        },
-        {
-          "prompt": "lonely steam train whistle far away across a lake at night, long echo",
-          "at": 3.4,
-          "duration": 5,
-          "volume": 0.22
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "dawn",
-      "voice": "Четыре номинации на «Оскар». Кино, после которого хочется выключить свет и просто посидеть в тишине.",
-      "emphasis": [
-        "«Оскар».",
-        "тишине."
-      ],
-      "sfx": [
-        {
-          "prompt": "soft dawn in the mountains, first birds waking up, gentle breeze",
-          "at": 0,
-          "duration": 11,
-          "volume": 0.12
-        }
-      ],
-      "finalTitle": "Сны поездов",
-      "pause": 28
-    }
-  ],
-  "musicSeparate": true,
-  "poster": {
-    "src": "assets/train-dreams/poster.jpg",
-    "titleRu": "Сны поездов",
-    "titleEn": "Train Dreams",
-    "year": "2025",
-    "seconds": 1
-  },
-  "instaCover": {
-    "top": "Одна жизнь",
-    "main": "Длиной\nв век",
-    "base": [
-      "#08130f",
-      "#0e2b25",
-      "#123630",
-      "#0a1a16"
-    ],
-    "glows": [
-      {
-        "x": 230,
-        "y": 1650,
-        "r": 540,
-        "color": "#d08a3a",
-        "opacity": 0.75
-      },
-      {
-        "x": 940,
-        "y": 1250,
-        "r": 420,
-        "color": "#b9925a",
-        "opacity": 0.45
-      },
-      {
-        "x": 700,
-        "y": 230,
-        "r": 440,
-        "color": "#1d5a52",
-        "opacity": 0.55
-      }
-    ]
-  },
-  "series": {
-    "name": "Фильм на вечер",
-    "number": 50,
-    "show": false
+  "textTop": 440,
+  "cutout": {
+   "src": "assets/the-great-beauty/cover-cut.png",
+   "y": 900,
+   "w": 1000,
+   "fade": 0.22
   }
+ },
+ "scenes": [
+  {
+   "set": "study",
+   "voice": "Почти сорок лет его роман называют шедевром, а второго он так и не написал.",
+   "ttsText": "Почти сорок лет его рома́н называют шеде́вром, а второ́го он так и не написа́л.",
+   "pause": 6,
+   "emphasis": [
+    "сорок",
+    "шедевром,",
+    "второго",
+    "написал."
+   ]
+  },
+  {
+   "set": "street",
+   "voice": "Потому что в двадцать шесть он приехал в Рим за другим: решать, какая вечеринка удастся, а какая провалится.",
+   "ttsText": "Потому что в двадцать шесть он приехал в Рим за други́м: реша́ть, какая вечеринка уда́стся, а какая провали́тся.",
+   "pause": 6,
+   "emphasis": [
+    "двадцать",
+    "шесть",
+    "удастся,",
+    "провалится."
+   ]
+  },
+  {
+   "set": "terrace",
+   "voice": "И вот ему шестьдесят пять, на его террасе с видом на Колизей танцует весь город,",
+   "ttsText": "И вот ему шестьдесят пять, на его терра́се с видом на Колизе́й танцу́ет весь город,",
+   "pause": 6,
+   "emphasis": [
+    "шестьдесят",
+    "пять,",
+    "Колизей",
+    "танцует"
+   ]
+  },
+  {
+   "set": "smoke",
+   "voice": "а именинник закуривает в стороне и впервые спрашивает себя, на что ушли эти сорок лет.",
+   "ttsText": "а имени́нник заку́ривает в стороне́ и впервы́е спрашивает себя, на что ушли эти сорок лет.",
+   "pause": 6,
+   "emphasis": [
+    "закуривает",
+    "впервые",
+    "сорок",
+    "лет."
+   ]
+  },
+  {
+   "set": "door",
+   "voice": "А утром у дома его ждёт незнакомец: умерла женщина, которую он любил в юности,",
+   "ttsText": "А у́тром у до́ма его ждёт незнако́мец: умерла́ женщина, которую он люби́л в ю́ности,",
+   "pause": 6,
+   "emphasis": [
+    "незнакомец:",
+    "умерла",
+    "юности,"
+   ]
+  },
+  {
+   "set": "diary",
+   "voice": "и всю жизнь она писала в дневнике не о муже, а о нём.",
+   "ttsText": "и всю жизнь она писа́ла в дневнике́ не о му́же, а о нём.",
+   "pause": 6,
+   "emphasis": [
+    "дневнике",
+    "муже,",
+    "нём."
+   ]
+  },
+  {
+   "set": "rome",
+   "voice": "Фильм взял «Оскар», а Рим в нём такой красивый, что после титров хочется купить билет.",
+   "ttsText": "Фильм взял «О́скар», а Рим в нём такой краси́вый, что после ти́тров хочется купи́ть биле́т.",
+   "pause": 6,
+   "emphasis": [
+    "«Оскар»,",
+    "Рим",
+    "билет."
+   ]
+  },
+  {
+   "set": "night",
+   "voice": "Найдёт ли он то, о чём стоит написать вторую книгу, или так и будет танцевать?",
+   "ttsText": "Найдёт ли он то, о чём стоит написа́ть втору́ю кни́гу, или так и будет танцева́ть?",
+   "pause": 6,
+   "emphasis": [
+    "вторую",
+    "книгу,",
+    "танцевать?"
+   ]
+  },
+  {
+   "onPoster": true,
+   "voice": "Фильм «Великая красота», две тысячи тринадцатый год. Сохрани на вечер, когда хочется красивого кино, и подпишись, здесь каждый день новый фильм.",
+   "ttsText": "Фильм «Вели́кая красота́», две тысячи трина́дцатый год. Сохрани́ на вечер, когда хочется краси́вого кино, и подпиши́сь, здесь каждый день новый фильм.",
+   "pause": 6
+  }
+ ]
 }
