@@ -236,146 +236,106 @@ function sticker(s, t, i) {
   const wob = wave(t, 0.35, i * 2) * 2.2, bob = wave(t, 0.25, i * 1.3) * 6;
   return `<defs>${STICKER_FILTER}</defs><g transform="translate(${s.x} ${s.y + bob}) rotate(${s.tilt + wob}) scale(${pop})" opacity="${clamp(f / 3)}"><image href="${IMG[s.k]}" x="${-s.w / 2}" y="${-s.h / 2}" width="${s.w}" height="${s.h}" preserveAspectRatio="xMidYMid meet" filter="url(#stk)"/></g>`;
 }
-// координаты стикеров — экранные (через fixed), вне лиц героев
-const STICKERS = {
-  cigarette: stk('cigarette', 830, 1290, 300, 1.97, 4), // сц. 1, «шедевром» (Джеп в роли, без имени)
-  party: stk('party', 250, 1320, 280, 3.37, -4),        // сц. 3, «танцует»
-  terrace: stk('terrace', 820, 1300, 300, 1.40, 4),     // сц. 7, «Рим»
-};
+const lerpC = (a, b, k) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(lerp(v, B[i], clamp(k))).toString(16).padStart(2, '0')).join(''); };
+// ---------- персонажи версии 2 ----------
+const JEP_WHITE = { ...JEP, shirt: '#efe8da', pants: '#efe8da', jacket: true, open: true, glasses: true };
+const STEFANO = { skin: '#e0b08e', hair: '#8a8a8a', iris: '#3a2a1e', beard: false, frown: 0.05, slick: true, shirt: '#2a2c3a', pants: '#2a2c3a', jacket: true, tie: '#5a1a2a', slim: 0.86 };
+const MAGIC = { skin: '#e8c0a0', hair: '#1a1a1a', iris: '#2a1a10', beard: false, moustache: true, frown: -0.1, slick: true, shirt: '#14141a', pants: '#14141a', jacket: true, tie: '#b01020', slim: 0.84 };
+const jepW = who(JEP_WHITE), stefano = who(STEFANO), magician = who(MAGIC);
 
-// ---------- кабинет (сц. 1 и 8) ----------
-// Схема: стена (y < 1690), окно (сц. 1 — слева x 90–470, y 620–1160, ночной Рим; сц. 8 — справа открытая дверь на террасу x 640–1010, y 600–1690);
-// полка (сц. 1 — справа x 640–1040, y 700–1200; сц. 8 — слева x 40–330), рамка с романом (сц. 1 — x 820, y 880); лампа на столе;
-// пол y 1690; стол x 200–760, верх y 1250; стул под Джепом (сиденье y 1390), Джеп сидит x 470 (s 1.42, лицо y≈980), ноги до пола между ножками стола;
-// машинка на столе (x 470, низ 1250), лист торчит вверх; пепельница с сигаретой (x 300, y 1250) — дым.
-function study(t, T, mode) {
-  const night = mode === 'night';
-  const jx = night ? 430 : 470, jy = 1390, js = 1.42, g0 = geo(jx, jy, js, { ...JEP_YELLOW, pose: 'sit' });
-  let g = `<rect x="-900" y="-900" width="2880" height="3720" fill="${grad([[0, night ? '#141a2a' : '#1e2a3a'], [0.5, night ? '#20283a' : '#2a3648'], [1, '#141018']])}"/>`;
-  // обои с узором
-  for (let i = 0; i < 12; i++) for (let j = 0; j < 14; j++) g += `<circle cx="${i * 100 - 40 + (j % 2) * 50}" cy="${j * 120 + 200}" r="6" fill="#fff" opacity="0.04"/>`;
-  if (!night) {
-    g += `<rect x="80" y="610" width="400" height="560" fill="#3a2a1c"/>` + romeNight(96, 626, 368, 528, t) + `<rect x="272" y="626" width="16" height="528" fill="#3a2a1c"/><rect x="96" y="880" width="368" height="14" fill="#3a2a1c"/>`;
-    g += `<path d="M40,580 Q70,900 60,1210 L120,1210 Q110,900 90,580 Z" fill="${V('#7a1a24', 0.2, 0.3)}"/><path d="M520,580 Q490,900 500,1210 L440,1210 Q450,900 470,580 Z" fill="${V('#7a1a24', 0.2, 0.3)}"/>`;
-    g += bookshelf(640, 700, 1040, 1220, true);
-    const lk = on(t, 1.97, 0.5);
-    g += `<rect x="740" y="760" width="170" height="230" fill="#c8a050"/><rect x="752" y="772" width="146" height="206" fill="${V('#e8dcc0', 0.05, 0.2)}"/>${txt(825, 850, 'L\'APPARATO', 15, '#5a2a1a', 1, 0, 800, 'Montserrat, sans-serif', 1)}${txt(825, 872, 'UMANO', 15, '#5a2a1a', 1, 0, 800, 'Montserrat, sans-serif', 1)}<circle cx="825" cy="920" r="26" fill="#a8302a" opacity="0.8"/>`;
-    g += laurel(825, 875, 120, lk, t);
-  } else {
-    // открытая дверь на террасу: за ней цветные огни вечеринки и «паровозик»
-    g += bookshelf(40, 700, 330, 1220, false);
-    g += `<rect x="630" y="590" width="400" height="1100" fill="#3a2a1c"/>`;
-    g += `<rect x="646" y="606" width="368" height="1084" fill="${grad([[0, '#0a1030'], [0.55, '#2a1848'], [1, '#3a2040']])}"/>`;
-    g += colosseum(830, 1180, 300, 190, 0.7, 0.8) + garland(646, 1014, 1010, 40, t, 9);
-    const dk = on(t, 3.8, 0.25);
-    for (let i = 0; i < 5; i++) { const x = 560 + i * 150 + ((t - at(3.6)) * 160) - 60; if (t < at(3.6) || x < 600 || x > 1100) continue; const G = GUESTS[(i + 2) % 7]; g += person(x, 1640, 0.62, { ...PROPS, ...G, arms: i === 2 ? 'raise' : 'cheers', look: -0.6, beard: false }); }
-    g += glow(830, 1200, 360, ['#ff5aa0', '#5ad0ff', '#ffd04a'][Math.floor(t * 2) % 3], 0.25 + 0.15 * dk);
-    g += `<rect x="1014" y="600" width="18" height="1090" fill="#2a1a10"/><path d="M1014,606 L1060,560 L1060,1740 L1014,1690 Z" fill="${V('#5a4030', 0.1, 0.3)}" opacity="0.9"/>`;
-  }
-  g += `<rect x="-900" y="1690" width="2880" height="900" fill="${V('#3a2216', 0.1, 0.4)}"/><ellipse cx="480" cy="1780" rx="520" ry="60" fill="#5a1a1a" opacity="0.5"/>`;
-  // стул и Джеп
-  g += chair(jx, jy, js * 0.82);
-  // руки по ходу сцены
-  const typing = (side, ph) => [jx + side * 62 + Math.sin(t * 14 + ph) * 6, 1282 + Math.abs(Math.sin(t * 14 + ph)) * -10];
-  let L = typing(-1, 0), R = typing(1, 1.6), RH = null, sheetH = 1, crumple = 0, throwP = -1, glowK = 0, look = 0, face = {};
-  if (!night) {
-    const stop = on(t, 1.0, 0.3), grab = on(t, 2.87, 0.25), lift = on(t, 3.1, 0.4), cr = on(t, 3.98, 0.25), thr = on(t, 4.4, 0.3);
-    if (stop > 0) { L = [lerp(L[0], jx - 80, stop), lerp(L[1], 1300, stop)]; R = [lerp(R[0], jx + 80, stop), lerp(R[1], 1300, stop)]; }
-    if (grab > 0) R = [lerp(R[0], jx + 70, grab), lerp(R[1], 1150, grab)];
-    if (lift > 0) R = [lerp(R[0], jx + 190, lift), lerp(R[1], 1090, lift)];
-    sheetH = lift > 0 ? 0 : 1;
-    if (lift > 0) RH = (hx, hy, s) => cr > 0 ? `<circle cx="${hx}" cy="${hy - 20}" r="${lerp(70, 34, cr)}" fill="${V('#f4f0e4', 0.05, 0.25)}" stroke="#bfb6a4" stroke-width="2"/><path d="M${hx - 20},${hy - 30} l18,12 l14,-18 M${hx - 10},${hy - 4} l20,-6" stroke="#bfb6a4" stroke-width="2" fill="none" opacity="${cr}"/>` : `<rect x="${hx + 14}" y="${hy - 180}" width="${120 * (1 - 0.2 * lift)}" height="170" fill="#fbf9f2" stroke="#cfc8b8" stroke-width="2" transform="rotate(${lift * 12} ${hx} ${hy})"/>`;
-    if (thr > 0) { RH = null; R = [lerp(R[0], jx + 210, thr), lerp(R[1], 1160, thr)]; throwP = t - at(4.4); }
-    look = lerp(0, -0.2, stop) + lift * 0.4;
-    face = { frown: lerp(0.1, 0.45, grab), worried: grab > 0.5 && cr < 0.5, grin: lerp(0.7, 0, stop) };
-  } else {
-    const ins = io(clamp(t / 1.0)), hov = on(t, 2.0, 0.4), turn = on(t, 3.9, 0.35);
-    sheetH = lerp(1.5, 1, ins); glowK = hov;
-    if (ins < 1) R = [jx + 50, lerp(1100, 1150, ins)];
-    L = hov > 0 ? [jx - 56, 1270 - Math.sin(t * 3) * 6] : [jx - 80, 1300];
-    if (hov > 0 && ins >= 1) R = [lerp(R[0], jx + 56, hov), lerp(R[1], 1270 - Math.sin(t * 3 + 1) * 6, hov)];
-    look = lerp(-0.15, 0.85, turn);
-    face = { frown: lerp(0.3, 0.05, turn), grin: turn * 0.8 };
-  }
-  // нижние ноги под столом видны, стол перед фигурой
-  g += jepY(jx, jy, js, { pose: 'sit', sitLegs: true, shin: 182, look, blink: blink(t, 0.6), ...face, L, R, RH });
-  g += desk(200, 760, 1330, 1690);
-  g += typewriter(jx, 1330, 0.78, sheetH, glowK);
-  // пепельница с сигаретой и дым
-  g += `<ellipse cx="270" cy="1322" rx="44" ry="13" fill="#7a7a80"/><ellipse cx="270" cy="1318" rx="31" ry="7" fill="#2a2a2e"/>` + cig(1)(250, 1332, 0.9) + smokeTrail(305, 1295, t, 0.8);
-  g += lamp(690, 1160, 1);
-  if (throwP > 0) { const x = jx + 210 + throwP * 520, y = 1140 - throwP * 600 + throwP * throwP * 1500; if (y < 1720) g += `<circle cx="${x}" cy="${y}" r="34" fill="${V('#f4f0e4', 0.05, 0.25)}" stroke="#bfb6a4" stroke-width="2"/>`; }
-  return { g, face: [jx, g0.headY] };
+function balustrade(y, c = '#d8ccb0', c2 = '#cbbf9e', step = 72) {
+  let g = `<rect x="-300" y="${y}" width="1700" height="20" fill="${c}"/>`;
+  for (let i = 0; i < 24; i++) g += `<path d="M${-280 + i * step},${y + 20} q-14,30 0,50 q14,20 0,40 L${-280 + i * step + 22},${y + 110} q-14,-20 0,-40 q14,-20 0,-50 Z" fill="${c2}"/>`;
+  return g + `<rect x="-300" y="${y + 110}" width="1700" height="18" fill="${c}"/>`;
+}
+function confetti(t, t0, n = 40, seed = 21, y0 = 300) {
+  const p0 = t - t0; if (p0 < 0) return ''; reseed(seed); let g = '';
+  for (let i = 0; i < n; i++) { const x = rnd() * 1080, v = 260 + rnd() * 260, y = y0 - rnd() * 400 + p0 * v, r = p0 * 300 + i * 40; if (y > 1900) continue; g += `<rect x="${x + Math.sin(p0 * 3 + i) * 30}" y="${y}" width="12" height="20" fill="${['#ff5a6a', '#ffd04a', '#5ad0ff', '#fff', '#ff8ad8'][i % 5]}" transform="rotate(${r} ${x} ${y})"/>`; }
+  return g;
+}
+// лежащая мраморная статуя (образ постера), низ постамента y base
+function statue(cx, base, op = 1) {
+  const m = V('#cdb88c', 0.15, 0.35), d = '#9a8660';
+  return `<g opacity="${op}"><rect x="${cx - 400}" y="${base - 80}" width="800" height="80" fill="${V('#bfae88', 0.1, 0.3)}"/>` +
+    `<ellipse cx="${cx - 200}" cy="${base - 120}" rx="230" ry="58" fill="${m}"/>` +
+    `<ellipse cx="${cx + 40}" cy="${base - 190}" rx="230" ry="110" fill="${m}" transform="rotate(-14 ${cx + 40} ${base - 190})"/>` +
+    `<path d="M${cx - 60},${base - 210} Q${cx + 40},${base - 150} ${cx + 160},${base - 230}" stroke="${d}" stroke-width="6" fill="none" opacity="0.6"/>` +
+    `<ellipse cx="${cx + 250}" cy="${base - 230}" rx="58" ry="130" fill="${m}" transform="rotate(10 ${cx + 250} ${base - 230})"/>` +
+    `<circle cx="${cx + 250}" cy="${base - 390}" r="72" fill="${m}"/>` +
+    `<path d="M${cx + 190},${base - 370} Q${cx + 250},${base - 260} ${cx + 310},${base - 370} Q${cx + 290},${base - 300} ${cx + 250},${base - 290} Q${cx + 210},${base - 300} ${cx + 190},${base - 370} Z" fill="${d}" opacity="0.8"/>` +
+    `<path d="M${cx + 180},${base - 420} Q${cx + 250},${base - 480} ${cx + 320},${base - 420}" stroke="${d}" stroke-width="14" fill="none" opacity="0.7"/>` +
+    `<path d="M${cx - 420},${base - 70} Q${cx - 200},${base - 40} ${cx + 100},${base - 90}" stroke="${d}" stroke-width="10" fill="none" opacity="0.5"/></g>`;
+}
+function keyRing(t, glint) {
+  return (hx, hy, s) => { const a = Math.sin(t * 9) * 14; let k = `<g transform="rotate(${a} ${hx} ${hy})"><circle cx="${hx}" cy="${hy + 26 * s}" r="${24 * s}" fill="none" stroke="#d8b04a" stroke-width="${5 * s}"/>`;
+    for (let i = 0; i < 5; i++) { const ang = -50 + i * 25, x2 = hx + Math.sin(ang * Math.PI / 180) * 70 * s, y2 = hy + 26 * s + Math.cos(ang * Math.PI / 180) * 70 * s; k += `<path d="M${hx + Math.sin(ang * Math.PI / 180) * 24 * s},${hy + 26 * s + Math.cos(ang * Math.PI / 180) * 24 * s} L${x2},${y2}" stroke="#c8a040" stroke-width="${6 * s}"/><circle cx="${x2}" cy="${y2}" r="${7 * s}" fill="#c8a040"/>`; }
+    return k + `</g>` + (glint > 0 ? glow(hx, hy + 40 * s, 120 * s, '#fff0b0', 0.8 * glint) + `<path d="M${hx},${hy - 40 * glint} L${hx + 8},${hy + 32} L${hx + 70 * glint},${hy + 40} L${hx + 8},${hy + 48} L${hx},${hy + 120 * glint} L${hx - 8},${hy + 48} L${hx - 70 * glint},${hy + 40} L${hx - 8},${hy + 32} Z" fill="#fffbe0" opacity="${glint}"/>` : ''); };
+}
+function giraffe(x, y, s) {
+  const c = '#e8b04a', sp = '#8a4a1a';
+  let g = `<g transform="translate(${x} ${y}) scale(${s})">`;
+  for (const lx of [-90, -50, 50, 90]) g += `<rect x="${lx - 12}" y="-430" width="24" height="430" rx="10" fill="${V(c, 0.1, 0.3)}"/><rect x="${lx - 14}" y="-24" width="28" height="24" rx="6" fill="#3a2418"/>`;
+  g += `<ellipse cx="0" cy="-470" rx="150" ry="82" fill="${V(c, 0.12, 0.3)}"/>`;
+  g += `<path d="M70,-520 L120,-530 L230,-900 L190,-910 Z" fill="${V(c, 0.12, 0.3)}"/><path d="M196,-905 Q170,-760 90,-560" stroke="#7a4a1a" stroke-width="10" fill="none" stroke-dasharray="16 10"/>`;
+  g += `<ellipse cx="236" cy="-930" rx="62" ry="30" fill="${c}" transform="rotate(18 236 -930)"/><circle cx="226" cy="-944" r="7" fill="#1a1008"/><rect x="200" y="-1000" width="8" height="44" fill="#a87a3a"/><circle cx="204" cy="-1000" r="9" fill="#5a3418"/><rect x="226" y="-996" width="8" height="40" fill="#a87a3a"/><circle cx="230" cy="-996" r="9" fill="#5a3418"/><ellipse cx="180" cy="-950" rx="24" ry="10" fill="${c}" transform="rotate(-30 180 -950)"/>`;
+  reseed(31); for (let i = 0; i < 22; i++) { const u = rnd(), px = i < 12 ? -120 + rnd() * 240 : lerp(90, 210, u), py = i < 12 ? -520 + rnd() * 90 : lerp(-560, -880, u); g += `<path d="M${px},${py} l${14 + rnd() * 10},${-6} l${8},${16} l${-16},${10} Z" fill="${sp}" opacity="0.85"/>`; }
+  return g + `<path d="M-140,-470 Q-190,-420 -180,-330" stroke="${c}" stroke-width="10" fill="none"/></g>`;
+}
+function nun(x, y, s, sing) {
+  return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-60,0 L-40,-170 Q0,-200 40,-170 L60,0 Z" fill="#14121a"/><path d="M-46,-150 Q0,-250 46,-150 Z" fill="#14121a"/><ellipse cx="0" cy="-168" rx="26" ry="32" fill="#e8c8b0"/><path d="M-34,-190 Q0,-214 34,-190 L34,-180 Q0,-200 -34,-180 Z" fill="#f4f0e8"/><path d="M-30,-140 Q0,-120 30,-140 L24,-126 Q0,-110 -24,-126 Z" fill="#f4f0e8"/><ellipse cx="0" cy="-152" rx="${5 + 5 * sing}" ry="${2 + 7 * sing}" fill="#5a2020"/><path d="M-12,-172 l8,0 M4,-172 l8,0" stroke="#2a1a14" stroke-width="3"/></g>`;
 }
 
-// ================= ПЛАНЫ =================
-const shots = {
-  // 1. ХУК. Средний → крупный, уровень глаз. Наезд 1.0 → 1.25 к лицу. Кабинет в сумерках (схема — study()).
-  // t0 — печатает и замирает (1.0); «шедевром» (1.97) — рамка с романом вспыхивает, лавры, стикер; «второго» (2.87) — выдёргивает лист;
-  // «написал» (3.98) — комкает, (4.4) бросает вправо.
-  study(t, T) {
-    const k = io(clamp(t / (T * 0.9)));
-    const { g, face } = study(t, T, 'day');
-    const cam = camTo(lerp(1.0, 1.22, k), lerp(540, face[0] + 40, k), lerp(1120, face[1] + 140, k), 540, lerp(1120, 1110, k));
-    return { cam, els: [g, grade('#7a8ad8', 0.12), topShade(800, 0.7), fixed(cam, sticker(STICKERS.cigarette, t, 0))] };
-  },
+// координаты стикеров — экранные (через fixed), вне лиц героев
+const STICKERS = {
+  party: stk('party', 250, 1320, 280, 3.20, -4),     // сц. 2, «паровозиком»
+  terrace: stk('terrace', 820, 1300, 300, 1.70, 4),  // сц. 7, «титров»
+};
 
-  // 2. Общий, проезд по ночной улице слева направо за героем. Флешбэк 60-х, сепия.
-  // Схема: небо y < 560; палаццо x -200..1500, y 560..1450 (окна 4×9, «вечеринки»: A x 1010, B x 430, y 820); табличка ROMA x 230, y 1080;
-  // мостовая y 1450+; фонари x 120, 760, 1340 (передний план, параллакс 1.3); молодой Джеп x 150 → 700 (ноги 1720, s 1.32, лицо y≈980).
-  // «Рим» (1.90) — фонари и табличка загораются; «удастся» (4.17) — правой показывает на окно A: свет и конфетти; «провалится» (5.13) — левой щёлкает на окно B: гаснет.
-  street(t, T) {
-    const k = io(clamp(t / (T * 0.95)));
-    const lampOn = on(t, 1.85, 0.4), A = on(t, 4.1, 0.3), B = on(t, 5.1, 0.35), pA = on(t, 3.75, 0.35), pB = on(t, 4.75, 0.35);
-    let g = `<rect x="-900" y="-900" width="2880" height="3720" fill="${grad([[0, '#0e0c14'], [0.3, '#2a2030'], [1, '#1a1210']])}"/>`;
-    g += `<rect x="-300" y="560" width="1900" height="900" fill="${V('#c8945a', 0.1, 0.35)}"/><rect x="-300" y="540" width="1900" height="40" fill="#8a6038"/>`;
-    const wins = [];
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 9; c++) wins.push([-120 + c * 180, 700 + r * 240]);
-    for (const [wx, wy] of wins) {
-      const isA = Math.abs(wx - 1000) < 60 && Math.abs(wy - 700) < 10, isB = Math.abs(wx - 420) < 60 && Math.abs(wy - 700) < 10;
-      let lit = 0.25, c = '#ffcf80';
-      if (isA) lit = 0.55 + 0.45 * A; if (isB) lit = lerp(0.95, 0.05, B);
-      g += `<rect x="${wx - 60}" y="${wy - 10}" width="120" height="170" fill="#5a3a20"/><rect x="${wx - 48}" y="${wy}" width="96" height="150" fill="${c}" opacity="${lit}"/>`;
-      if (lit > 0.5) g += glow(wx, wy + 70, 150, c, 0.3 * lit);
-      if (isA || isB) { const live = isA ? A : 1 - B; for (let i = 0; i < 3; i++) { const bx = wx - 30 + i * 30, bob = Math.sin(t * 7 + i * 2) * 6 * live; g += `<circle cx="${bx}" cy="${wy + 60 + bob}" r="11" fill="#2a1a10" opacity="${0.85 * live}"/><rect x="${bx - 10}" y="${wy + 72 + bob}" width="20" height="60" rx="8" fill="#2a1a10" opacity="${0.85 * live}"/>`; } }
-      g += `<path d="M${wx - 70},${wy - 10} L${wx},${wy - 50} L${wx + 70},${wy - 10} Z" fill="#a87444"/><rect x="${wx - 66}" y="${wy + 160}" width="132" height="14" fill="#a87444"/>`;
-    }
-    if (A > 0) { reseed(4); for (let i = 0; i < 30; i++) { const p = (t - at(4.1)) * (0.6 + rnd() * 0.6), a = rnd() * Math.PI * 2, x = 1000 + Math.cos(a) * p * 260, y = 780 + Math.sin(a) * p * 200 + p * p * 300; g += `<rect x="${x}" y="${y}" width="10" height="16" fill="${['#ff5a6a', '#ffd04a', '#5ad0ff', '#fff'][i % 4]}" transform="rotate(${p * 400 + i * 30} ${x} ${y})" opacity="${clamp(1.6 - p)}"/>`; } }
-    g += `<rect x="-300" y="1200" width="1900" height="260" fill="${V('#8a5a30', 0.1, 0.3)}"/>`;
-    for (let i = 0; i < 6; i++) g += `<path d="M${-200 + i * 300},1460 L${-200 + i * 300},1260 Q${-50 + i * 300},1160 ${100 + i * 300},1260 L${100 + i * 300},1460 Z" fill="#3a2414"/>`;
-    g += `<rect x="170" y="1060" width="120" height="50" rx="6" fill="${V('#e8e0d0', 0.1, 0.2)}" stroke="#8a6a40" stroke-width="3"/>${txt(230, 1095, 'ROMA', 26, '#7a2a1a', 1, 0, 800, 'Montserrat, sans-serif', 4)}` + glow(230, 1085, 120, '#ffd890', 0.3 * lampOn);
-    g += `<rect x="-900" y="1450" width="2880" height="900" fill="${V('#4a3424', 0.1, 0.4)}"/>`;
-    for (let r = 0; r < 6; r++) for (let c = 0; c < 18; c++) g += `<ellipse cx="${-260 + c * 110 + (r % 2) * 55}" cy="${1490 + r * 50}" rx="48" ry="16" fill="#5a4030" opacity="0.6"/>`;
-    // молодой Джеп
-    const jx = lerp(150, 700, io(clamp(t / 3.0))), jy = 1720, js = 1.32, st = t < 3.0 ? Math.sin(t * 6) * 0.6 : 0, gg = geo(jx, jy, js, YOUNG);
-    const dl = down(jx, jy, js, YOUNG, -1), dr = down(jx, jy, js, YOUNG, 1);
-    const set = on(t, 3.0, 0.35);
-    const caseX = set > 0 ? lerp(dl[0], jx - 190, set) : dl[0], caseY = set > 0 ? lerp(dl[1], jy - 80, set) : dl[1];
-    let R = dr, L = [caseX, caseY - (set > 0 ? 0 : 10)];
-    if (pA > 0) R = [lerp(dr[0], jx + 250, pA * (1 - pB)), lerp(dr[1], gg.top - 140, pA * (1 - pB))];
-    if (pB > 0) L = [lerp(caseX, jx - 250, pB), lerp(caseY, gg.top - 140, pB)];
-    const suitcase = `<rect x="${caseX - 80}" y="${caseY + 8}" width="160" height="110" rx="10" fill="${V('#8a5a2a', 0.2, 0.3)}" stroke="#4a2a10" stroke-width="4"/><path d="M${caseX - 20},${caseY + 8} Q${caseX},${caseY - 18} ${caseX + 20},${caseY + 8}" stroke="#4a2a10" stroke-width="6" fill="none"/><rect x="${caseX - 80}" y="${caseY + 50}" width="160" height="8" fill="#5a3418"/>`;
-    g += (set > 0.6 ? suitcase : '') + young(jx, jy, js, { step: st, look: lerp(0.3, -0.1, pA) + pB * 0.4, grin: pA, frown: lerp(0.05, -0.1, pA), blink: blink(t, 1.2), L, R, LH: set > 0.6 ? null : (pB > 0 ? null : () => suitcase), RH: pA > 0.5 && pB < 0.5 ? pointAt(1, -0.7) : null });
-    if (pB > 0.5) { const sx = jx - 250, sy = gg.top - 140, p = t - at(5.0); if (p > 0 && p < 0.6) g += `<circle cx="${sx}" cy="${sy - 30}" r="${20 + p * 80}" fill="none" stroke="#fff4d0" stroke-width="4" opacity="${1 - p / 0.6}"/>`; }
-    // настенные фонари на фасаде (зажигаются на «Рим») и передний план — низкие тумбы у края мостовой (параллакс 1.3, ниже ног героя)
-    for (const lx of [-30, 520, 880, 1240]) g += `<path d="M${lx},1060 l0,-30 l40,0" stroke="#2a1a10" stroke-width="6" fill="none"/><path d="M${lx + 22},1030 L${lx + 58},1030 L${lx + 52},1080 L${lx + 28},1080 Z" fill="#ffe0a0" opacity="${0.25 + 0.75 * lampOn}" stroke="#2a1a10" stroke-width="4"/>` + glow(lx + 40, 1055, 200, '#ffcf80', 0.5 * lampOn);
-    const bol = (x) => `<path d="M${x - 34},1920 L${x - 28},1800 Q${x},1770 ${x + 28},1800 L${x + 34},1920 Z" fill="${V('#5a4a3a', 0.2, 0.3)}"/><rect x="${x - 38}" y="1820" width="76" height="12" fill="#3a2a1a"/>`;
-    g += par(-k * 130, 0, bol(-60) + bol(420) + bol(900) + bol(1380));
-    const cam = { z: 1.04, x: -k * 320 + 120, y: 0 };
-    return { cam, els: [g, grade('#c8904a', 0.4), tint('#6a4420', 0.12), topShade(800, 0.7)] };
+// ================= ПЛАНЫ (версия 2: атмосфера) =================
+const shots = {
+  // 1. ХУК. Средний, уровень глаз, наезд 1.0 → 1.22. Ночной двор музея, Джеп неподвижно сидит на мраморной скамье под лежащей статуей, луч прожектора.
+  // t0 — тени облаков и голуби в ускоренном времени; «ничего» (1.13) — голубь садится на скамью; «оторваться» (2.53) — поворачивает голову к нам; «невозможно» (3.17) — свет теплеет, улыбка.
+  bench(t, T) {
+    const k = io(clamp(t / (T * 0.92)));
+    const pg = on(t, 1.0, 0.5), turn = on(t, 2.45, 0.6), flare = on(t, 3.1, 0.4);
+    let g = `<rect x="-900" y="-900" width="2880" height="3720" fill="${grad([[0, '#0a0810'], [0.5, '#1c1612'], [1, '#100c0a']])}"/>`;
+    g += `<rect x="-300" y="420" width="1680" height="1280" fill="${V('#3a3026', 0.05, 0.35)}"/>`;
+    g += `<path d="M60,1290 L60,640 Q540,380 1020,640 L1020,1290 Z" fill="${V('#241c16', 0.05, 0.3)}"/>`;
+    g += statue(540, 1290, 0.95);
+    g += `<rect x="485" y="1240" width="110" height="28" rx="3" fill="#b8963a"/>${txt(540, 1259, 'kinoplot.film', 12, '#3a2a10', 0.8, 0, 700, 'Manrope, sans-serif', 0.4)}`;
+    // ускоренное время: тени облаков скользят по стене и полу
+    for (let i = 0; i < 4; i++) { const x = ((t * 820 + i * 640) % 2600) - 700; g += `<ellipse cx="${x}" cy="${1000 + (i % 2) * 520}" rx="${420 + i * 40}" ry="${220}" fill="#000" opacity="0.28"/>`; }
+    // прожектор
+    g += `<path d="M470,-200 L610,-200 L900,1760 L180,1760 Z" fill="#fff4d8" opacity="${0.07 + 0.08 * flare}"/>` + glow(540, 1720, 520, '#ffe0a0', 0.25 + 0.25 * flare);
+    g += `<rect x="-900" y="1690" width="2880" height="900" fill="${V('#cfc6b6', 0.05, 0.45)}"/>`;
+    for (let i = 0; i < 14; i++) g += `<path d="M${-260 + i * 120},1690 L${-700 + i * 200},1920" stroke="#a89c88" stroke-width="2" opacity="0.5"/>`;
+    g += `<path d="M-300,1760 L1400,1760 M-300,1850 L1400,1850" stroke="#a89c88" stroke-width="2" opacity="0.45"/>`;
+    // скамья
+    g += `<rect x="230" y="1380" width="620" height="310" rx="10" fill="${V('#e4dccc', 0.06, 0.3)}"/><rect x="220" y="1370" width="640" height="26" rx="8" fill="#f0eadc"/>`;
+    // Джеп
+    const jx = 540, jy = 1390, js = 1.42, g0 = geo(jx, jy, js, { ...JEP_YELLOW, pose: 'sit' });
+    g += jepY(jx, jy, js, { pose: 'sit', sitLegs: true, shin: 182, look: lerp(0.6, 0, turn), grin: lerp(0.1, 0.6, flare), frown: lerp(0.15, 0, flare), blink: turn > 0 && turn < 1 ? false : blink(t, 0.9), L: [jx - 210, 1384], R: [jx + 200, 1384] });
+    // голуби: пробегают быстро, один садится на скамью
+    for (let i = 0; i < 2; i++) { const x = ((t * 640 + i * 900) % 1700) - 300; g += pigeon(x, 1800 + i * 40, 0.9, false, t, i); }
+    { const px = lerp(1250, 805, pg), py = lerp(760, 1345, pg); g += pigeon(px, py, 1.25, pg < 1, t, 3); }
+    // передний план: бархатный канат
+    const post = (x) => `<rect x="${x - 10}" y="1760" width="20" height="200" fill="#c8a040"/><circle cx="${x}" cy="1756" r="16" fill="#e0c060"/>`;
+    g += par(-k * 60, 0, post(70) + post(1010) + `<path d="M70,1770 Q540,1880 1010,1770" stroke="#8a1a24" stroke-width="18" fill="none"/>`);
+    const cam = camTo(lerp(1.0, 1.22, k), lerp(540, jx, k), lerp(1120, g0.headY + 140, k), 540, lerp(1120, 1110, k));
+    return { cam, els: [g, grade('#c89a5a', 0.12), topShade(800, 0.65)] };
   },
 
   // 3. Сверхобщий, верхний ракурс, кран вниз: от неба с фейерверком к террасе. Ночь.
   // Схема: небо y < 860 (фейерверки, «65» из искр x 540, y 300); Колизей x 540, низ 1200, ширина 760, высота 330;
   // балюстрада y 1250–1330; гирлянды y 1180; гости «паровозиком» слева направо (ноги 1660, s 0.92); пульт диджея x 980;
   // передний план — горшки с олеандром (x 60, 1020; y 1760+). Камера: y-сдвиг 620 → 0.
-  // «шестьдесят пять» (0.53) — «65» из искр; «Колизей» (2.87) — подсветка; «танцует» (3.37) — руки вверх, быстрее; стикер.
+  // «Колизей» (1.50) — подсветка; «танцует / паровозиком» (2.80 / 3.20) — руки вверх, быстрее, стикер; «попсу» (4.53) — залп фейерверков.
   terrace(t, T) {
     const k = io(clamp(t / (T * 0.92)));
-    const d65 = on(t, 0.5, 0.5), lit = on(t, 2.8, 0.4), dance = on(t, 3.3, 0.3);
+    const lit = on(t, 1.45, 0.4), dance = on(t, 2.75, 0.3);
     let g = `<rect x="-900" y="-1500" width="2880" height="4300" fill="${grad([[0, '#05061a'], [0.45, '#1a1040'], [0.7, '#3a1a4a'], [1, '#120a18']])}"/>`;
     reseed(3); for (let i = 0; i < 60; i++) g += `<circle cx="${rnd() * 1080}" cy="${-300 + rnd() * 1100}" r="1.6" fill="#fff" opacity="${0.3 + 0.5 * rnd()}"/>`;
-    g += firework(240, 120, 0.0, t, '#ff5a8a', 170) + firework(860, 60, 0.35, t, '#5ad0ff', 150) + firework(300, 420, 1.6, t, '#ffd04a', 160) + firework(820, 380, 2.4, t, '#8aff8a', 140) + firework(540, 180, 3.3, t, '#ff8ad8', 190);
+    g += firework(240, 120, 0.0, t, '#ff5a8a', 170) + firework(860, 60, 0.35, t, '#5ad0ff', 150) + firework(300, 420, 1.6, t, '#ffd04a', 160) + firework(820, 380, 2.4, t, '#8aff8a', 140) + firework(540, 180, 3.3, t, '#ff8ad8', 190) + firework(300, 260, at(4.5), t, '#ffd04a', 210) + firework(800, 200, at(4.6), t, '#5ad0ff', 180);
     g += `<path d="M-300,1210 Q200,1100 540,1150 Q900,1120 1400,1210 L1400,1300 L-300,1300 Z" fill="#1a1428"/>`;
     g += colosseum(540, 1210, 760, 330, lit, 1);
     g += garland(-60, 560, 1170, 40, t, 12) + garland(520, 1140, 1180, 36, t, 12);
@@ -395,16 +355,16 @@ const shots = {
     const pot = (x) => `<path d="M${x - 90},1760 L${x + 90},1760 L${x + 70},1940 L${x - 70},1940 Z" fill="${V('#b8603a', 0.2, 0.3)}"/>` + [[-60, -40], [0, -90], [60, -30], [-20, -140], [40, -120]].map(([dx, dy], i) => `<circle cx="${x + dx}" cy="${1740 + dy}" r="62" fill="${V('#2a5a2a', 0.15, 0.3)}"/><circle cx="${x + dx + 10}" cy="${1720 + dy}" r="12" fill="#ff7aa8"/>`).join('');
     g += par(0, k * -40, pot(40) + pot(1060));
     const cam = { z: 1.0, x: 0, y: lerp(620, 0, k) };
-    return { cam, els: [g, grade('#8a5ad8', 0.12), topShade(800, 0.6), fixed(cam, sparkDigits('65', 540, lerp(900, 820, k), 34, d65 * clamp(1 - (t - at(2.6)) / 0.6), t) + sticker(STICKERS.party, t, 1))] };
+    return { cam, els: [g, grade('#8a5ad8', 0.12), topShade(800, 0.6), fixed(cam, sticker(STICKERS.party, t, 1))] };
   },
 
   // 4. Крупный, уровень глаз, чуть снизу. Медленный наезд 1.0 → 1.18. Джеп у балюстрады, за спиной размытая вечеринка.
   // Схема: фон — ночь, цветные боке-круги (y 700–1500), силуэты танцующих (ноги 1560, s 0.7, opacity .45), Колизей x 920, y 1150 (мал.);
   // балюстрада y 1520–1640; Джеп x 540, ноги 2270 (за кадром), s 2.25, лицо y≈990; правая кисть с сигаретой у губ, левая — зажигалка.
-  // «закуривает» (0.80) — огонёк, свет на лице; «впервые» (2.10) — поворот головы к нам, улыбка уходит; «сорок лет» (4.53) — фон замирает и серееет.
+  // t0 — прикуривает, свет на лице; «роман» (2.47) — поворот к нам, улыбка уходит; «живёт красиво» (4.10) — снова улыбка, сверху конфетти.
   smoke(t, T) {
     const k = io(clamp(t / T));
-    const light = on(t, 0.75, 0.2) * (1 - on(t, 1.6, 0.4)), turn = on(t, 2.05, 0.45), grey = on(t, 4.5, 0.7);
+    const light = on(t, 0.15, 0.2) * (1 - on(t, 1.0, 0.4)), turn = on(t, 2.4, 0.45), back = on(t, 4.05, 0.4), grey = 0;
     const speed = 1 - grey;
     let bg = `<rect x="-900" y="-900" width="2880" height="3720" fill="${grad([[0, '#0a0818'], [0.5, '#2a1438'], [1, '#140a18']])}"/>`;
     reseed(8); for (let i = 0; i < 26; i++) { const x = rnd() * 1300 - 100, y = 700 + rnd() * 800, r = 30 + rnd() * 70, c = ['#ff5a8a', '#5ad0ff', '#ffd04a', '#8aff8a', '#ff8ad8'][i % 5]; bg += `<circle cx="${x + Math.sin(t * 0.8 * speed + i) * 10}" cy="${y}" r="${r}" fill="${c}" opacity="${0.18 + 0.1 * Math.sin(t * 2 * speed + i)}"/>`; }
@@ -417,97 +377,150 @@ const shots = {
     g += `<rect x="-300" y="1520" width="1700" height="24" fill="#d8ccb0"/>`; for (let i = 0; i < 18; i++) g += `<path d="M${-280 + i * 90},1544 q-18,36 0,60 q18,24 0,46 L${-280 + i * 90 + 28},1650 q-18,-22 0,-46 q18,-24 0,-60 Z" fill="#cbbf9e"/>`;
     const jx = 540, jy = 2270, js = 2.25, gg = geo(jx, jy, js, JEP_DARK);
     const mouth = [jx + 34, gg.headY + 70 * js * 0.64];
-    const R = [mouth[0] + 30, mouth[1] + 10 + on(t, 1.8, 0.5) * 150];
-    const L = t < at(1.7) ? [mouth[0] + 150, mouth[1] + 120] : down(jx, jy, js, JEP_DARK, -1);
+    const R = [mouth[0] + 30, mouth[1] + 10 + on(t, 1.2, 0.5) * 150];
+    const L = t < at(1.1) ? [mouth[0] + 150, mouth[1] + 120] : down(jx, jy, js, JEP_DARK, -1);
     const lighter = (hx, hy, s) => `<rect x="${hx - 16 * s}" y="${hy - 40 * s}" width="${32 * s}" height="${44 * s}" rx="${5 * s}" fill="#c8c8d0"/>` + (light > 0 ? `<g opacity="${light}">${flame(hx, hy - 44 * s, 0.22, t)}</g>` + glow(hx, hy - 50 * s, 70 * s, '#ffb060', 0.6 * light) : '');
-    g += jepD(jx, jy, js, { look: lerp(-0.55, 0, turn), frown: lerp(0.05, 0.4, turn), grin: lerp(0.8, 0, turn), worried: turn > 0.6, blink: blink(t, 1.1), L, R, LH: t < at(1.8) ? lighter : null, RH: cig(1) });
+    g += jepD(jx, jy, js, { look: lerp(lerp(-0.55, 0, turn), 0.1, back), frown: lerp(lerp(0.05, 0.4, turn), 0, back), grin: lerp(lerp(0.8, 0, turn), 0.95, back), worried: turn > 0.6 && back < 0.5, blink: blink(t, 1.1), L, R, LH: t < at(1.2) ? lighter : null, RH: cig(1) });
     g += smokeTrail(R[0] + 60, R[1] - 50, t, 1.2) + glow(jx, gg.headY + 40, 260, '#ffb060', 0.35 * light);
     const cam = camTo(lerp(1.0, 1.18, k), jx, gg.headY + 160, 540, 1130);
-    return { cam, els: [g, grade('#8a6ad8', 0.1), topShade(800, 0.65)] };
+    return { cam, els: [g, grade('#8a6ad8', 0.1), fixed(cam, confetti(t, at(4.25), 40, 21, 500)), topShade(800, 0.75)] };
   },
 
-  // 5. Общий, уровень глаз. Панорама слева направо (от Джепа к незнакомцу). Холодный рассвет.
-  // Схема: небо розово-голубое y < 900; Колизей в дымке x 180, низ 1240 (op .5); дом справа x 560–1400, y 760–1520, арка двери x 720–900, y 1060–1520,
-  // латунная табличка kinoplot.film x 950, y 1250; ступени y 1520–1560; мостовая y 1560+; голуби x 300–500, y 1640;
-  // Джеп входит слева x 120 → 380 (ноги 1730, s 1.3, лицо y≈1000), тёмный костюм, галстук распущен, сигарета в правой;
-  // незнакомец x 820 (ноги 1730, s 1.3, лицо y≈1000), шляпа на голове → в руках.
-  // t0 голуби взлетают; «незнакомец» (1.37) — оборачивается; «умерла» (2.40) — снимает шляпу; «юности» (4.27) — Джеп останавливается, сигарета падает.
-  door(t, T) {
-    const k = io(clamp(t / (T * 0.95)));
-    const turnS = on(t, 1.3, 0.4), hat = on(t, 2.35, 0.45), stop = on(t, 3.9, 0.5), drop = t - at(4.25);
-    let g = `<rect x="-900" y="-900" width="2880" height="3720" fill="${grad([[0, '#3a4a78'], [0.35, '#8a90b8'], [0.55, '#e8b8b0'], [1, '#c8a8a0']])}"/>`;
-    g += glow(300, 1000, 500, '#ffd8c0', 0.4);
-    g += colosseum(180, 1260, 480, 230, 0, 0.45);
-    g += `<rect x="-900" y="1240" width="1500" height="330" fill="#a89088" opacity="0.6"/>`;
-    g += `<rect x="560" y="740" width="900" height="830" fill="${V('#d8a878', 0.1, 0.3)}"/><rect x="560" y="740" width="900" height="30" fill="#b88a5a"/>`;
-    for (const wx of [1020, 1240]) g += `<rect x="${wx - 60}" y="840" width="120" height="170" fill="#5a4a5a"/><rect x="${wx - 66}" y="1010" width="132" height="12" fill="#b88a5a"/>`;
-    g += `<path d="M570,1530 L570,1150 Q680,1040 790,1150 L790,1530 Z" fill="#6a4a30"/><path d="M586,1530 L586,1156 Q680,1064 774,1156 L774,1530 Z" fill="${V('#3a2418', 0.15, 0.3)}"/><circle cx="750" cy="1340" r="9" fill="#d8b04a"/>`;
-    g += `<rect x="625" y="990" width="110" height="34" rx="4" fill="${V('#c8a050', 0.3, 0.2)}" stroke="#7a5a20" stroke-width="2"/>${txt(680, 1012, 'kinoplot.film', 13, '#4a3210', 0.75, 0, 700, 'Manrope, sans-serif', 0.5)}`;
-    g += `<rect x="530" y="1530" width="300" height="22" fill="#b8a894"/><rect x="510" y="1552" width="340" height="22" fill="#a89884"/>`;
-    g += `<rect x="-900" y="1570" width="2880" height="900" fill="${V('#8a8078', 0.1, 0.4)}"/>`;
-    for (let r = 0; r < 6; r++) for (let c = 0; c < 18; c++) g += `<ellipse cx="${-260 + c * 110 + (r % 2) * 55}" cy="${1600 + r * 50}" rx="48" ry="15" fill="#6a6058" opacity="0.5"/>`;
-    // голуби
-    reseed(17); for (let i = 0; i < 5; i++) { const px = 280 + i * 60, py = 1650 + (i % 2) * 20, fl = t > 0.2 + i * 0.08, p = Math.max(0, t - 0.2 - i * 0.08); g += pigeon(px + p * 300 + i * 10, py - p * 500, 0.8, fl, t, i); }
-    // незнакомец (муж Элизы)
-    const hx0 = 880, hy0 = 1730, hs0 = 1.3, hg = geo(hx0, hy0, hs0, HUSBAND);
-    const hatHand = [hx0 + 10, hg.sy + 150 * hs0];
-    const HL = hat > 0 ? [lerp(hx0 - 40, hatHand[0] - 40, hat), lerp(hg.headY - 30, hatHand[1], hat)] : down(hx0, hy0, hs0, HUSBAND, -1);
-    const HR = hat > 0 ? [lerp(hx0 + 40, hatHand[0] + 40, hat), lerp(hg.headY - 30, hatHand[1], hat)] : down(hx0, hy0, hs0, HUSBAND, 1);
-    const hatSvg = (x, y, s) => `<ellipse cx="${x}" cy="${y}" rx="${70 * s}" ry="${18 * s}" fill="${V('#4a4a52', 0.2, 0.3)}"/><path d="M${x - 44 * s},${y} Q${x - 46 * s},${y - 56 * s} ${x},${y - 54 * s} Q${x + 46 * s},${y - 56 * s} ${x + 44 * s},${y} Z" fill="${V('#4a4a52', 0.25, 0.3)}"/><rect x="${x - 44 * s}" y="${y - 16 * s}" width="${88 * s}" height="${10 * s}" fill="#2a2a30"/>`;
-    g += husband(hx0, hy0, hs0, { look: lerp(0.9, -0.8, turnS), nod: hat * 2, fedora: hat < 0.3 ? '#4a4a52' : undefined, blink: blink(t, 0.3), L: HL, R: HR });
-    if (hat >= 0.3) g += hatSvg((HL[0] + HR[0]) / 2, (HL[1] + HR[1]) / 2 + 10, 1.1);
-    // Джеп
-    const walk = clamp(t / at(4.2));
-    const jx = lerp(110, 380, io(walk) * 0.6 + walk * 0.4 > 1 ? 1 : io(walk)), jy = 1730, js = 1.3, st = stop < 1 ? Math.sin(t * 6) * 0.6 * (1 - stop) : 0;
-    const R = drop > 0 ? down(jx, jy, js, JEP_DARK, 1) : [jx + 120, geo(jx, jy, js, JEP_DARK).sy + 160];
-    g += jepD(jx, jy, js, { looseTie: true, step: st, look: lerp(0.2, 0.75, turnS), frown: lerp(0.1, 0.45, hat), worried: hat > 0.5, grin: lerp(0.6, 0, turnS), blink: blink(t, 2), L: down(jx, jy, js, JEP_DARK, -1), R, RH: drop > 0 ? null : cig(1) });
-    if (drop > 0 && drop < 1.2) { const cx = R[0] + 30, cy = R[1] + drop * drop * 900; if (cy < 1720) g += `<rect x="${cx}" y="${cy}" width="40" height="7" rx="3" fill="#f6f2ea" transform="rotate(${drop * 300} ${cx} ${cy})"/>`; }
-    const cam = camTo(1.06, lerp(450, 640, k), 1180, 540, 1180);
-    return { cam, els: [g, grade('#8aa0d8', 0.14), topShade(800, 0.55)] };
-  },
-
-  // 6. Деталь, вид сверху на стол. Поворот кадра −6° → 0 + наезд 1.0 → 1.2. Тёплое утро.
-  // Схема: стол-дерево во весь кадр; раскрытый дневник x 180–900, y 880–1460 (левая и правая страницы), рукописные строки;
-  // руки мужа снизу (рукава серого пальто от y 1920 к углам дневника); свадебное фото в рамке x 150, y 820 (наклон −12°); засушенная роза.
-  // t0 — страницы листаются; «не о муже» (1.93) — фото бледнеет; «о нём» (2.73) — на правой странице набросок молодого Джепа и «J», роза падает на страницу.
-  diary(t, T) {
-    const k = io(clamp(t / T));
-    const flip = clamp((t - 0.1) / 1.4), fade = on(t, 1.9, 0.6), him = on(t, 2.7, 0.5), rose = on(t, 2.9, 0.6);
-    let g = `<rect x="-900" y="-900" width="2880" height="3720" fill="${V('#7a4a2a', 0.1, 0.3)}"/>`;
-    for (let i = 0; i < 40; i++) g += `<path d="M-200,${i * 60 + 200} Q540,${i * 60 + 230 + Math.sin(i) * 20} 1300,${i * 60 + 200}" stroke="#5a3418" stroke-width="3" opacity="0.35" fill="none"/>`;
-    g += glow(800, 700, 700, '#ffe0a0', 0.3);
-    // свадебное фото
-    g += `<g transform="rotate(-12 170 820)" opacity="${lerp(1, 0.3, fade)}"><rect x="40" y="690" width="260" height="300" fill="#c8a050"/><rect x="56" y="706" width="228" height="268" fill="${V('#d8d0c0', 0.05, 0.2)}"/>${person(130, 960, 0.36, { ...PROPS, ...HUSBAND, coat: false, shirt: '#2a2a30', bald: false, hair: '#3a2a20', worried: false, frown: 0, smile: true, sil: fade > 0.5 ? silFilter('#a8a090') : undefined })}${person(210, 960, 0.34, { ...PROPS, skin: '#f0cdb0', hair: '#4a2a1a', longHair: true, beard: false, shirt: '#fbfaf6', pants: '#fbfaf6', smile: true, veil: '#fbfaf6' })}</g>`;
-    g += `<rect x="40" y="690" width="260" height="300" fill="#7a7a80" opacity="${0.4 * fade}" transform="rotate(-12 170 820)" style="mix-blend-mode:saturation"/>`;
-    // дневник
-    g += `<rect x="170" y="880" width="740" height="590" rx="14" fill="#5a1a1a"/><path d="M190,890 L540,900 L540,1460 L190,1452 Z" fill="${V('#f4ecd8', 0.05, 0.12)}"/><path d="M540,900 L890,890 L890,1452 L540,1460 Z" fill="${V('#f6eedc', 0.05, 0.12)}"/><path d="M540,900 L540,1460" stroke="#b8a888" stroke-width="4"/>`;
-    const lines = (x0, x1, y0, n, seed, op = 0.8) => { reseed(seed); let s = ''; for (let i = 0; i < n; i++) { const y = y0 + i * 38, w = (x1 - x0) * (0.75 + rnd() * 0.25); let d = `M${x0},${y}`; for (let x = x0; x < x0 + w; x += 14) d += ` q7,${-6 - rnd() * 6} 14,0`; s += `<path d="${d}" stroke="#2a3a6a" stroke-width="2.6" fill="none" opacity="${op}"/>`; } return s; };
-    g += lines(220, 510, 950, 13, 5);
-    g += lines(570, 860, 950, him > 0 ? 3 : 13, 6, 1 - him * 0.0);
-    if (him > 0) {
-      g += `<g opacity="${him}">${txt(640, 1180, 'J', 110, '#2a3a6a', 0.9, -8, 400, 'Great Vibes, cursive', 0)}<circle cx="780" cy="1210" r="62" fill="none" stroke="#2a3a6a" stroke-width="3"/><path d="M730,1190 Q760,1130 830,1170" stroke="#2a3a6a" stroke-width="5" fill="none"/><path d="M758,1210 l10,0 M792,1210 l10,0 M775,1240 q8,6 16,0" stroke="#2a3a6a" stroke-width="3" fill="none"/><path d="M740,1272 Q780,1300 820,1272 L840,1330 L720,1330 Z" fill="none" stroke="#2a3a6a" stroke-width="3"/></g>`;
-      g += lines(570, 860, 1360, 2, 9);
+  // 4. Общий, уровень глаз, проезд слева направо. Анфилада ночного дворца: арки x 200/620/1040/1460/1880 (y 900–1600), пол в клетку y 1600+.
+  // Друг со связкой ключей впереди (x 420 → 1120), Джеп следом (x 150 → 850), ноги 1720, s 1.28; передний план — столбики с канатом y 1800+.
+  // t0 — ключи звенят; «ключами» (0.80) — поднимает связку, блик; «дворцов» (2.27) — открывается дверь 1040; «пустым» (3.90), «залам» (4.20) — двери 1460 и 1880.
+  palace(t, T) {
+    const k = io(clamp(t / (T * 0.95))), walk = io(clamp(t / (T * 0.98)));
+    const raise = on(t, 0.7, 0.35) * (1 - on(t, 2.0, 0.4)), glint = on(t, 0.8, 0.2) * clamp(1 - (t - at(1.3)) / 0.5);
+    const open = { 1040: on(t, 2.2, 0.5), 1460: on(t, 3.85, 0.45), 1880: on(t, 4.15, 0.45) };
+    let g = `<rect x="-900" y="-900" width="3800" height="3720" fill="#120a0c"/>`;
+    g += `<rect x="-400" y="760" width="2700" height="860" fill="${V('#4a2228', 0.06, 0.35)}"/>`;
+    for (let i = 0; i < 28; i++) for (let j = 0; j < 8; j++) g += `<path d="M${-380 + i * 100 + (j % 2) * 50},${800 + j * 100} l12,18 l-12,18 l-12,-18 Z" fill="#d8a84a" opacity="0.08"/>`;
+    g += `<rect x="-400" y="740" width="2700" height="40" fill="#8a6a2a"/><rect x="-400" y="780" width="2700" height="10" fill="#c8a040" opacity="0.6"/>`;
+    for (const ax of [200, 620, 1040, 1460, 1880]) {
+      const op = open[ax] || 0;
+      g += `<rect x="${ax - 165}" y="880" width="330" height="740" fill="#2a1418"/>`;
+      // зал за дверью
+      g += `<path d="M${ax - 130},1600 L${ax - 130},1050 Q${ax},930 ${ax + 130},1050 L${ax + 130},1600 Z" fill="${op > 0 ? grad([[0, '#ffd890'], [0.6, '#c8803a'], [1, '#7a3a1a']]) : '#0a0608'}"/>`;
+      if (op > 0) {
+        g += `<g opacity="${op}"><path d="M${ax - 50},1600 L${ax - 50},1240 Q${ax},1200 ${ax + 50},1240 L${ax + 50},1600 Z" fill="#fff0c8"/>` + [0, 1, 2, 3].map((i) => `<path d="M${ax - 130 + i * 30},1600 L${ax - 50 + i * 12},1500" stroke="#7a3a1a" stroke-width="3"/><path d="M${ax + 130 - i * 30},1600 L${ax + 50 - i * 12},1500" stroke="#7a3a1a" stroke-width="3"/>`).join('') + `<rect x="${ax - 120}" y="1180" width="60" height="80" fill="#5a2a14" stroke="#e8c060" stroke-width="3"/>` + glow(ax, 1080, 120, '#fff4c0', 0.9) + [-30, -10, 10, 30].map((d) => `<circle cx="${ax + d}" cy="1080" r="5" fill="#fffbe0"/>`).join('') + `<path d="M${ax - 36},1086 Q${ax},1120 ${ax + 36},1086" stroke="#e8c060" stroke-width="3" fill="none"/></g>`;
+        g += glow(ax, 1660, 380, '#ffc870', 0.45 * op);
+      }
+      // створки двери
+      const lw = 130 * (1 - op);
+      g += `<rect x="${ax - 130}" y="1050" width="${lw}" height="550" fill="${V('#5a3418', 0.15, 0.3)}" stroke="#2a1408" stroke-width="3"/><rect x="${ax + 130 - lw}" y="1050" width="${lw}" height="550" fill="${V('#5a3418', 0.15, 0.3)}" stroke="#2a1408" stroke-width="3"/>`;
+      g += `<path d="M${ax - 150},1610 L${ax - 150},1040 Q${ax},890 ${ax + 150},1040 L${ax + 150},1610" stroke="#c8a040" stroke-width="12" fill="none"/>`;
     }
-    // перелистываемая страница
-    if (flip < 1) { const sx = Math.cos(flip * Math.PI); g += `<g transform="translate(540 0) scale(${sx} 1) translate(-540 0)"><path d="M540,900 L890,890 L890,1452 L540,1460 Z" fill="${sx > 0 ? '#f6eedc' : '#ece2c8'}" stroke="#cfc0a0" stroke-width="2"/>${lines(570, 860, 950, 13, 11 + Math.floor(t * 2), 0.6)}</g>`; }
-    // засушенная роза
-    if (rose > 0) { const rx = 700, ry = lerp(1000, 1390, rose), sc = lerp(1.6, 1, rose); g += `<g transform="translate(${rx} ${ry}) scale(${sc}) rotate(-30)" opacity="${clamp(rose * 2)}"><path d="M0,0 L0,90" stroke="#5a6a3a" stroke-width="5"/><ellipse cx="-14" cy="50" rx="14" ry="7" fill="#6a7a4a" transform="rotate(-30 -14 50)"/><circle cx="0" cy="-6" r="22" fill="#8a2a3a"/><path d="M-12,-8 q12,-14 24,0 q-12,10 -24,0" fill="#a83a4a"/></g>`; }
-    // руки мужа снизу
-    const handW = (hx, hy, sd) => `<path d="M${hx + sd * 160},2000 L${hx + sd * 40},${hy + 60}" stroke="#5a5a60" stroke-width="120" stroke-linecap="round"/><path d="M${hx + sd * 160},2000 L${hx + sd * 40},${hy + 60}" stroke="#6e6e74" stroke-width="104" stroke-linecap="round"/><rect x="${hx - 46}" y="${hy + 20}" width="92" height="40" rx="10" fill="#f0ece2"/><ellipse cx="${hx}" cy="${hy}" rx="50" ry="40" fill="${R('#e6c0a4')}" stroke="#a8806a" stroke-width="3"/>` + [-30, -10, 10, 30].map((d) => `<rect x="${hx + d - 9}" y="${hy - 70}" width="18" height="50" rx="9" fill="#e6c0a4" stroke="#a8806a" stroke-width="2"/>`).join('');
-    g += handW(230 + Math.sin(t * 1.2) * 4, 1440, -1) + handW(850 - Math.sin(t * 1.1) * 4, 1440, 1);
-    const rot = lerp(-6, 0, k), z = lerp(1.0, 1.2, k);
-    g = `<g transform="rotate(${rot} 540 1170)">${g}</g>`;
-    const cam = camTo(z, 560, 1170, 540, 1150);
-    return { cam, els: [g, grade('#ffc070', 0.18), topShade(800, 0.6)] };
+    g += `<rect x="985" y="895" width="110" height="26" rx="3" fill="#c8a040"/>${txt(1040, 913, 'kinoplot.film', 12, '#3a2408', 0.85, 0, 700, 'Manrope, sans-serif', 0.4)}`;
+    // люстры анфилады (разгораются вместе с дверями)
+    for (const [cx, kk] of [[830, open[1040]], [1250, open[1460]], [1670, open[1880]]]) g += `<path d="M${cx},600 L${cx},680" stroke="#8a6a2a" stroke-width="3"/>` + glow(cx, 700, 160, '#ffe0a0', 0.15 + 0.5 * kk) + [-40, -20, 0, 20, 40].map((d) => `<circle cx="${cx + d}" cy="${700 + Math.abs(d) * 0.3}" r="6" fill="#fff4c0" opacity="${0.4 + 0.6 * kk}"/>`).join('') + `<path d="M${cx - 50},704 Q${cx},740 ${cx + 50},704" stroke="#c8a040" stroke-width="4" fill="none"/>`;
+    // пилястры
+    for (const px of [410, 830, 1250, 1670]) g += `<rect x="${px - 30}" y="790" width="60" height="830" fill="${V('#6a3a30', 0.1, 0.3)}"/><rect x="${px - 40}" y="790" width="80" height="30" fill="#c8a040"/>`;
+    // пол
+    g += `<rect x="-900" y="1610" width="3800" height="900" fill="#d8d0c0"/>`;
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 40; c++) if ((r + c) % 2) g += `<rect x="${-400 + c * 80}" y="${1610 + r * 48}" width="80" height="48" fill="#2a2228" opacity="0.85"/>`;
+    // герои
+    const sx = lerp(600, 1260, walk), jx = lerp(230, 880, walk), fy = 1720, fs = 1.28;
+    const gs = geo(sx, fy, fs, STEFANO), st = Math.sin(t * 6);
+    const SR = raise > 0 ? [lerp(sx + 110, sx + 120, raise), lerp(gs.sy + 180, gs.headY - 10, raise)] : [sx + 110, gs.sy + 180];
+    g += stefano(sx, fy, fs, { step: st * 0.6, look: lerp(0.6, -0.5, on(t, 2.0, 0.4)), grin: 0.4, blink: blink(t, 0.4), L: down(sx, fy, fs, STEFANO, -1), R: SR, RH: keyRing(t, glint) });
+    g += jepW(jx, fy, fs, { step: -st * 0.6, look: lerp(0.5, 0.8, open[1040]), lookUp: open[1040], grin: lerp(0.2, 0.7, open[1040]), blink: blink(t, 1.5), L: down(jx, fy, fs, JEP_WHITE, -1), R: down(jx, fy, fs, JEP_WHITE, 1) });
+    // передний план: столбики с канатом (параллакс 1.4)
+    let fg = ''; for (let i = 0; i < 6; i++) { const x = -100 + i * 520; fg += `<rect x="${x - 10}" y="1820" width="20" height="160" fill="#c8a040"/><circle cx="${x}" cy="1816" r="16" fill="#e0c060"/>` + (i < 5 ? `<path d="M${x},1830 Q${x + 260},1920 ${x + 520},1830" stroke="#8a1a24" stroke-width="16" fill="none"/>` : ''); }
+    g += par(-k * 300, 0, fg);
+    const cam = camTo(1.0, lerp(540, 1060, k), 1160, 540, 1160);
+    return { cam, els: [g, grade('#ffb060', 0.1), topShade(800, 0.7)] };
+  },
+
+  // 5. Сверхобщий, нижний ракурс. Кран вверх с отъездом (z 1.18 → 1.0, фокус от фокусника к аркам). Термы ночью.
+  // Схема: кирпичные арки y 260–1620; земля y 1620+; жираф x 660 (ноги 1650, s 0.88, голова y≈830); фокусник x 330 (ноги 1690, s 1.12);
+  // зрители-силуэты справа (x 900–1100); силуэт Джепа на переднем плане слева (x 90, параллакс).
+  // t0 — фокусник машет красной тканью; «фокусник» (1.13) — луч прожектора; «исчезнет» (3.37) — ткань накрывает жирафа; «жираф» (3.83) — вспышка, ткань падает пустой.
+  giraffe(t, T) {
+    const k = io(clamp(t / (T * 0.95)));
+    const spot = on(t, 1.05, 0.3), cover = on(t, 3.3, 0.35), poof = t - at(3.8), gone = on(t, 3.8, 0.12);
+    let g = `<rect x="-900" y="-900" width="2880" height="3720" fill="${grad([[0, '#050818'], [0.5, '#101a3a'], [1, '#1a1420']])}"/>`;
+    reseed(5); for (let i = 0; i < 70; i++) g += `<circle cx="${rnd() * 1300 - 100}" cy="${rnd() * 900}" r="1.5" fill="#fff" opacity="${0.3 + 0.5 * rnd()}"/>`;
+    // кирпичные арки терм
+    const brick = grad([[0, '#2a140e'], [0.45, '#7a3e24'], [1, '#b8683c']]);
+    g += `<path d="M-300,1620 L-300,260 L1400,260 L1400,1620 L1180,1620 L1180,820 Q1000,560 820,820 L820,1620 L240,1620 L240,820 Q60,560 -120,820 L-120,1620 Z" fill="${brick}"/>`;
+    g += `<path d="M240,1620 L240,860 Q530,520 820,860 L820,1620" fill="#0c1230" opacity="0"/>`;
+    for (let r = 0; r < 40; r++) g += `<path d="M-300,${280 + r * 34} L1400,${280 + r * 34}" stroke="#5a2a14" stroke-width="2" opacity="0.35"/>`;
+    g += `<path d="M240,1620 L240,860 Q530,520 820,860 L820,1620" stroke="#5a2a14" stroke-width="14" fill="none"/>`;
+    g += glow(530, 1500, 700, '#ffb060', 0.35) + glow(-120, 1400, 360, '#ffb060', 0.3) + glow(1180, 1400, 360, '#ffb060', 0.3);
+    // земля
+    g += `<rect x="-900" y="1620" width="2880" height="900" fill="${V('#5a4434', 0.08, 0.4)}"/>`;
+    // луч прожектора на фокусника
+    if (spot > 0) g += `<path d="M260,-100 L400,-100 L470,1720 L190,1720 Z" fill="#fff4d0" opacity="${0.1 * spot}"/><ellipse cx="330" cy="1700" rx="170" ry="34" fill="#fff0c0" opacity="${0.4 * spot}"/>`;
+    // жираф и ткань
+    const gx = 660, gy = 1650, gsz = 0.88;
+    if (gone < 1) g += `<g opacity="${1 - gone}">${giraffe(gx, gy, gsz)}</g>`;
+    const mgx = 330, mgy = 1690, ms = 1.12, mg = geo(mgx, mgy, ms, MAGIC);
+    const hand = cover > 0 ? [lerp(mgx + 150, mgx + 210, cover), lerp(mg.sy + 40, mg.top - 60, cover)] : [mgx + 150 + Math.sin(t * 5) * 30, mg.sy + 40 + Math.cos(t * 5) * 30];
+    if (cover <= 0) { const w = Math.sin(t * 6) * 40; g += `<path d="M${hand[0]},${hand[1]} Q${hand[0] + 120},${hand[1] - 60 + w} ${hand[0] + 220},${hand[1] + 40 + w} L${hand[0] + 160},${hand[1] + 200} Q${hand[0] + 60},${hand[1] + 140 - w} ${hand[0]},${hand[1] + 40} Z" fill="${V('#c8102a', 0.2, 0.3)}"/>`; }
+    else if (poof < 0.15) { const c = cover; g += `<path d="M${lerp(hand[0], gx - 200, c)},${lerp(hand[1], gy, c)} L${lerp(hand[0] + 40, gx - 130, c)},${lerp(hand[1], gy - 520 * gsz, c)} L${lerp(hand[0] + 80, gx + 120, c)},${lerp(hand[1], gy - 1000 * gsz, c)} L${lerp(hand[0] + 140, gx + 290, c)},${lerp(hand[1] + 20, gy - 900 * gsz, c)} L${lerp(hand[0] + 200, gx + 200, c)},${lerp(hand[1] + 60, gy - 480 * gsz, c)} L${lerp(hand[0] + 160, gx + 200, c)},${lerp(hand[1] + 200, gy, c)} Z" fill="${V('#c8102a', 0.2, 0.3)}"/>`; }
+    else { const f = clamp((poof - 0.15) / 0.5), top = lerp(gy - 1000 * gsz, gy - 30, io(f)); g += `<path d="M${gx - 200},${gy} L${gx - 130 - 30 * f},${lerp(gy - 520 * gsz, gy - 20, io(f))} L${gx + 120},${top} L${gx + 290 + 60 * f},${lerp(gy - 900 * gsz, gy - 20, io(f))} L${gx + 200 + 80 * f},${gy} Z" fill="${V('#c8102a', 0.2, 0.3)}"/>`; }
+    if (poof > 0 && poof < 1.2) { g += glow(gx + 40, gy - 500, 600 * clamp(poof * 3), '#fff8e0', 0.8 * clamp(1 - poof)); reseed(9); for (let i = 0; i < 26; i++) { const a = rnd() * Math.PI * 2, r = poof * (300 + rnd() * 300); g += `<circle cx="${gx + 40 + Math.cos(a) * r}" cy="${gy - 500 + Math.sin(a) * r}" r="${5 + rnd() * 5}" fill="${['#fff', '#ffd04a', '#ff8ad8'][i % 3]}" opacity="${clamp(1.2 - poof)}"/>`; } }
+    // фокусник с цилиндром
+    g += magician(mgx, mgy, ms, { look: cover > 0 ? 0.7 : 0.2, grin: 0.8, nod: spot * (1 - cover) * 1.5 * Math.max(0, Math.sin((t - at(1.1)) * 4)), blink: blink(t, 0.2), L: [mgx - 150, mg.sy + 30], R: hand });
+    g += `<rect x="${mgx - 58 * ms}" y="${mg.headY - 150 * ms}" width="${116 * ms}" height="${100 * ms}" fill="#0a0a10"/><rect x="${mgx - 58 * ms}" y="${mg.headY - 70 * ms}" width="${116 * ms}" height="${14 * ms}" fill="#b01020"/><ellipse cx="${mgx}" cy="${mg.headY - 52 * ms}" rx="${92 * ms}" ry="${14 * ms}" fill="#0a0a10"/>`;
+    // зрители справа
+    for (let i = 0; i < 4; i++) g += `<g opacity="0.9">${person(940 + i * 70, 1740 + (i % 2) * 30, 0.62, { ...PROPS, ...GUESTS[i], beard: false, sil: silFilter('#0e0a14') })}</g>`;
+    // передний план: силуэт Джепа (параллакс)
+    g += par(-k * 90, 0, `<g filter="${silFilter('#06040a')}">${jepD(40, 2260, 1.7, { L: down(40, 2260, 1.7, JEP_DARK, -1), R: down(40, 2260, 1.7, JEP_DARK, 1) })}</g>`);
+    const cam = camTo(lerp(1.18, 1.0, k), lerp(420, 540, k), lerp(1380, 1060, k), 540, 1100);
+    return { cam, els: [g, grade('#ffa060', 0.1), topShade(800, 0.75)] };
+  },
+
+  // 6. Средний, уровень глаз. Панорама справа налево (от диско-шара к витражу). Джеп в белом костюме стоит в центре (x 540, ноги 1970, s 1.7).
+  // Клуб → собор. «гремит» (0.53) — вспышка баса; «клубе» (1.13) — шар искрит, танцующие подпрыгивают; «вдруг» (1.93) — свет гаснет; «церковный» (2.43) — витраж; «хор» (2.90) — хор поёт, Джеп открывает глаза.
+  music(t, T) {
+    const k = io(clamp(t / (T * 0.95)));
+    const bass = on(t, 0.5, 0.1) * clamp(1 - (t - at(0.65)) / 0.4), jump = on(t, 1.1, 0.15), off = on(t, 1.9, 0.12), win = on(t, 2.4, 0.4), sing = on(t, 2.85, 0.3);
+    const club = 1 - off;
+    let g = `<rect x="-900" y="-900" width="2880" height="3720" fill="#06050c"/>`;
+    // собор (проявляется)
+    if (win > 0) {
+      let ch = `<rect x="-900" y="-900" width="2880" height="3720" fill="${grad([[0, '#141022'], [1, '#0a0810']])}"/>`;
+      for (const ax of [-60, 1140]) ch += `<path d="M${ax - 160},1900 L${ax - 160},700 Q${ax},400 ${ax + 160},700 L${ax + 160},1900" stroke="#2a2438" stroke-width="40" fill="none"/>`;
+      ch += `<circle cx="540" cy="780" r="250" fill="#1a1428"/>`;
+      const cs = ['#c8283a', '#2a6ad8', '#e8b030', '#3a9a5a', '#8a3ad8', '#e86a2a'];
+      for (let i = 0; i < 12; i++) { const a0 = i / 12 * Math.PI * 2, a1 = (i + 1) / 12 * Math.PI * 2; ch += `<path d="M540,780 L${540 + Math.cos(a0) * 230},${780 + Math.sin(a0) * 230} A230,230 0 0 1 ${540 + Math.cos(a1) * 230},${780 + Math.sin(a1) * 230} Z" fill="${cs[i % 6]}" opacity="0.85" stroke="#1a1428" stroke-width="10"/>`; }
+      ch += `<circle cx="540" cy="780" r="80" fill="#e8c050" stroke="#1a1428" stroke-width="10"/>` + glow(540, 780, 420, '#ffe8c0', 0.5);
+      ch += `<path d="M400,900 L680,900 L1100,1950 L-20,1950 Z" fill="#fff4dc" opacity="0.12"/><path d="M500,1000 L580,1000 L760,1950 L320,1950 Z" fill="#fff8e8" opacity="0.12"/>`;
+      for (let i = 0; i < 10; i++) { const x = 80 + i * 102; if (Math.abs(x - 540) < 160) continue; ch += `<rect x="${x - 6}" y="1760" width="12" height="60" fill="#f4ecd8"/>` + flame(x, 1758, 0.5, t, i) + glow(x, 1750, 50, '#ffc060', 0.5); }
+      for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) { const xl = 50 + i * 75 + r * 30, xr = 1030 - i * 75 - r * 30, y = 1600 + r * 110; ch += nun(xl, y, 0.85, sing * (0.6 + 0.4 * Math.abs(Math.sin(t * 3 + i)))) + nun(xr, y, 0.85, sing * (0.6 + 0.4 * Math.abs(Math.sin(t * 3 + i + 1)))); }
+      g += `<g opacity="${win}">${ch}</g>`;
+    }
+    // клуб
+    if (club > 0) {
+      let cl = '';
+      const cs = ['#ff2a8a', '#2ad0ff', '#8aff3a', '#ffd02a'];
+      for (let i = 0; i < 8; i++) { const a = Math.sin(t * 1.6 + i) * 30 + (i - 3.5) * 14, x0 = 100 + i * 125; cl += `<path d="M${x0},380 L${x0 + Math.tan(a * Math.PI / 180) * 1600 - 10},1980 L${x0 + Math.tan(a * Math.PI / 180) * 1600 + 10},1980 Z" fill="${cs[i % 4]}" opacity="${0.35 + 0.4 * bass}"/>`; }
+      cl += `<path d="M850,380 L850,640" stroke="#555" stroke-width="3"/><circle cx="850" cy="720" r="80" fill="${R('#c8c8d0')}"/>`;
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) cl += `<rect x="${786 + i * 22}" y="${656 + j * 22}" width="18" height="18" fill="#fff" opacity="${0.15 + 0.6 * Math.abs(Math.sin(t * 7 + i * 2 + j))}"/>`;
+      cl += `<circle cx="850" cy="720" r="80" fill="none" stroke="#06050c" stroke-width="4"/>` + glow(850, 720, 260, '#fff', 0.25 + 0.4 * jump * Math.abs(Math.sin(t * 9)));
+      for (let i = 0; i < 4; i++) { const x = [70, 220, 860, 1010][i], b = Math.abs(Math.sin(t * 8 + i)) * (16 + 40 * jump); cl += person(x, 1880 - b, 0.78, { ...PROPS, ...GUESTS[i + 2], arms: 'raise', beard: false, sil: silFilter(cs[i]) }); }
+      g += `<g opacity="${club}">${cl}</g>` + `<rect x="-900" y="-900" width="2880" height="3720" fill="#fff" opacity="${0.35 * bass}"/>`;
+    }
+    // Джеп
+    const jx = 540, jy = 1970, js = 1.7, gg = geo(jx, jy, js, JEP_WHITE);
+    const nod = club > 0.5 ? Math.abs(Math.sin(t * 8)) * 1.2 : 0;
+    const rim = club > 0.5 ? ['#ff2a8a', '#2ad0ff'][Math.floor(t * 4) % 2] : '#fff0d0';
+    g += glow(jx, gg.headY + 60, 300, rim, 0.25 + 0.2 * win);
+    g += jepW(jx, jy, js, { closed: sing < 0.5, nod, look: 0, lookUp: sing, grin: lerp(0.5, 0.2, sing), frown: lerp(0, 0.1, sing), L: down(jx, jy, js, JEP_WHITE, -1), R: down(jx, jy, js, JEP_WHITE, 1) });
+    g += `<rect x="-900" y="-900" width="2880" height="3720" fill="#000" opacity="${0.7 * off * (1 - win)}"/>`;
+    const cam = camTo(1.04, lerp(640, 460, k), 1140, 540, 1140);
+    return { cam, els: [g, grade(win > 0.5 ? '#ffd8a0' : '#a06ad8', 0.12), topShade(800, 0.6)] };
   },
 
   // 7. Сверхобщий, панорама Рима с холма на закате. Проезд слева направо над крышами.
   // Схема: небо (закат), солнце x 700, y 1000; холмы y 1080; купол собора x 700, y 860–1080; крыши терракотой y 1060–1450 в 3 слоя; пинии;
   // Колизей x 1200, низ 1300 (мал.); передний план — балюстрада y 1580+ и ветка пинии сверху слева (параллакс). Стрижи по дугам.
-  // «Оскар» (0.63) — золотая вспышка-звезда над куполом; «Рим» (1.40) — стикер Джепа на террасе; «билет» (4.30) — в кадр влетает билет «РИМ».
+  // «Оскар» (0.67) — звезда над куполом; «титров» (1.70) — стикер Джепа на террасе; «медленнее» (2.67) — стрижи замедляются; «билет» (3.80) — влетает билет «РИМ».
   rome(t, T) {
     const k = io(clamp(t / (T * 0.95)));
-    const star = on(t, 0.6, 0.35) * clamp(1 - (t - at(2.2)) / 0.8), tk = on(t, 4.0, 0.5);
+    const star = on(t, 0.6, 0.35) * clamp(1 - (t - at(2.2)) / 0.8), tk = on(t, 3.6, 0.5), tSw = t - 0.75 * Math.max(0, t - at(2.6));
     let g = `<rect x="-900" y="-900" width="2880" height="3720" fill="${grad([[0, '#2a1a4a'], [0.35, '#a84a6a'], [0.55, '#ff9a5a'], [0.7, '#ffd08a'], [1, '#c87a4a']])}"/>`;
     g += glow(700, 1020, 420, '#fff0c0', 0.6) + `<circle cx="700" cy="1030" r="70" fill="#fff4d0" opacity="0.9"/>`;
     g += par(-k * 30, 0, `<path d="M-400,1090 Q0,1030 400,1080 Q800,1040 1500,1090 L1500,1200 L-400,1200 Z" fill="#8a4a5a" opacity="0.7"/>`);
@@ -518,7 +531,7 @@ const shots = {
     g += par(-k * 70, 0, roofs(1180, 26, 1, '#b8705a', 70) + pine(-100, 1150, 1.1, '#3a3a2a') + pine(420, 1160, 0.9, '#3a3a2a'));
     g += par(-k * 110, 0, colosseum(1250, 1320, 300, 140, 0.5, 0.95) + roofs(1330, 20, 2, '#c8784a', 90));
     g += par(-k * 160, 0, roofs(1480, 14, 3, '#a85a3a', 110) + pine(900, 1500, 1.4, '#2a3420') + pine(100, 1480, 1.3, '#2a3420'));
-    reseed(12); for (let i = 0; i < 9; i++) { const ph = rnd() * 6, cx = 540 + Math.cos(t * 0.8 + ph) * (300 + i * 20), cy = 860 + Math.sin(t * 1.3 + ph) * 120 + i * 10; g += swift(cx, cy, 1 + (i % 3) * 0.3, t, ph); }
+    reseed(12); for (let i = 0; i < 9; i++) { const ph = rnd() * 6, cx = 540 + Math.cos(tSw * 0.8 + ph) * (300 + i * 20), cy = 860 + Math.sin(tSw * 1.3 + ph) * 120 + i * 10; g += swift(cx, cy, 1 + (i % 3) * 0.3, tSw, ph); }
     g += par(-k * 260, 0, `<rect x="-400" y="1600" width="2200" height="30" fill="#e8d8b8"/>` + Array.from({ length: 30 }, (_, i) => `<path d="M${-380 + i * 76},1630 q-16,34 0,56 q16,22 0,44 L${-380 + i * 76 + 26},1730 q-16,-22 0,-44 q16,-22 0,-56 Z" fill="#d8c8a4"/>`).join('') + `<rect x="-400" y="1730" width="2200" height="400" fill="#c8b490"/>`);
     g += par(-k * 300, 0, `<path d="M-200,520 Q200,600 420,700" stroke="#2a1a14" stroke-width="22" fill="none"/>` + [0, 1, 2, 3].map((i) => `<ellipse cx="${-60 + i * 120}" cy="${600 + i * 30}" rx="140" ry="44" fill="#1e2a14"/>`).join(''));
     const cam = { z: 1.06, x: 0, y: 0 };
@@ -526,13 +539,35 @@ const shots = {
     return { cam, els: [g, grade('#ff9a6a', 0.12), topShade(780, 0.6), fixed(cam, sticker(STICKERS.terrace, t, 2) + ticket(tkx, tky, lerp(40, -4, tk), lerp(0.6, 1, tk)))] };
   },
 
-  // 8. Средний, уровень глаз — рифма с хуком. Отъезд 1.25 → 1.0, раскрывает открытую дверь на террасу (схема — study(), mode night).
-  // t0 — вставляет чистый лист; «вторую книгу» (2.00) — лист светится, пальцы над клавишами; «танцевать» (3.80) — в двери проходит «паровозик», один машет; Джеп поворачивает голову к двери.
-  night(t, T) {
-    const k = io(clamp(t / (T * 0.9)));
-    const { g, face } = study(t, T, 'night');
-    const cam = camTo(lerp(1.25, 1.0, k), lerp(face[0] + 20, 540, k), lerp(face[1] + 140, 1150, k), 540, lerp(1110, 1150, k));
-    return { cam, els: [g, grade('#6a7ad8', 0.12), topShade(800, 0.7)] };
+  // 8. Крупный → общий. Отъезд 1.35 → 1.0. Та же терраса на рассвете после праздника (рифма с хуком: Джеп в жёлтом пиджаке на скамье).
+  // Схема: небо рассвет; Колизей x 780, низ 1250; солнце встаёт за ним; балюстрада y 1260–1388; пол y 1388+, конфетти; скамья x 130–560 (сиденье 1560); Джеп x 340, s 1.2.
+  // t0 — голубь клюёт конфетти; «последний» (0.77) — поворачивается к нам; «рассвета» (1.80) — солнце встаёт, тёплый свет, улыбка.
+  dawn(t, T) {
+    const k = io(clamp(t / (T * 0.92)));
+    const turn = on(t, 0.7, 0.4), sun = on(t, 1.7, 0.8);
+    let g = `<rect x="-900" y="-900" width="2880" height="3720" fill="${grad([[0, lerpC('#26305a', '#3a4a8a', sun)], [0.45, lerpC('#8a6a9a', '#e8a0a0', sun)], [0.62, lerpC('#e8a090', '#ffd0a0', sun)], [1, '#7a4a3a']])}"/>`;
+    const sy = lerp(1300, 1080, sun);
+    g += glow(780, sy, lerp(220, 420, sun), '#fff0c0', 0.45 + 0.35 * sun) + `<circle cx="780" cy="${sy}" r="74" fill="#fff4d0" opacity="${0.6 + 0.4 * sun}"/>`;
+    g += `<path d="M-300,1210 Q200,1130 540,1170 Q900,1140 1400,1210 L1400,1300 L-300,1300 Z" fill="#6a4a5a"/>`;
+    g += colosseum(780, 1250, 620, 270, 0.2 * sun, 1);
+    g += garland(-60, 520, 1170, 40, 0, 10).replace(/opacity="[0-9.]+"/g, 'opacity="0.05"');
+    g += balustrade(1260);
+    g += `<rect x="-900" y="1388" width="2880" height="900" fill="${V('#8a5040', 0.1, 0.4)}"/>`;
+    reseed(14); for (let i = 0; i < 70; i++) { const x = rnd() * 1200 - 60, y = 1420 + rnd() * 480; g += `<rect x="${x}" y="${y}" width="12" height="7" fill="${['#ff5a6a', '#ffd04a', '#5ad0ff', '#fff'][i % 4]}" opacity="0.8" transform="rotate(${rnd() * 180} ${x} ${y})"/>`; }
+    g += `<path d="M880,1700 l30,0 l-6,22 l-18,0 Z" fill="#e8f0f4" opacity="0.7" transform="rotate(70 895 1710)"/>`;
+    g += glow(780, 1500, 700, '#ffc080', 0.25 * sun);
+    // скамья и Джеп
+    g += `<rect x="130" y="1560" width="430" height="200" rx="8" fill="${V('#e4dccc', 0.06, 0.3)}"/><rect x="120" y="1550" width="450" height="22" rx="6" fill="#f0eadc"/>`;
+    const jx = 340, jy = 1560, js = 1.2, g0 = geo(jx, jy, js, { ...JEP_YELLOW, pose: 'sit' });
+    const glass = (hx, hy, s) => `<path d="M${hx - 18 * s},${hy - 70 * s} L${hx + 18 * s},${hy - 70 * s} L${hx + 4 * s},${hy - 30 * s} L${hx + 4 * s},${hy} L${hx - 4 * s},${hy} L${hx - 4 * s},${hy - 30 * s} Z" fill="#e8f0f4" opacity="0.8"/><path d="M${hx - 14 * s},${hy - 64 * s} L${hx + 14 * s},${hy - 64 * s} L${hx + 4 * s},${hy - 40 * s} L${hx - 4 * s},${hy - 40 * s} Z" fill="#ffd070" opacity="0.8"/>`;
+    g += jepY(jx, jy, js, { pose: 'sit', sitLegs: true, shin: 160, look: lerp(0.75, 0, turn), grin: lerp(0.1, 0.7, sun), frown: lerp(0.2, 0, sun), blink: blink(t, 0.5), L: [jx - 170, jy - 6], R: [jx + 150, jy - 30], RH: glass });
+    g += glow(jx, g0.headY + 40, 260, '#ffc080', 0.35 * sun);
+    // голубь клюёт конфетти
+    g += pigeon(760 + Math.sin(t * 2) * 10, 1760 + Math.abs(Math.sin(t * 5)) * 10, 0.9, false, t, 2);
+    const pot = (x) => `<path d="M${x - 90},1800 L${x + 90},1800 L${x + 70},1980 L${x - 70},1980 Z" fill="${V('#b8603a', 0.2, 0.3)}"/>` + [[-60, -40], [0, -90], [60, -30], [-20, -140], [40, -120]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${1780 + dy}" r="62" fill="${V('#2a5a2a', 0.15, 0.3)}"/><circle cx="${x + dx + 10}" cy="${1760 + dy}" r="12" fill="#ff7aa8"/>`).join('');
+    g += par(k * 60, 0, pot(1080));
+    const cam = camTo(lerp(1.35, 1.0, k), lerp(jx + 30, 540, k), lerp(g0.headY + 120, 1120, k), 540, lerp(1060, 1120, k));
+    return { cam, els: [g, grade('#ffb080', 0.12), topShade(900, 0.9)] };
   },
 };
 
