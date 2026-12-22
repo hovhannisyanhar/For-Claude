@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
-import {ROOT, browserArgs, flag, paths, readJson, slugArg, writeJson} from './lib.mjs';
+import {ROOT, browserArgs, bundleFor, flag, paths, readJson, slugArg, writeJson} from './lib.mjs';
 
 const slug = slugArg();
 const P = paths(slug);
@@ -46,7 +46,10 @@ writeJson(propsFile, props);
 const preview = flag('preview', false);
 const frames = flag('frames', undefined);
 const remotion = path.join(ROOT, 'node_modules', '.bin', 'remotion');
-const common = ['src/index.ts', composition, `--props=${propsFile}`, '--log=error', ...browserArgs()];
+// Одна сборка на видео и обложку, только с файлами этого ролика
+const {serveUrl, cleanup} = await bundleFor(slug, props, script.instaCover, script.cover);
+process.on('exit', cleanup);
+const common = [serveUrl, composition, `--props=${propsFile}`, '--log=error', ...browserArgs()];
 
 const videoOut = path.join(P.outDir, preview ? 'preview.mp4' : `${slug}.mp4`);
 console.log(`🎬 Рендер ${path.relative(ROOT, videoOut)} …`);
@@ -82,7 +85,7 @@ if (!preview) {
 	writeJson(coverProps, instaCover ?? (fontCover ? script.cover : {...props, showCaptions: false}));
 	execFileSync(
 		remotion,
-		['still', 'src/index.ts', instaCover ? 'InstaCover' : fontCover ? 'CinemaCover' : composition, `--props=${coverProps}`, '--log=error', ...browserArgs(), path.join(P.outDir, 'cover.jpg'), `--frame=${instaCover || fontCover ? 0 : script.coverFrame ?? 28}`, '--jpeg-quality=95'],
+		['still', serveUrl, instaCover ? 'InstaCover' : fontCover ? 'CinemaCover' : composition, `--props=${coverProps}`, '--log=error', ...browserArgs(), path.join(P.outDir, 'cover.jpg'), `--frame=${instaCover || fontCover ? 0 : script.coverFrame ?? 28}`, '--jpeg-quality=95'],
 		{cwd: ROOT, stdio: 'inherit'},
 	);
 	fs.rmSync(coverProps);

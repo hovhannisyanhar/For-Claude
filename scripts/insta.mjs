@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
-import {ROOT, browserArgs, paths, readJson, slugArg, writeJson} from './lib.mjs';
+import {ROOT, browserArgs, bundleFor, paths, readJson, slugArg, writeJson} from './lib.mjs';
 
 const slug = slugArg();
 const P = paths(slug);
@@ -16,6 +16,8 @@ fs.mkdirSync(P.outDir, {recursive: true});
 const propsFile = path.join(P.outDir, 'insta-props.json');
 writeJson(propsFile, script.instaCover);
 const out = path.join(P.outDir, 'cover-insta.jpg');
-execFileSync(path.join(ROOT, 'node_modules', '.bin', 'remotion'), ['still', 'src/index.ts', 'InstaCover', out, `--props=${propsFile}`, '--log=error', '--jpeg-quality=95', ...browserArgs()], {cwd: ROOT, stdio: 'inherit'});
+const {serveUrl, cleanup} = await bundleFor(slug, script.instaCover);
+process.on('exit', cleanup);
+execFileSync(path.join(ROOT, 'node_modules', '.bin', 'remotion'), ['still', serveUrl, 'InstaCover', out, `--props=${propsFile}`, '--log=error', '--jpeg-quality=95', ...browserArgs()], {cwd: ROOT, stdio: 'inherit'});
 fs.rmSync(propsFile);
 console.log(`✅ ${path.relative(ROOT, out)}`);

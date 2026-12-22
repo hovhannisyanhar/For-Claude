@@ -95,7 +95,7 @@ export const normalizeLoudness = (src, dst, target, maxGain = 18) => {
 	return {from: cur, gain};
 };
 
-/** Баланс ElevenLabs: {used, limit, left, tier} или null, если ключ не может читать подписку */
+/** Баланс ElevenLabs: {used, limit, left, tier} или null, если ключ не может читать подписку. Сразу после генерации отстаёт на минуты */
 export const elevenCredits = async () => {
 	try {
 		const r = await fetch('https://api.elevenlabs.io/v1/user/subscription', {headers: {'xi-api-key': process.env.ELEVENLABS_API_KEY || 'injected-by-proxy'}});
@@ -107,8 +107,73 @@ export const elevenCredits = async () => {
 	}
 };
 
-/** Печатает фактический расход между двумя замерами баланса */
-export const reportSpent = (before, after, what) => {
-	if (!before || !after) return;
-	console.log(`💳 ${what}: потрачено ${after.used - before.used} кредитов ElevenLabs, осталось ${after.left} из ${after.limit}`);
+/** Последние генерации ElevenLabs (новые первыми): у каждой точное списание character_count_change_from/to */
+export const elevenHistory = async (n = 100) => {
+	try {
+		const r = await fetch(`https://api.elevenlabs.io/v1/history?page_size=${n}`, {headers: {'xi-api-key': process.env.ELEVENLABS_API_KEY || 'injected-by-proxy'}});
+		return r.ok ? ((await r.json()).history ?? []) : null;
+	} catch {
+		return null;
+	}
+};
+
+/**
+ * Печатает фактический расход генераций, начатых не раньше since (мс).
+ * Берём из истории, а не из счётчика подписки: тот обновляется с задержкой и показывал «потрачено 0».
+ * before — баланс до генерации; expected — сколько генераций сделано; если в истории их пока меньше, немного ждём.
+ */
+export const reportSpent = async (before, since, expected, what) => {
+	if (!expected) return;
+	let items = [];
+	for (let k = 0; k < 4; k++) {
+		if (k) await new Promise((r) => setTimeout(r, 3000));
+		const h = await elevenHistory(100);
+		if (!h) break;
+		items = h.filter((x) => x.date_unix * 1000 >= since - 2000);
+		if (items.length >= expected) break;
+	}
+	const spent = items.reduce((a, x) => a + (x.character_count_change_to - x.character_count_change_from), 0);
+	const bal = await elevenCredits();
+	const used = Math.max(bal?.used ?? 0, (before?.used ?? 0) + spent);
+	const left = before ? `, осталось ${before.limit - used} из ${before.limit}` : '';
+	if (items.length < expected) console.log(`💳 ${what}: в истории ElevenLabs пока ${items.length} из ${expected} генераций, по ним ${spent} кредитов${left}`);
+	else console.log(`💳 ${what}: потрачено ${spent} кредитов ElevenLabs (по истории генераций)${left}`);
+};
+
+/**
+ * Сборка Remotion только с файлами этого ролика. Обычная сборка копирует весь public/ (сотни МБ чужих роликов).
+ * Берём всё из public/, кроме assets/ и generated/, а из них — папку slug и те, на которые ссылаются props.
+ * Возвращает {serveUrl, cleanup}.
+ */
+export const bundleFor = async (slug, ...props) => {
+	const {bundle} = await import('@remotion/bundler');
+	const os = await import('node:os');
+	const pub = path.join(ROOT, 'public');
+	const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'video-public-'));
+	const link = (src, dst) => {
+		if (fs.statSync(src).isDirectory()) {
+			fs.mkdirSync(dst, {recursive: true});
+			for (const f of fs.readdirSync(src)) link(path.join(src, f), path.join(dst, f));
+			return;
+		}
+		try {
+			fs.linkSync(src, dst);
+		} catch {
+			fs.copyFileSync(src, dst);
+		}
+	};
+	const heavy = ['assets', 'generated'];
+	const need = new Set(heavy.map((d) => `${d}/${slug}`));
+	for (const m of JSON.stringify(props).matchAll(/"\/?(assets|generated)\/([^/"]+)\//g)) need.add(`${m[1]}/${m[2]}`);
+	let serveUrl;
+	const cleanup = () => [tmp, serveUrl].filter(Boolean).forEach((d) => fs.rmSync(d, {recursive: true, force: true}));
+	try {
+		for (const f of fs.readdirSync(pub)) if (!heavy.includes(f)) link(path.join(pub, f), path.join(tmp, f));
+		for (const d of need) if (fs.existsSync(path.join(pub, d))) link(path.join(pub, d), path.join(tmp, d));
+		serveUrl = await bundle({entryPoint: path.join(ROOT, 'src/index.ts'), publicDir: tmp, rootDir: ROOT});
+	} catch (e) {
+		cleanup();
+		throw e;
+	}
+	return {serveUrl, cleanup};
 };

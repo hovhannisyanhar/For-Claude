@@ -7,7 +7,7 @@
 //   npm run tmdb -- posters <slug> <id> [--tv]                   → постеры (сначала русские, потом английские, потом без текста) + контакт-лист
 //   npm run tmdb -- cast <slug> <id> [--tv]                      → актёры с ролями (id персоны)
 //   npm run tmdb -- person <slug> <personId> [--movie=<id>]      → фото актёра: кадры, где он отмечен (из этого фильма — первыми), + портреты
-//   npm run tmdb -- get <slug> <номер|путь /abc.jpg> --as=имя    → оригинал в public/assets/<slug>/имя.jpg (номер — из последнего списка)
+//   npm run tmdb -- get <slug> <номер|путь /abc.jpg> --as=имя [--from=stills|posters|person-<id>] → оригинал в public/assets/<slug>/имя.jpg (номер — из последнего списка или из --from)
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -30,10 +30,11 @@ async function api(p, q = {}) {
 }
 
 // список последнего вывода — чтобы `get` брал картинку по номеру
-const listFile = (slug) => path.join(ROOT, 'out', slug, 'tmdb', 'last.json');
-function saveList(slug, items) {
+// имя списка: stills | posters | person-<id>; last — последний. --from=stills берёт номер из нужного списка без повторного запроса
+const listFile = (slug, name = 'last') => path.join(ROOT, 'out', slug, 'tmdb', `${name}.json`);
+function saveList(slug, items, name) {
 	fs.mkdirSync(path.dirname(listFile(slug)), {recursive: true});
-	fs.writeFileSync(listFile(slug), JSON.stringify(items, null, 2));
+	for (const n of ['last', name]) fs.writeFileSync(listFile(slug, n), JSON.stringify(items, null, 2));
 }
 
 async function sheet(slug, name, items) {
@@ -58,7 +59,18 @@ for k,i in enumerate(ims):
 o.save(sys.argv[2],quality=85)`, dir, out]);
 	console.log('контакт-лист: ' + path.relative(ROOT, out));
 }
-const show = (items) => items.forEach((it, i) => console.log(`${i + 1}. ${it.w}×${it.h}  ${it.note || ''}  ${IMG}/original${it.path}`));
+// Компактно: подряд идущие картинки с одним размером и пометкой — одной строкой («4–17. 3840×2160 без текста»).
+// Ссылки не печатаем: get берёт картинку по номеру, сами пути — в out/<slug>/tmdb/<список>.json (--urls — показать).
+const show = (items) => {
+	const line = (it) => `${it.w}×${it.h}  ${it.note || ''}`;
+	if (opt.urls) return items.forEach((it, i) => console.log(`${i + 1}. ${line(it)}  ${IMG}/original${it.path}`));
+	for (let i = 0; i < items.length; ) {
+		let j = i;
+		while (j + 1 < items.length && line(items[j + 1]) === line(items[i])) j++;
+		console.log(`${j > i ? `${i + 1}–${j + 1}` : i + 1}. ${line(items[i])}`);
+		i = j + 1;
+	}
+};
 
 if (cmd === 'search') {
 	const r = await api(`/search/${kind}`, {query: a1, year: kind === 'movie' ? opt.year : undefined, first_air_date_year: kind === 'tv' ? opt.year : undefined, language: 'ru-RU'});
@@ -71,7 +83,7 @@ if (cmd === 'search') {
 	const items = (cmd === 'stills' ? r.backdrops : r.posters)
 		.sort((a, b) => (rank[a.iso_639_1] ?? 3) - (rank[b.iso_639_1] ?? 3) || b.width - a.width)
 		.map((b) => ({path: b.file_path, w: b.width, h: b.height, note: b.iso_639_1 ? `текст:${b.iso_639_1}` : 'без текста'}));
-	show(items); saveList(slug, items);
+	show(items); saveList(slug, items, cmd);
 	if (items.length) await sheet(slug, cmd, items);
 } else if (cmd === 'cast') {
 	const r = await api(`/${kind}/${a2}/${kind === 'tv' ? 'aggregate_credits' : 'credits'}`, {language: 'ru-RU'});
@@ -83,12 +95,12 @@ if (cmd === 'search') {
 		...tagged.results.sort((a, b) => (String(b.media?.id) === String(opt.movie)) - (String(a.media?.id) === String(opt.movie))).map((t) => ({path: t.file_path, w: t.width, h: t.height, note: `${String(t.media?.id) === String(opt.movie) ? '★ ' : ''}кадр/съёмки: ${t.media?.title || t.media?.name || ''}`})),
 		...prof.profiles.map((p) => ({path: p.file_path, w: p.width, h: p.height, note: 'портрет'})),
 	];
-	show(items); saveList(slug, items);
+	show(items); saveList(slug, items, `person-${a2}`);
 	if (items.length) await sheet(slug, `person-${a2}`, items);
 } else if (cmd === 'get') {
 	const slug = a1;
 	let p = a2;
-	if (/^\d+$/.test(p)) p = JSON.parse(fs.readFileSync(listFile(slug), 'utf8'))[+p - 1].path;
+	if (/^\d+$/.test(p)) p = JSON.parse(fs.readFileSync(listFile(slug, opt.from), 'utf8'))[+p - 1].path;
 	p = p.replace(/^.*\/t\/p\/[a-z0-9_]+/, '');
 	const name = opt.as || path.basename(p, path.extname(p));
 	const dir = path.join(ROOT, 'public', 'assets', slug);

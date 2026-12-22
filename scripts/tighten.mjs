@@ -2,6 +2,8 @@
 // и ускорить речь (ffmpeg atempo, тон не меняется). Тайминги слов пересчитываются.
 //   npm run tighten -- <slug> [--tempo=1.1]   (по умолчанию script.tts.tempo или 1.0)
 // После повторного npm run tts запускать снова.
+// Печатает начало каждого слова (для событий в сценах, как --at="1:0.2" в scenes3d: +0,13 с — задержка голоса в сцене)
+// и собирает склейку голоса с паузами ролика: out/<slug>/voice-preview.mp3.
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -68,3 +70,18 @@ for (const [i, sc] of man.scenes.entries()) {
 }
 writeJson(P.manifest, man);
 console.log(`Итого речи: ${man.scenes.reduce((a, s) => a + s.duration, 0).toFixed(1)} с (темп ×${tempo})`);
+
+// Тайминги слов от начала речи сцены
+for (const [i, sc] of man.scenes.entries()) if (sc.words?.length) console.log(`${i + 1}: ${sc.words.map((w) => `${w.text}@${w.start.toFixed(2)}`).join(' ')}`);
+// Склейка без видео: те же паузы, что в ролике (задержка голоса 4 кадра + pause сцены)
+if (man.scenes.every((sc) => sc.audio)) {
+	const FPS = 30, AUDIO_DELAY = 4, PAUSE = 10;
+	const preview = path.join(P.outDir, 'voice-preview.mp3');
+	fs.mkdirSync(P.outDir, {recursive: true});
+	const chain = man.scenes.map((sc, i) => {
+		const len = (AUDIO_DELAY + Math.ceil(sc.duration * FPS) + (script.scenes[i].pause ?? PAUSE)) / FPS;
+		return `[${i}:a]aresample=44100,aformat=channel_layouts=mono,adelay=${Math.round((AUDIO_DELAY / FPS) * 1000)},apad,atrim=duration=${len.toFixed(3)}[a${i}]`;
+	});
+	execFileSync('ffmpeg', ['-v', 'error', '-y', ...man.scenes.flatMap((sc) => ['-i', path.join(ROOT, 'public', sc.audio)]), '-filter_complex', `${chain.join(';')};${man.scenes.map((_, i) => `[a${i}]`).join('')}concat=n=${man.scenes.length}:v=0:a=1[o]`, '-map', '[o]', '-c:a', 'libmp3lame', '-q:a', '2', preview]);
+	console.log(`Склейка голоса: ${path.relative(ROOT, preview)} (${probeDuration(preview).toFixed(1)} с)`);
+}

@@ -16,6 +16,8 @@ const script = readJson(P.script);
 const man = fs.existsSync(P.manifest) ? readJson(P.manifest) : {scenes: []};
 const model = script.tts?.model || 'eleven_multilingual_v2';
 const rate = /flash|turbo/.test(model) ? 0.5 : 1;
+// eleven_v4: по истории 35 озвучек (ноябрь–декабрь 2026) списывается ровно ~0,4 кредита за символ
+const factRate = /eleven_v4/.test(model) ? 0.4 : null;
 const voiceId = script.tts?.voiceId || 'default';
 const voiceKey = `${voiceId}/${model}/${script.tts?.speed ?? 1.05}/${JSON.stringify(script.tts?.settings ?? {})}`;
 
@@ -49,7 +51,7 @@ const tts = Math.ceil(ttsChars * rate);
 const sfx = Math.ceil(sfxSec * SFX_PER_SEC);
 const music = Math.ceil(musicMin * MUSIC_PER_MIN);
 console.log(`Смета ElevenLabs для «${slug}»`);
-console.log(`  Озвучка (${model}): ${todo.length ? `сцены ${todo.join(', ')} — ${ttsChars} символов ≈ ${tts} кредитов` : 'всё в кэше — 0'}`);
+console.log(`  Озвучка (${model}): ${todo.length ? `сцены ${todo.join(', ')} — ${ttsChars} символов ≈ ${tts} кредитов${factRate ? ` (верхняя граница; по факту спишется ≈${Math.ceil(ttsChars * factRate)})` : ''}` : 'всё в кэше — 0'}`);
 console.log(`  Звуки: ${sfxN ? `${sfxN} шт., ${sfxSec} с ≈ ${sfx} кредитов (оценка)` : 'нет новых — 0'}`);
 console.log(`  Музыка: ${musicMin ? `~${musicMin.toFixed(1)} мин ≈ ${music} кредитов (оценка)` : haveMusic ? 'уже есть — 0' : 'не нужна — 0'}`);
 const bal = await elevenCredits();

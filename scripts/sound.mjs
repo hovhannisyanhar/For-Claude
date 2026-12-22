@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import {elevenCredits, flag, normalizeLoudness, reportSpent, paths, probeDuration, readJson, slugArg, writeJson} from './lib.mjs';
+import {elevenCredits, flag, normalizeLoudness, paths, probeDuration, readJson, slugArg, writeJson} from './lib.mjs';
 
 // Шумы и музыка приводятся к −20 LUFS (голос −16), volume в сценарии — множитель к этому уровню
 const BED_LUFS = -20;
@@ -74,4 +74,5 @@ if (script.musicPrompt && !flag('no-music', false)) {
 }
 writeJson(path.join(P.genDir, 'sound.json'), out);
 console.log(`🎧 ${out.scenes.flat().length} звуков${out.music ? ' + музыка' : ''}, ролик ~${totalSec.toFixed(1)} с`);
-reportSpent(creditsBefore, await elevenCredits(), 'звуки и музыка');
+const creditsAfter = await elevenCredits();
+if (creditsBefore && creditsAfter) console.log(`💳 звуки и музыка: по счётчику ${creditsAfter.used - creditsBefore.used} кредитов (обновляется с задержкой), осталось ${creditsAfter.left} из ${creditsAfter.limit}`);

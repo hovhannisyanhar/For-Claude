@@ -120,6 +120,7 @@ npm run make -- <slug>                    # = tts + render
 - Предпросмотр в браузере: `npm run studio`.
 - Листы готового ролика по 4 кадра в секунду: `npm run review -- <slug>` (`--file=x.mp4` — любой mp4).
 - Тип-чек: `npm run check`.
+- Рендер, `stills` и `insta` собирают только файлы своего ролика (`bundleFor` в `scripts/lib.mjs`): картинка из чужой папки `assets/` попадёт в кадр, только если путь к ней есть в сценарии.
 - Проверочные кадры одной сборкой: `npm run stills -- <slug> 120 300 450` → `out/<slug>/stills/` (нужен `out/<slug>/props.json` от рендера).
 - Node `fetch` в облачной сессии ходит через прокси только с `NODE_USE_ENV_PROXY=1` (уже прописано в npm-скриптах).
 - Рендер использует Chromium из `/opt/pw-browsers` если он есть (`REMOTION_BROWSER` переопределяет).

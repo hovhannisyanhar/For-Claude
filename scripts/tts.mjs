@@ -106,6 +106,8 @@ const openai = async (text) => {
 
 fs.mkdirSync(P.genDir, {recursive: true});
 const creditsBefore = provider === 'elevenlabs' ? await elevenCredits() : null;
+const startedAt = Date.now();
+let generated = 0;
 const old = fs.existsSync(P.manifest) ? readJson(P.manifest) : {scenes: []};
 const voiceKey = provider === 'elevenlabs' ? `${EL.voiceId}/${EL.model}/${script.tts?.speed ?? 1.05}/${JSON.stringify(script.tts?.settings ?? {})}` : provider === 'openai' ? `${OA.voice}/${OA.model}` : 'none';
 const out = {provider, scenes: []};
@@ -142,6 +144,7 @@ for (const [i, sc] of script.scenes.entries()) {
 		provider === 'openai'
 			? await openai(sc.voice)
 			: await elevenlabs(sc.ttsText ?? sc.voice, script.scenes[i - 1]?.voice, script.scenes[i + 1]?.voice);
+	generated++;
 	const abs = path.join(P.genDir, file);
 	fs.writeFileSync(abs, r.audio);
 	normalizeLoudness(abs, abs, VOICE_LUFS);
@@ -162,4 +165,4 @@ out.scenes.forEach((e, i) => {
 writeJson(P.manifest, out);
 const total = out.scenes.reduce((a, s) => a + s.duration, 0);
 console.log(`\nГотово: ${out.scenes.length} сцен, ~${total.toFixed(1)} с речи → ${path.relative(process.cwd(), P.manifest)}`);
-if (creditsBefore) reportSpent(creditsBefore, await elevenCredits(), 'озвучка');
+if (provider === 'elevenlabs') await reportSpent(creditsBefore, startedAt, generated, 'озвучка');
