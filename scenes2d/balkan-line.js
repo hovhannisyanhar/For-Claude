@@ -192,7 +192,7 @@ const shots = {
   heli(t, T) {
     const heard = on(t, 1.35, 0.45), rel = on(t, 3.3, 0.22), fall = clamp((t - at(3.38)) / 1.0), end = on(t, 4.45, 0.5);
     const px = 712, py = 1484, ps = 1.14, pg = geo(px, py, ps, PRIS);
-    let g = outside(t);
+    let g = outside(t) + rect(400, 590, 620, 230, grad([[0, '#0c1a22', 0.6], [1, '#0c1a22', 0]]));
     if (fall < 1) {
       const k = fall * fall, sc = 1 - 0.86 * io(fall), sway = wave(t, 1.1) * 1.5 * (1 - fall);
       const p = pris(px, py, ps, { look: -0.8, frown: -0.7, worried: true, L: [px - 26, pg.sy + 150], R: [px + 22, pg.sy + 146], noR: false,
@@ -282,7 +282,7 @@ const shots = {
     g += `<ellipse cx="780" cy="1620" rx="260" ry="26" fill="#ff5a98" opacity="0.22"/><ellipse cx="1450" cy="1630" rx="300" ry="26" fill="#ffb850" opacity="0.22"/>`;
     // гость и Вера
     const stop = on(t, 1.35, 0.4), gx = lerp(790, 905, io((t - at(1.65)) / 0.7)), gq = geo(gx, 1528, 1.1, CIV[0]);
-    g += shadow(gx, 1526, 130) + figure(gx, 1528, 1.1, { ...CIV[0], look: -0.8, zip: true, step: wave(t, 1.1) * 0.6, L: [gx - 104, gq.sy + 240 - stop * 40], R: [gx + 106, gq.sy + 240 - stop * 40] });
+    g += shadow(gx, 1526, 130) + figure(gx, 1528, 1.1, { ...CIV[0], look: -0.8, zip: true, step: wave(t, 1.1) * 0.6, L: [gx - 100, gq.sy + 242], R: [gx + 102, gq.sy + 242] });
     const vq = geo(480, 1532, 1.2, VERA);
     g += shadow(480, 1530, 140) + vera(480, 1532, 1.2, { shirt: '#26262c', rig: null, zip: true, look: lerp(-0.2, 0.8, on(t, 0.8)), frown: lerp(0.3, 0.8, stop), blink: blink(t, 1), R: handPath(t, [[0, [574, vq.sy + 262]], [at(1.3), [728, vq.sy + 34], { dur: 0.45 }]]), openR: t > at(1.5), L: [480 - 98, vq.sy + 262] });
     // Шаталов с паспортом
@@ -359,7 +359,7 @@ const shots = {
       g += `<path d="M190,660 l60,90 l-20,60 l50,60" stroke="#dff0ee" stroke-width="4" fill="none" opacity="0.6"/>`;
       g += `<path d="M-900,1070 H1980 V2820 H-900 Z" fill="${V('#5a6a64', 0.1, 0.45)}"/>`; for (let i = -8; i < 10; i++) g += `<path d="M${540 + i * 90},1070 L${540 + i * 300},1900" stroke="#46544f" stroke-width="4"/>`; [1120, 1200, 1320, 1500].forEach((y) => g += `<path d="M-900,${y} H1980" stroke="#46544f" stroke-width="4"/>`);
       const gd = (x, ph) => { const s = 0.72, q = geo(x, 1150, s, GIREY); return shadow(x, 1148, 80) + girey(x, 1150, s, { id: 'g' + ph, dark: '#0f1819', noL: false, R: [x + 30, q.sy + 130], L: [x - 50, q.sy + 95], RH: ak(0.62, -32) }); };
-      g += gd(170 + wave(t, 0.12) * 46, 1) + gd(905 - wave(t, 0.12) * 40, 2);
+      g += gd(232 + wave(t, 0.12) * 16, 1) + gd(828 - wave(t, 0.12) * 16, 2);
       [90, 960].forEach((x) => g += rect(x - 34, -900, 68, 2040, V('#7c8c88', 0.15, 0.35)) + rect(x - 46, 1120, 92, 30, '#5a6864'));
       const row = [[1, 300, 1235, 0.68], [0, 450, 1215, 0.66], [2, 640, 1220, 0.67], [3, 800, 1240, 0.68], [2, 215, 1360, 0.84], [1, 895, 1370, 0.84]];
       row.forEach(([i, x, y, s], n) => { const q = geo(x, y, s, { ...CIV[i], pose: 'sit' }); g += shadow(x, y + 26 * s, 130 * s) + figure(x, y, s, { ...CIV[i], id: 'c' + n, zip: i !== 3, pose: 'sit', sitLegs: 'ground', look: wave(t, 0.15, n) * 0.6, nod: 0.8 + wave(t, 0.3, n) * 0.6, blink: blink(t, n * 0.8), L: [x - 62 * s, q.sy + 128 * s], R: [x + 62 * s, q.sy + 128 * s] }); });
@@ -445,7 +445,7 @@ const shots = {
   question(t, T) {
     const px = 575, py = 1764, s = 1.6, q = geo(px, py, s, PRIS), open = on(t, 1.6, 0.35), lean = 2 + wave(t, 0.8) * 1.4 + on(t, 1.0, 0.5) * 3 + open * 3;
     const rope = `<g transform="translate(${px} ${q.sy + 246})"><path d="M-66,-20 L60,-24 M-66,0 L60,-4 M-66,19 L60,15" stroke="#c8b48a" stroke-width="13" stroke-linecap="round"/></g>`;
-    let g = outside(t + 2, 1240) + `<g transform="rotate(${lean} ${px} ${py})">` + pris(px, py, s, { look: -0.15, lookUp: 0.4 * (1 - open), frown: -0.9, worried: true, blink: blink(t, 2.9), L: [px - 34, q.sy + 248], R: [px + 30, q.sy + 242] }) + rope + '</g>';
+    let g = outside(t + 2, 1240) + rect(60, 440, 960, 440, grad([[0, '#0c1a22', 0.78], [0.55, '#0c1a22', 0.5], [1, '#0c1a22', 0]])) + `<g transform="rotate(${lean} ${px} ${py})">` + pris(px, py, s, { look: -0.15, lookUp: 0.4 * (1 - open), frown: -0.9, worried: true, blink: blink(t, 2.9), L: [px - 34, q.sy + 248], R: [px + 30, q.sy + 242] }) + rope + '</g>';
     let w = `<path fill-rule="evenodd" d="M-900,-900 H1980 V2820 H-900 Z M110,560 Q110,480 190,480 H900 Q980,480 980,560 V1770 H110 Z" fill="${V('#3a463e', 0.05, 0.45)}"/>${rect(110, 1766, 870, 24, '#d8b23a')}<path d="M110,1770 V560 Q110,480 190,480 H900 Q980,480 980,560 V1770" fill="none" stroke="#1e2622" stroke-width="26"/>`;
     for (let i = 0; i < 12; i++) w += `<circle cx="70" cy="${560 + i * 110}" r="8" fill="#1e2622"/><circle cx="1020" cy="${560 + i * 110}" r="8" fill="#1e2622"/>`;
     g += w;
