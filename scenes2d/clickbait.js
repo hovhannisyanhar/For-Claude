@@ -1,6 +1,6 @@
 // «Кликбейт» (Clickbait, 2021) — 8 сцен в 2D-векторе. Имя плана = set сцены в videos/clickbait/script.json.
 // Палитра: холодная ночь, синее свечение экранов (#35d0ff), чёрный полиэтилен за Ником; тёплый сад — только в сцене ссоры; акцент — красный REC #ff4d5e.
-import { run, person, setProportions, V, R, grad, glow, silFilter, def, rnd, reseed, shade, lerp, ease, clamp, wave } from './core.js';
+import { run, person, arm2d, setProportions, V, R, grad, glow, silFilter, def, rnd, reseed, shade, lerp, ease, clamp, wave } from './core.js';
 
 const PROPS = { head: 0.64, legs: 1.35, torso: 1.15, slim: 0.84, hand: 0.72 };
 setProportions(PROPS);
@@ -116,7 +116,7 @@ const girl = (x, y, s, o = {}) => figure(x, y, s, { ...GIRL, ...o });
 function handToMouth(x, y, s, o, side = 1) {
   const { top, ey, hs } = geo(x, y, s, o);
   const sx = x + side * 108 * s, sy = top + 40 * s, hx = x + side * 26 * hs, hy = ey + 64 * hs;
-  return `<path d="M${sx},${sy} Q${x + side * 150 * s},${sy + 150 * s} ${hx},${hy}" stroke="${shade(o.shirt, 0.1)}" stroke-width="${50 * s}" fill="none" stroke-linecap="round"/><ellipse cx="${hx}" cy="${hy}" rx="${26 * s}" ry="${30 * s}" fill="${R(o.skin)}"/>`;
+  return arm2d({ S: [sx, sy], target: [hx, hy], s, side, L1: 132 * s, L2: 126 * s, w: 50 * s, sleeve: o.shirt, skin: o.skin, hand: (px, py) => `<ellipse cx="${px}" cy="${py}" rx="${26 * s}" ry="${30 * s}" fill="${R(o.skin)}"/>` });
 }
 
 // ---------- реквизит ----------

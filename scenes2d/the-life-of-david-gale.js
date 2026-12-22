@@ -468,7 +468,7 @@ const shots = {
       `<rect width="1080" height="1920" fill="${grad([[0, '#8a9488'], [1, '#5a6258']])}"/>`,
       blocks(0, 300, 1080, 1100, '#9aa496', 'vw'),
       // Гейл за стеклом
-      gale(600, 1500, 1.7, { pose: 'sit', arms: only > 0.5 ? 'point' : 'table', look: lerp(-0.3, -0.7, only), frown: lerp(0.3, 0.1, money), smile: only > 0.6, blink: blink(t, 0.6) }),
+      gale(600, 1500, 1.7, { pose: 'sit', arms: only > 0.5 ? 'point' : 'table', pointTo: [130, -100], look: lerp(-0.3, -0.7, only), frown: lerp(0.3, 0.1, money), smile: only > 0.6, blink: blink(t, 0.6) }),
       // стекло с бликами и рамой
       `<rect x="80" y="420" width="920" height="980" fill="#cfe4e8" opacity="0.14"/><path d="M180,460 L380,460 L160,1300 L80,1300 Z M700,460 L760,460 L560,1360 L500,1360 Z" fill="#fff" opacity="0.1"/><rect x="60" y="400" width="960" height="1020" fill="none" stroke="#4a5248" stroke-width="30"/><rect x="530" y="400" width="20" height="1020" fill="#4a5248" opacity="0"/>`,
       // стойка и телефонная трубка

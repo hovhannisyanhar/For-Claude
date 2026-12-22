@@ -1,7 +1,7 @@
 // «Нарко» (Narcos, 2015) — 8 сцен в 2D-векторе. Имя плана = set сцены в videos/narcos/script.json.
 // Медельин 80-х: жаркая терракота и зелёные холмы днём → ночь с огнями города и красно-синими мигалками.
 // Спойлеры не рисуем: ни тюрьмы «Ла Катедраль», ни побега, ни крыши, ни судьбы Пабло.
-import { run, person, setProportions, V, R, grad, glow, rnd, reseed, shade, lerp, ease, clamp, wave, def } from './core.js';
+import { run, person, arm2d, setProportions, V, R, grad, glow, rnd, reseed, shade, lerp, ease, clamp, wave, def } from './core.js';
 
 const PROPS = { head: 0.64, legs: 1.35, torso: 1.15, slim: 0.86, hand: 0.72 };
 setProportions(PROPS);
@@ -80,8 +80,8 @@ function man(x, y, s, o) {
 }
 // рука от плеча к точке
 function armTo(x, y, s, o, side, px, py) {
-  const g = geo(x, y, s, o), sx = x + side * 100 * s * g.sl;
-  return `<g filter="url(#soft)"><path d="M${sx},${g.sy} Q${lerp(sx, px, 0.5) + side * 40 * s},${lerp(g.sy, py, 0.7)} ${px},${py}" stroke="${V(o.shirt, 0.25, 0.2)}" stroke-width="${58 * s * g.sl}" fill="none" stroke-linecap="round"/><circle cx="${px}" cy="${py}" r="${27 * s * (o.hand ?? PROPS.hand)}" fill="${R(o.skin)}"/></g>`;
+  const g = geo(x, y, s, o);
+  return `<g filter="url(#soft)">${arm2d({ S: [x + side * 100 * s * g.sl, g.sy], target: [px, py], s, side, L1: 132 * s, L2: 126 * s, w: 54 * s * g.sl, r: 25 * s * (o.hand ?? PROPS.hand), sleeve: o.shirt, skin: o.skin })}</g>`;
 }
 
 // ---------- окружение ----------
@@ -403,8 +403,7 @@ const shots = {
         policeCar(760, 1460, 0.75, t, 0),
         puddle(420, 1760, 300, `<rect x="0" y="1650" width="1080" height="200" fill="${grad([[0, '#ff3040', 0.6 * kk], [1, '#3060ff', 0.6 * (1 - kk)]], false)}"/>`),
         floorShadow(540, 1840, 150, 0.5),
-        man(540, 1840, 1.1, { ...MURPHY, shirt: '#6a8090', arms: 'point', look: lerp(-0.2, 0, push), frown: lerp(0.4, 0.75, push), squint: push > 0.4, blink: blink(t, 0.7) }),
-        gunAt(540, 1840, 1.1, MURPHY),
+        man(540, 1840, 1.1, { ...MURPHY, shirt: '#6a8090', arms: 'point', pointTo: [212, -8], handItem: gunInHand(1.1, MURPHY), look: lerp(-0.2, 0, push), frown: lerp(0.4, 0.75, push), squint: push > 0.4, blink: blink(t, 0.7) }),
         glow(380, 960, 420, '#ff3040', 0.25 * kk),
         glow(700, 960, 420, '#3060ff', 0.25 * (1 - kk)),
         grade('#4060c0', 0.22),
@@ -511,7 +510,7 @@ const shots = {
   },
 };
 
-function gunAt(x, y, s, o) { const g = geo(x, y, s, o), hx = x + 210 * s * g.sl, hy = g.sy - 40 * s; return `<g transform="translate(${hx} ${hy})"><rect x="-6" y="-${24 * s}" width="${90 * s}" height="${28 * s}" rx="${5 * s}" fill="#1a1a1c"/><rect x="${4 * s}" y="0" width="${26 * s}" height="${42 * s}" rx="${4 * s}" fill="#1a1a1c"/><circle cx="0" cy="0" r="${22 * s * 0.72}" fill="${R(o.skin)}"/></g>`; }
+const gunInHand = (s, o) => `<rect x="-6" y="-${24 * s}" width="${90 * s}" height="${28 * s}" rx="${5 * s}" fill="#1a1a1c"/><rect x="${4 * s}" y="0" width="${26 * s}" height="${42 * s}" rx="${4 * s}" fill="#1a1a1c"/><circle r="${22 * s * 0.72}" fill="${R(o.skin)}"/>`; // пистолет в вытянутой руке (handItem)
 // дорожная сумка в руках у пояса (arms: 'hold'), ниже лица
 function bagAt(x, y, s, o) { const g = geo(x, y, s, o), by = g.sy + 170 * s; return `<g filter="url(#soft)"><path d="M${x - 50 * s},${by - 20 * s} Q${x},${by - 80 * s} ${x + 50 * s},${by - 20 * s}" stroke="#3a2414" stroke-width="${8 * s}" fill="none"/><rect x="${x - 110 * s}" y="${by - 24 * s}" width="${220 * s}" height="${110 * s}" rx="${22 * s}" fill="${V('#6a4428', 0.2, 0.3)}"/><rect x="${x - 110 * s}" y="${by + 20 * s}" width="${220 * s}" height="${8 * s}" fill="#3a2414"/></g>${[-1, 1].map((sd) => `<circle cx="${x + sd * 40 * s}" cy="${by - 6 * s}" r="${27 * s * 0.72}" fill="${R(o.skin)}"/>`).join('')}`; }
 function heatHaze(t) { let g = ''; for (let i = 0; i < 4; i++) g += `<path d="M-100,${1120 + i * 26} Q${270 + wave(t, 0.6, i) * 40},${1110 + i * 26} 540,${1120 + i * 26} T1180,${1120 + i * 26}" stroke="#fff" stroke-width="3" opacity="0.12" fill="none"/>`; return g; }

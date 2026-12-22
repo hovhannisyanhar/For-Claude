@@ -3,7 +3,7 @@
 // Пауль — светло-русый, гладко выбрит, голубые глаза; форма фельдграу со стоячим воротником; примета во всех сценах — штопка
 // (белые стежки крестом) на груди слева. Свет: тёплое начало → холод и грязь фронта.
 // Зона текста y≈290–700 — лица ниже 720; ниже 1500 — только земля/пол; правые ~150 px — без главного.
-import { run, person, setProportions, V, R, grad, glow, rnd, reseed, shade, lerp, clamp, wave, dust } from './core.js';
+import { run, person, arm2d, setProportions, V, R, grad, glow, rnd, reseed, shade, lerp, clamp, wave, dust } from './core.js';
 
 const PROPS = { head: 0.64, legs: 1.35, torso: 1.15, slim: 0.84, hand: 0.72 };
 setProportions(PROPS);
@@ -85,33 +85,15 @@ function dress(x, y, s, o) {
   if (o.singing) front += `<ellipse cx="${x}" cy="${headY + 60 * hs}" rx="${14 * hs}" ry="${(10 + 6 * o.singing) * hs}" fill="#5a1e1a"/>`;
   return { b, front };
 }
-// руки: двухзвенные, с обводкой, без растяжения
+// руки: общий риг ядра (суставы, плавность и запаздывание локтя — rig/arm.js)
 function arm(x, y, s, o, side, target, item) {
-  const { top } = geo(x, y, s, o);
-  const sl = o.slim ?? PROPS.slim;
-  const Sx = x + side * 96 * s * sl, Sy = top + 38 * s;
-  const L1 = 120 * s, L2 = 116 * s;
-  let [Hx, Hy] = target || [x + side * 104 * s * sl, Sy + 230 * s];
-  let dx = Hx - Sx, dy = Hy - Sy, d = Math.hypot(dx, dy);
-  const dmax = L1 + L2 - 2, dmin = Math.abs(L1 - L2) + 30 * s;
-  if (d > dmax) { Hx = Sx + dx * dmax / d; Hy = Sy + dy * dmax / d; d = dmax; }
-  if (d < dmin) { Hx = Sx + dx * dmin / (d || 1); Hy = Sy + dy * dmin / (d || 1); d = dmin; }
-  const ux = (Hx - Sx) / d, uy = (Hy - Sy) / d, a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
-  const Px = Sx + ux * a, Py = Sy + uy * a;
-  const c1 = [Px - uy * h, Py + ux * h], c2 = [Px + uy * h, Py - ux * h];
-  const score = (E) => 0.45 * side * (E[0] - Sx) + (E[1] - Sy);
-  const [Ex, Ey] = score(c1) >= score(c2) ? c1 : c2;
-  const sleeve = o.sleeve || o.robe || o.shirt, w = 50 * s * sl;
-  const line = `M${Sx},${Sy} L${Ex},${Ey} L${Hx},${Hy}`;
-  const cx = Hx + (Ex - Hx) * 0.2, cy = Hy + (Ey - Hy) * 0.2, cx2 = Hx + (Ex - Hx) * 0.1, cy2 = Hy + (Ey - Hy) * 0.1;
-  let g = `<path d="${line}" stroke="${shade(sleeve, -0.5)}" stroke-width="${w + 7}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-  g += `<path d="${line}" stroke="${shade(sleeve, 0.06)}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-  g += `<path d="M${Sx + (Ex - Sx) * 0.15},${Sy + (Ey - Sy) * 0.15 - 6 * s} L${Ex},${Ey - 6 * s}" stroke="${shade(sleeve, 0.25)}" stroke-width="${w * 0.25}" fill="none" stroke-linecap="round" opacity="0.5"/>`;
-  g += `<path d="M${cx},${cy} L${cx2},${cy2}" stroke="${o.cuff || shade(sleeve, -0.2)}" stroke-width="${w * 0.86}" stroke-linecap="butt"/>`;
-  if (o.palm === side) g += openHand(Hx, Hy, s, o.skin);
-  else g += `<circle cx="${Hx}" cy="${Hy}" r="${22 * s}" fill="${R(o.skin)}" stroke="${shade(o.skin, -0.35)}" stroke-width="${2.5 * s}"/>`;
-  if (item) g += item(Hx, Hy);
-  return g;
+  const sl = o.slim ?? PROPS.slim, sy = geo(x, y, s, o).top + 38 * s, sleeve = o.sleeve || o.robe || o.shirt;
+  return arm2d({
+    S: [x + side * 96 * s * sl, sy], target: target || [x + side * 104 * s * sl, sy + 230 * s], s, side, w: 50 * s * sl,
+    sleeve, skin: o.skin, cuff: o.cuff || shade(sleeve, -0.2), elbowUp: o.elbowUp, id: o.id,
+    hand: o.palm === side ? (hx, hy) => openHand(hx, hy, s, o.skin) : undefined,
+    item: item && ((hx, hy) => item(hx, hy)),
+  });
 }
 function openHand(x, y, s, skin) {
   let g = '';

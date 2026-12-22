@@ -1,7 +1,7 @@
 // «Министерство неджентльменских дел» (2024) — 6 сцен в 2D-векторе. Имя плана = set сцены в videos/ungentlemanly-warfare/script.json.
 // Палитра: солнечное Средиземноморье/Атлантика (лазурь, белые паруса цвета охры), огонь и чёрный дым, тёмно-зелёный штаб Черчилля,
 // закатный порт. Зона текста y≈290–700 — лица ниже 720; ниже 1500 — только палуба и ноги; правые ~150 px не занимать главным.
-import { run, person, setProportions, V, R, grad, glow, rnd, reseed, shade, lerp, ease, clamp, wave, flame } from './core.js';
+import { run, person, arm2d, setProportions, V, R, grad, glow, rnd, reseed, shade, lerp, ease, clamp, wave, flame } from './core.js';
 
 const PROPS = { head: 0.64, legs: 1.35, torso: 1.15, slim: 0.84, hand: 0.72 };
 setProportions(PROPS);
@@ -99,11 +99,9 @@ function figure(x, y, s, o) {
 const gus = (x, y, s, o = {}) => figure(x, y, s, { ...GUS, ...o });
 const lassen = (x, y, s, o = {}) => figure(x, y, s, { ...LASSEN, ...o });
 // своя рука: из плеча к точке (hx, hy); side 1 — правая (на экране справа)
-function armTo(x, y, s, o, side, hx, hy, bend = 1) {
-  const { top } = geo(x, y, s, o);
-  const sx = x + side * 108 * s * (o.slim ?? PROPS.slim), sy = top + 40 * s;
-  const mx = (sx + hx) / 2 + side * 60 * s * bend, my = (sy + hy) / 2 + 50 * s * bend;
-  return `<g filter="url(#soft)"><path d="M${sx},${sy} Q${mx},${my} ${hx},${hy}" stroke="${V(o.shirt, 0.25, 0.2)}" stroke-width="${60 * s * (o.slim ?? PROPS.slim)}" fill="none" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="${27 * s * PROPS.hand}" fill="${R(o.skin)}"/></g>`;
+function armTo(x, y, s, o, side, hx, hy) {
+  const sl = o.slim ?? PROPS.slim;
+  return `<g filter="url(#soft)">${arm2d({ S: [x + side * 108 * s * sl, geo(x, y, s, o).top + 40 * s], target: [hx, hy], s, side, L1: 132 * s, L2: 126 * s, w: 54 * s * sl, r: 25 * s * PROPS.hand, sleeve: o.shirt, skin: o.skin })}</g>`;
 }
 
 // ---------- небо, море ----------
@@ -272,7 +270,7 @@ const shots = {
         deck(t),
         shadow(180, 1690, 130, 0.3), shadow(510, 1700, 150, 0.3),
         gus(180, 1690, 1.3, { cap: '#4a4036', look: 0.4, smile: false, frown: -0.1, blink: blink(t, 0.4), nod: wave(t, 0.5) * 1.2, hideArm: -1 }),
-        (() => { const g = geo(180, 1690, 1.3, GUS), k = io(clamp((t - at(0.1)) / 0.7)) - io(clamp((t - at(3.2)) / 0.6)) * 0.7; return armTo(180, 1690, 1.3, GUS, -1, lerp(180 - 150, 180 - 60, k), lerp(g.sy + 240, g.headY - 100, k) + wave(t, 0.8) * 4, lerp(0.4, -0.6, k)); })(),
+        (() => { const g = geo(180, 1690, 1.3, GUS), k = io(clamp((t - at(0.1)) / 0.7)) - io(clamp((t - at(3.2)) / 0.6)) * 0.7; return armTo(180, 1690, 1.3, GUS, -1, lerp(180 - 150, 180 - 60, k), lerp(g.sy + 240, g.headY - 100, k) + wave(t, 0.8) * 4); })(),
         lassen(520, 1700, 1.42, { arms: 'down', look: lerp(-0.4, 0.5, io(clamp((t - at(1.8)) / 0.6))), lean: wave(t, 0.3) * 1.2, frown: 0.2, blink: blink(t, 2.1), nod: wave(t, 0.45, 1) * 1.2 }),
         lifebuoy(960, 1360, 62),
         rope(820, 1700, 1),
@@ -311,12 +309,12 @@ const shots = {
       `<path d="M600,1120 L1480,1100 L1480,1700 L620,1700 Z" fill="${V('#6a7076', 0.15, 0.35)}"/><rect x="600" y="1110" width="880" height="16" fill="#9aa0a6"/><path d="M760,1120 L790,820 L1480,820 L1480,1120 Z" fill="${V('#8a9096', 0.12, 0.3)}"/>` + [0, 1, 2].map((i) => `<rect x="${840 + i * 120}" y="870" width="90" height="70" fill="#1c2228"/>`).join(''),
       figure(1010, 1480, 1.25, { ...GERMAN, arms: 'rifle', look: -0.6, blink: blink(t, 1.3), lean: wave(t, 0.4) * 1.5, nod: wave(t, 0.6) * 1.5 }),
       figure(780, 1520, 1.5, { ...OFFICER, look: -0.8, frown: -0.3, smile: false, hideArm: -1, lean: -4 * io(clamp((t - at(4.0)) / 0.6)), nod: wave(t, 0.5) * 1.5 }),
-      (() => { const g = geo(780, 1520, 1.5, OFFICER), k = io(clamp((t - at(4.1)) / 0.6)); return `<g transform="rotate(${-4 * io(clamp((t - at(4.0)) / 0.6))} 780 1520)">${armTo(780, 1520, 1.5, OFFICER, -1, lerp(780 - 150, 780 - 300, k), lerp(g.sy + 250, g.sy + 20, k), lerp(0.4, 0, k))}</g>`; })(),
+      (() => { const g = geo(780, 1520, 1.5, OFFICER), k = io(clamp((t - at(4.1)) / 0.6)); return `<g transform="rotate(${-4 * io(clamp((t - at(4.0)) / 0.6))} 780 1520)">${armTo(780, 1520, 1.5, OFFICER, -1, lerp(780 - 150, 780 - 300, k), lerp(g.sy + 250, g.sy + 20, k))}</g>`; })(),
       `<rect x="600" y="1250" width="880" height="500" fill="${V('#5e646a', 0.1, 0.35)}"/><rect x="600" y="1240" width="880" height="18" fill="#a0a6aa"/><g transform="translate(980 1400)"><path d="M-40,-12 h80 v24 h-80 Z M-12,-40 h24 v80 h-24 Z" fill="#fff"/><path d="M-32,-6 h64 v12 h-64 Z M-6,-32 h12 v64 h-12 Z" fill="#111"/></g>`,
       // траулер слева: фальшборт, сети
       `<path d="M-400,1300 L640,1290 L620,1900 L-400,1900 Z" fill="${V('#3a2c20', 0.12, 0.35)}"/>`,
       gus(190, 1720, 1.4, { knit: '#4a5262', cap: '#3a342c', look: 0.7, frown: -0.4, smile: false, hideArm: -1, blink: blink(t, 0.7) }),
-      armTo(190, 1720, 1.4, { ...GUS, shirt: '#4a5262' }, -1, 190 - 150 + wv * 0.3, geo(190, 1720, 1.4).headY - 170 + Math.abs(wv) * 0.4, -0.8),
+      armTo(190, 1720, 1.4, { ...GUS, shirt: '#4a5262' }, -1, 190 - 150 + wv * 0.3, geo(190, 1720, 1.4).headY - 170 + Math.abs(wv) * 0.4),
       lassen(470, 1760, 1.5, { henley: false, knit: '#6a5a48', arms: 'hold', look: 0.6, frown: -0.2, blink: blink(t, 2.4) }),
       net(330, 1540, 240, 150),
       bulwark(1640, 300),
@@ -393,7 +391,7 @@ const shots = {
       dots,
       `<g transform="translate(${bxx} ${byy})"><path d="M-22,0 L22,0 L14,12 L-14,12 Z" fill="#2a2018"/><path d="M0,0 L0,-34 L18,-8 Z" fill="#c07a44"/></g>`,
       route > 0.98 ? `<circle cx="${p2[0]}" cy="${p2[1]}" r="${26 + wave(t, 1.2) * 4}" fill="none" stroke="#c8302a" stroke-width="6"/>` : '',
-      figure(420, 1780, 1.6, { ...CHURCHILL, arms: route > 0.05 ? 'point' : 'down', look: 0.4, lookUp: 0.6, blink: blink(t, 0.9), nod: wave(t, 0.4) * 1.5 }),
+      figure(420, 1780, 1.6, { ...CHURCHILL, arms: route > 0.05 ? 'point' : 'down', pointTo: [166, -30], look: 0.4, lookUp: 0.6, blink: blink(t, 0.9), nod: wave(t, 0.4) * 1.5 }),
       // сигара в зубах + дым
       `<g filter="url(#soft)"><rect x="${420 + 20}" y="${C.headY + 50}" width="90" height="16" rx="7" fill="#6a4228" transform="rotate(12 ${420 + 20} ${C.headY + 58})"/><circle cx="${420 + 108}" cy="${C.headY + 78}" r="8" fill="#ff7a30"/></g>`,
       `<g filter="url(#blur8)">${[0, 1, 2, 3].map((i) => { const k = (t * 0.25 + i / 4) % 1; return `<circle cx="${528 + Math.sin(k * 5 + i) * 30}" cy="${C.headY + 70 - k * 300}" r="${10 + k * 40}" fill="#d8d4cc" opacity="${0.35 * (1 - k)}"/>`; }).join('')}</g>`,

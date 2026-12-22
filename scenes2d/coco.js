@@ -2,7 +2,7 @@
 // Мир живых: тёплые сумерки мексиканского городка, бархатцы, свечи, бумажные гирлянды.
 // Мир мёртвых: ночь в фиолетовом и бирюзовом, многоярусный город в огнях, мост из светящихся лепестков.
 // Спойлеры не рисуем: ни правды об Экторе, ни де ла Круса, ни финала с Коко.
-import { run, person, setProportions, V, R, grad, glow, rnd, reseed, shade, lerp, ease, clamp, wave, def, flame } from './core.js';
+import { run, person, arm2d, setProportions, V, R, grad, glow, rnd, reseed, shade, lerp, ease, clamp, wave, def, flame } from './core.js';
 
 const PROPS = { head: 0.66, legs: 1.3, torso: 1.12, slim: 0.86, hand: 0.74 };
 setProportions(PROPS);
@@ -220,21 +220,19 @@ function guitarPlay(x, y, s, o, strum = 0) {
   const gx = tx - gs * (-90 * Math.sin(a)), gy = tyy - gs * (90 * Math.cos(a));
   const P = (lx, ly) => gpt(gx, gy, gs, rot, lx, ly);
   const sy = top + 40 * s, sw = 52 * s, hr = 25 * s * (p.hand ?? 1);
-  const sleeve = V(o.shirt, 0.25, 0.2), skin = o.skin, knuckle = shade(skin, -0.12);
+  const skin = o.skin, knuckle = shade(skin, -0.12);
   let g = guitar(gx, gy, gs, rot, '#c87a3a');
   // левая рука героя (справа в кадре): плечо → локоть вниз → кисть под грифом
   const rsx = x + 92 * s * sl;
   const [nx, ny] = P(16, -330); // точка под грифом (сторона ладони)
   const [fx0, fy0] = P(-16, -350), [fx1, fy1] = P(-16, -310); // кончики пальцев сверху грифа
-  g += `<path d="M${rsx},${sy} Q${rsx + 40 * s},${sy + 190 * s} ${nx},${ny + 6 * s}" stroke="${sleeve}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`;
+  g += arm2d({ S: [rsx, sy], target: [nx, ny + 6 * s], s, side: 1, L1: 132 * s, L2: 126 * s, w: sw, sleeve: o.shirt, skin, hand: () => '', id: 'neck' });
   g += `<circle cx="${nx}" cy="${ny}" r="${hr}" fill="${R(skin)}"/>`;
   for (let k = 0; k < 4; k++) { const fx = lerp(fx0, fx1, k / 3), fy = lerp(fy0, fy1, k / 3); g += `<path d="M${lerp(nx, fx, 0.4)},${lerp(ny, fy, 0.4)} L${fx},${fy}" stroke="${knuckle}" stroke-width="${10 * s}" stroke-linecap="round"/>`; }
   // правая рука героя (слева в кадре): плечо → локоть над верхним краем нижней деки → кисть у розетки
   const lsx = x - 92 * s * sl;
-  const [ex, ey] = P(-150, 110);
   const [hx, hy] = P(-6 + strum * 16, 30);
-  g += `<path d="M${lsx},${sy} Q${lsx - 30 * s},${(sy + ey) / 2} ${ex},${ey}" stroke="${sleeve}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`;
-  g += `<path d="M${ex},${ey} L${hx - 8 * s},${hy - 4 * s}" stroke="${sleeve}" stroke-width="${sw * 0.92}" fill="none" stroke-linecap="round"/>`;
+  g += arm2d({ S: [lsx, sy], target: [hx, hy], s, side: -1, L1: 132 * s, L2: 126 * s, w: sw, sleeve: o.shirt, skin, hand: () => '', id: 'strum' });
   g += `<circle cx="${hx}" cy="${hy}" r="${hr}" fill="${R(skin)}"/><path d="M${hx + 6 * s},${hy + hr * 0.5} l${10 * s},${14 * s}" stroke="${knuckle}" stroke-width="${9 * s}" stroke-linecap="round"/>`;
   return g;
 }

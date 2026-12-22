@@ -1,7 +1,7 @@
 // «Настоящая боль» (A Real Pain, 2024) — 9 сцен в 2D-векторе. Имя плана = set сцены в videos/a-real-pain/script.json.
 // Осенняя Польша: серо-голубое небо, кирпич и охра Старого города, тёплые лампы вагона, ночная синева Варшавы.
 // Зона текста y≈290–700 — лица и главное ниже 720; ниже 1500 — только фон, ноги, пол.
-import { run, person, setProportions, V, R, grad, glow, rnd, reseed, shade, lerp, ease, clamp, wave, def } from './core.js';
+import { run, person, arm2d, setProportions, V, R, grad, glow, rnd, reseed, shade, lerp, ease, clamp, wave, def } from './core.js';
 
 const PROPS = { head: 0.64, legs: 1.35, torso: 1.15, slim: 0.84, hand: 0.72 };
 setProportions(PROPS);
@@ -81,8 +81,7 @@ function dress(x, y, s, o) {
   if (o.facepalm) {
     // правая рука закрывает глаза (поверх головы)
     const sx = x + 100 * s, sy = top + 40 * s, hx = x + 30 * hs, hy = headY - 6 * hs;
-    front += `<path d="M${sx},${sy} Q${x + 170 * s},${sy + 140 * s} ${hx + 30 * s},${hy + 40 * s}" stroke="${V(o.shirt, 0.2, 0.2)}" stroke-width="${60 * s}" fill="none" stroke-linecap="round"/>`;
-    front += `<ellipse cx="${hx}" cy="${hy}" rx="${34 * s}" ry="${26 * s}" fill="${R(o.skin)}" transform="rotate(-20 ${hx} ${hy})"/>`;
+    front += arm2d({ S: [sx, sy], target: [hx, hy], s, side: 1, L1: 132 * s, L2: 126 * s, w: 54 * s, sleeve: o.shirt, skin: o.skin, hand: () => `<ellipse cx="${hx}" cy="${hy}" rx="${34 * s}" ry="${26 * s}" fill="${R(o.skin)}" transform="rotate(-20 ${hx} ${hy})"/>` });
     for (let i = 0; i < 3; i++) front += `<path d="M${hx - 30 * s},${hy - 14 * s + i * 12 * s} l${-22 * s},${-4 * s}" stroke="${R(o.skin)}" stroke-width="${12 * s}" stroke-linecap="round"/>`;
   }
   if (o.phoneUp) {

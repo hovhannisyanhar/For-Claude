@@ -1,7 +1,7 @@
 // «Звук свободы» (Sound of Freedom, 2023) — 9 сцен в 2D-векторе. Имя плана = set сцены в videos/sound-of-freedom/script.json.
 // Душный тропический вечер: золотисто-оранжевый свет и бирюзовые тени; офис в США — холодный голубой; Картахена ночью — неон.
 // Спойлеры не рисуем: ни острова и «вечеринки», ни джунглей и лагеря, ни судьбы девочки.
-import { run, person, setProportions, V, R, grad, glow, rnd, reseed, shade, lerp, ease, clamp, wave, def } from './core.js';
+import { run, person, arm2d, setProportions, V, R, grad, glow, rnd, reseed, shade, lerp, ease, clamp, wave, def } from './core.js';
 
 const PROPS = { head: 0.64, legs: 1.35, torso: 1.15, slim: 0.84, hand: 0.72 };
 setProportions(PROPS);
@@ -111,8 +111,8 @@ function man(x, y, s, o) {
 }
 // рука от плеча к точке (рукопожатие, протянутая рука)
 function armTo(x, y, s, o, side, px, py) {
-  const g = geo(x, y, s, o), sx = x + side * 108 * s * g.sl;
-  return `<g filter="url(#soft)"><path d="M${sx},${g.sy} Q${lerp(sx, px, 0.5) + side * 40 * s},${lerp(g.sy, py, 0.7)} ${px},${py}" stroke="${V(o.shirt, 0.25, 0.2)}" stroke-width="${60 * s * g.sl}" fill="none" stroke-linecap="round"/><circle cx="${px}" cy="${py}" r="${27 * s * (o.hand ?? PROPS.hand)}" fill="${R(o.skin)}"/></g>`;
+  const g = geo(x, y, s, o);
+  return `<g filter="url(#soft)">${arm2d({ S: [x + side * 108 * s * g.sl, g.sy], target: [px, py], s, side, L1: 132 * s, L2: 126 * s, w: 54 * s * g.sl, r: 25 * s * (o.hand ?? PROPS.hand), sleeve: o.shirt, skin: o.skin })}</g>`;
 }
 
 // ---------- окружение ----------
@@ -428,9 +428,9 @@ const shots = {
       `<rect x="-20" y="1460" width="1120" height="480" fill="${V('#2a1e1e', 0.05, 0.4)}"/><g filter="url(#blur8)"><ellipse cx="300" cy="1600" rx="220" ry="30" fill="#ff4a8a" opacity="0.2"/><ellipse cx="800" cy="1640" rx="220" ry="30" fill="#4af0e0" opacity="0.18"/></g>`,
       // бандиты и Тим
       man(560, 1700, 0.95, { ...BAND2, arms: 'down', look: -0.3, frown: lerp(0.3, 0.1, laugh), blink: blink(t, 2.1), nod: wave(t, 0.4) * 0.4 }),
-      shake > 0 ? `<g transform="translate(${2 * bx} 0) scale(-1 1)">${man(bx, ty0, s, { ...BAND1, arms: 'point', smile: true, closed: laugh > 0.6, look: 0.8, nod: laugh * 1.2 })}</g>`
+      shake > 0 ? `<g transform="translate(${2 * bx} 0) scale(-1 1)">${man(bx, ty0, s, { ...BAND1, arms: 'point', pointTo: [133, -10], smile: true, closed: laugh > 0.6, look: 0.8, nod: laugh * 1.2 })}</g>`
         : man(bx, ty0, s, { ...BAND1, arms: 'cheers', smile: true, closed: laugh > 0.6, look: -0.8, nod: laugh * 1.2 }),
-      man(tx, ty0, s, { ...TIMX, arms: shake > 0 ? 'point' : 'cheers', shades: null, grin: true, closed: laugh > 0.55 && shake < 1, look: 0.8, frown: 0.05, nod: laugh * 1.2 }),
+      man(tx, ty0, s, { ...TIMX, arms: shake > 0 ? 'point' : 'cheers', pointTo: [133, -10], shades: null, grin: true, closed: laugh > 0.55 && shake < 1, look: 0.8, frown: 0.05, nod: laugh * 1.2 }),
       ...(shake > 0 ? [] : [[tx, TIMX, '#e8c040'], [bx, BAND1, '#c84a3a']].map(([x, o, c]) => { const g = geo(x, ty0, s, o), hx = x + 160 * s * g.sl, hy = g.sy - 130 * s; return `<path d="M${hx - 20},${hy - 60} L${hx + 20},${hy - 60} L${hx + 14},${hy + 10} L${hx - 14},${hy + 10} Z" fill="${c}" opacity="0.85"/><rect x="${hx - 20}" y="${hy - 64}" width="40" height="8" fill="#fff" opacity="0.5"/><circle cx="${hx}" cy="${hy + 4}" r="${27 * s * PROPS.hand}" fill="${R(o.skin)}"/>`; })),
       // высокий столик с бокалами
       `<g filter="url(#soft)"><ellipse cx="540" cy="1330" rx="210" ry="40" fill="${V('#3a2a22', 0.3, 0.3)}"/><rect x="530" y="1330" width="20" height="440" fill="#2a2018"/><ellipse cx="540" cy="1780" rx="110" ry="22" fill="#2a2018"/></g>`,

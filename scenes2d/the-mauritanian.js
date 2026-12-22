@@ -6,7 +6,7 @@
 // Мама: цветная мелхфа (покрывало) терракотового цвета с узором.
 // Нэнси: серебристое каре до подбородка и ярко-синий шарф (примета), серый твидовый жакет.
 // Прокурор: форма морпеха цвета хаки, галстук, короткая светлая стрижка.
-import { run, person, setProportions, V, R, grad, glow, rnd, reseed, shade, lerp, ease, clamp, wave } from './core.js';
+import { run, person, arm2d, setProportions, V, R, grad, glow, rnd, reseed, shade, lerp, ease, clamp, wave } from './core.js';
 
 const PROPS = { head: 0.64, legs: 1.35, torso: 1.15, slim: 0.84, hand: 0.72 };
 setProportions(PROPS);
@@ -392,7 +392,7 @@ const shots = {
         moh(420, 1640, 1.4, { pose: 'sit', sitLegs: true, arms: 'table', hand: 0.001, hideArm: phone ? 1 : 0, look: 0.4, lookUp: 0.15, smileM: soft, frown: soft ? -0.15 : 0.1, worried: !soft, blink: blink(t, 0.8) }),
         table(470, 1580, 640, 50, '#9aa2a4'),
         handsOn(phone ? 360 : 420, 1610, 1.4, '#b07a52', false, phone ? 0.01 : 62),
-        phone ? (() => { const s = 1.4, sx = 420 + 108 * s * 0.84, top = 1640 - 210 * s * 1.15, hy = top - 90 * s * 0.64 * 0.8 + 90 * s * 0.64 * 0.45; return `<g filter="url(#soft)"><path d="M${sx},${top + 40 * s} Q${sx + 70 * s},${top + 120 * s} ${420 + 78 * s},${hy + 10 * s}" stroke="${V('#cdb894', 0.25, 0.2)}" stroke-width="${60 * s * 0.84}" fill="none" stroke-linecap="round"/><ellipse cx="${420 + 78 * s}" cy="${hy}" rx="${24 * s}" ry="${30 * s}" fill="${R('#b07a52')}"/><path d="M${420 + 70 * s},${hy - 24 * s} L${420 + 62 * s},${hy - 52 * s}" stroke="#b07a52" stroke-width="${14 * s}" stroke-linecap="round"/><path d="M${420 + 84 * s},${hy + 24 * s} L${420 + 94 * s},${hy + 50 * s}" stroke="#b07a52" stroke-width="${14 * s}" stroke-linecap="round"/></g>`; })() : '',
+        phone ? (() => { const s = 1.4, sx = 420 + 108 * s * 0.84, top = 1640 - 210 * s * 1.15, hy = top - 90 * s * 0.64 * 0.8 + 90 * s * 0.64 * 0.45; return `<g filter="url(#soft)">${arm2d({ S: [sx, top + 40 * s], target: [420 + 78 * s, hy + 10 * s], s, side: 1, L1: 132 * s, L2: 126 * s, w: 54 * s * 0.84, sleeve: '#cdb894', skin: '#b07a52', hand: () => '' })}<ellipse cx="${420 + 78 * s}" cy="${hy}" rx="${24 * s}" ry="${30 * s}" fill="${R('#b07a52')}"/><path d="M${420 + 70 * s},${hy - 24 * s} L${420 + 62 * s},${hy - 52 * s}" stroke="#b07a52" stroke-width="${14 * s}" stroke-linecap="round"/><path d="M${420 + 84 * s},${hy + 24 * s} L${420 + 94 * s},${hy + 50 * s}" stroke="#b07a52" stroke-width="${14 * s}" stroke-linecap="round"/></g>`; })() : '',
         `<rect x="620" y="1590" width="150" height="34" rx="3" fill="#f2d65a" transform="rotate(4 695 1607)"/>`,
         nancyBack(900, 1560, 1.15),
         grade('#d8e8e0', 0.1),
@@ -421,7 +421,7 @@ const shots = {
         handsOn(800, 1500, 1.02, '#b07a52', false, 40),
         `<ellipse cx="270" cy="1500" rx="30" ry="22" fill="${R('#f0d2c0')}" filter="url(#soft)"/>`,
         // правая рука Нэнси толкает блокнот
-        `<path d="M${230 + 108 * 1.02 * 0.84},${1580 - 210 * 1.02 * 1.15 + 42} Q${330},${1500} ${px - 100},${1500}" stroke="${V('#7c7a78', 0.2, 0.2)}" stroke-width="52" fill="none" stroke-linecap="round" filter="url(#soft)"/><ellipse cx="${px - 92}" cy="1502" rx="30" ry="22" fill="${R('#f0d2c0')}" filter="url(#soft)"/>`,
+        `<g filter="url(#soft)">${arm2d({ S: [230 + 108 * 1.02 * 0.84, 1580 - 210 * 1.02 * 1.15 + 42], target: [px - 92, 1502], s: 1.02, side: 1, L1: 135, L2: 129, w: 50, r: 25, sleeve: '#7c7a78', skin: '#f0d2c0' })}</g>`,
         // блокнот и ручка
         `<g transform="translate(${px} 1500) rotate(${lerp(-10, 4, slide)})"><rect x="-90" y="-26" width="180" height="56" rx="4" fill="${V('#f2d65a', 0.15, 0.2)}"/>${[0, 1, 2].map((i) => `<path d="M-80,${-12 + i * 14} L80,${-12 + i * 14}" stroke="#8ab0d8" stroke-width="2"/>`).join('')}<rect x="-94" y="-30" width="188" height="10" fill="#b83a2a"/><rect x="40" y="-6" width="110" height="10" rx="4" fill="#1a3a8a" transform="rotate(-20 40 -6)"/></g>`,
         grade('#e8e0c8', 0.1),

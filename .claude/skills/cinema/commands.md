@@ -2,7 +2,7 @@
 
 ## Команды
 
-`npm run new -- <slug> --cinema` → `npm run cost -- <slug>` → `npm run tts -- <slug>` (`--only=2,5` — отдельные сцены) → `npm run tighten -- <slug>` → `npm run stills -- <slug> …` → `npm run render -- <slug>` → `npm run insta -- <slug>`.
+`npm run new -- <slug> --cinema` → `npm run cost -- <slug>` → `npm run tts -- <slug>` (`--only=2,5` — отдельные сцены) → `npm run tighten -- <slug>` → `npm run stills -- <slug> …` → `npm run render -- <slug>` → `npm run review -- <slug>` → `npm run insta -- <slug>`.
 
 **3D (Пиксар):**
 - План сцены — функция в `scenes3d/<slug>.js`, возвращает `{cam, focus, update(t)}`; имя плана = `set` сцены в сценарии.

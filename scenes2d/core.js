@@ -1,6 +1,8 @@
 // Ядро 2D-векторных сцен «Кино» (SVG): градиенты, свечение, персонажи, камера, виньетка.
 // Сцена фильма — модуль scenes2d/<slug>.js: run({имя: (t, T) => ({els: [...svg], cam: {z, x, y}})}).
 // Страница: scenes2d/index.html?film=<slug>&shot=<имя>&dur=<сек>&t=<сек>  → window.renderAt(t), window.__done
+import { animateArm, minJerk, handPath, PROBES } from '../rig/arm.js';
+export { minJerk, handPath };
 export const P = new URLSearchParams(location.search);
 export const W = +(P.get('w') || 1080), H = +(P.get('h') || 1920);
 
@@ -49,6 +51,58 @@ export function smoke(x, y, s, t, n = 7, c = '#3a3230') {
   return `<g filter="url(#blur8)">${o}</g>`;
 }
 export function dust(t, n = 30, c = '#fff1d0', y0 = 600, y1 = 1600) { let o = ''; for (let i = 0; i < n; i++) { const x = (rnd() * 1080 + t * (20 + rnd() * 30)) % 1080, y = y0 + rnd() * (y1 - y0) + wave(t, 0.2 + rnd() * 0.2, rnd() * 6) * 20; o += `<circle cx="${x}" cy="${y}" r="${1.5 + rnd() * 2.5}" fill="${c}" opacity="${0.15 + rnd() * 0.3}"/>`; } return o; }
+
+// ---- руки: общий риг (суставы и движение — rig/arm.js, здесь только рисунок) ----
+// arm2d({S: [x, y] плеча, target: [x, y] кисти, s, side, sleeve, skin, …}) → svg руки от кисти.
+//   L1, L2 — длина плеча и предплечья; w — ширина рукава у плеча; r — радиус кисти; cuff — манжета (null — без неё)
+//   elbowUp — локти в стороны (руки к лицу/на затылок); deco(r, line) — нашивки, лампасы поверх рукава
+//   hand(hx, hy, ex, ey) — своя кисть вместо штатной; item(hx, hy, r) — предмет в руке, поверх кисти; id — имя руки, если в кадре двойники
+let probing = false, seen = new Map(), order = {}, history = null;
+export function arm2d(o) {
+  const { S, target, s, side, sleeve, skin, elbowUp = false } = o;
+  const L1 = o.L1 ?? 120 * s, L2 = o.L2 ?? 116 * s;
+  const who = `${side}|${o.id ?? sleeve + skin}`, key = `${who}|${order[who] = (order[who] ?? -1) + 1}`;
+  const here = { S, H: target, s, elbowUp };
+  if (probing) { seen.set(key, here); return ''; }
+  const r = animateArm((dt) => dt === 0 ? here : history?.(dt)?.get(key), { L1, L2, side });
+  return drawArm(r, { ...o, w: o.w ?? 50 * s, r: o.r ?? 22 * s });
+}
+function drawArm({ S, E, H, angle }, o) {
+  const { s, side, sleeve, skin, w } = o, line = shade(sleeve, -0.5), skinD = shade(skin, -0.35);
+  const mix = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+  const fill = 'url(#a' + gid + ')'; // свет сверху, как на торсе; общий на оба звена, чтобы на локте не было шва
+  defs.push(`<linearGradient id="a${gid++}" gradientUnits="userSpaceOnUse" x1="0" y1="${S[1] - 40 * s}" x2="0" y2="${S[1] + 210 * s}"><stop offset="0" stop-color="${shade(sleeve, 0.22)}"/><stop offset="1" stop-color="${shade(sleeve, -0.14)}"/></linearGradient>`);
+  const near = 1 + clamp((H[2] - S[2]) / (400 * s)) * 0.15; // кисть, поданная к зрителю, чуть крупнее
+  const hr = o.r * near, W = mix(E, H, 0.86), C = mix(E, H, 0.74);
+  // звено, сужающееся от a к b, с круглыми суставами
+  const bone = (a, b, wa, wb, at) => {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l;
+    return `<path d="M${a[0] + nx * wa / 2},${a[1] + ny * wa / 2} L${b[0] + nx * wb / 2},${b[1] + ny * wb / 2} A${wb / 2},${wb / 2} 0 0 0 ${b[0] - nx * wb / 2},${b[1] - ny * wb / 2} L${a[0] - nx * wa / 2},${a[1] - ny * wa / 2} A${wa / 2},${wa / 2} 0 0 0 ${a[0] + nx * wa / 2},${a[1] + ny * wa / 2} Z" ${at}/>`;
+  };
+  const wS = w * 1.08, wE = w * 0.96, wW = w * 0.8 * (0.5 + near / 2);
+  const both = (at) => bone(S, E, wS, wE, at) + bone(E, W, wE, wW, at);
+  let g = both(`fill="${line}" stroke="${line}" stroke-width="${clamp(7 * s, 2, 7)}" stroke-linejoin="round"`) + both(`fill="${fill}"`);
+  const a = mix(S, E, 0.15), up = 6 * s;
+  if (o.deco) g += o.deco({ S, E, W, C }, `M${S[0]},${S[1]} L${E[0]},${E[1]} L${C[0]},${C[1]}`);
+  if (o.gloss !== false) g += `<path d="M${a[0]},${a[1] - up} L${E[0]},${E[1] - up}" stroke="${shade(sleeve, 0.25)}" stroke-width="${w * 0.22}" stroke-linecap="round" opacity="0.3"/>`;
+  // складки на сгибе локтя
+  const fold = clamp((130 - angle) / 60);
+  if (fold > 0) { const m = mix(S, H, 0.5), d = Math.hypot(m[0] - E[0], m[1] - E[1]) || 1, u = [(m[0] - E[0]) / d, (m[1] - E[1]) / d], k = Math.min(1, d / (30 * s)); g += `<path d="M${E[0] + u[0] * w * 0.42},${E[1] + u[1] * w * 0.42} L${E[0] + u[0] * w * 0.02},${E[1] + u[1] * w * 0.02}" stroke="${line}" stroke-width="${3 * s}" stroke-linecap="round" opacity="${0.55 * fold * k}"/>`; }
+  if (o.cuff !== null) { const c0 = mix(E, H, 0.76), c1 = mix(E, H, 0.88); g += `<path d="M${c0[0]},${c0[1]} L${c1[0]},${c1[1]}" stroke="${o.cuff || shade(sleeve, -0.2)}" stroke-width="${wW * 0.98}"/>`; }
+  if (o.hand) g += o.hand(H[0], H[1], E[0], E[1]);
+  else if (hr > 2) g += handShape(H, E, hr, side, skin, skinD, s);
+  if (o.item) g += o.item(H[0], H[1], hr);
+  return g;
+}
+// кисть: ладонь по направлению предплечья, сложенные пальцы, большой палец выглядывает из-за ладони со стороны тела
+function handShape(H, E, r, side, skin, line, s) {
+  const l = Math.hypot(H[0] - E[0], H[1] - E[1]) || 1, ux = (H[0] - E[0]) / l, uy = (H[1] - E[1]) / l;
+  const deg = Math.atan2(uy, ux) * 180 / Math.PI, k = clamp((uy * side - ux * 0.45) * 1.4, -1, 1); // k: с какой стороны большой палец (плавно, без перескока)
+  const st = `stroke="${line}" stroke-width="${2.5 * s}"`, f = R(skin);
+  return `<g transform="translate(${H[0]} ${H[1]}) rotate(${deg})"><ellipse cx="${r * 0.22}" cy="${k * r * 0.86}" rx="${r * 0.66}" ry="${r * 0.32}" fill="${f}" ${st} transform="rotate(${k * 20} ${r * 0.22} ${k * r * 0.86})"/>`
+    + `<ellipse cx="${r * 0.12}" cy="0" rx="${r * 1.14}" ry="${r * 0.94}" fill="${f}" ${st}/>`
+    + [-0.36, 0, 0.36].map((y) => `<path d="M${r * 0.66},${y * r} L${r * (1.1 - Math.abs(y) * 0.3)},${y * r * 0.95}" stroke="${line}" stroke-width="${2 * s}" stroke-linecap="round" opacity="0.6"/>`).join('') + '</g>';
+}
 
 // ---- персонаж: солдат / переводчик / женщина ----
 // x,y — середина низа фигуры; s — масштаб (голова r=90*s)
@@ -103,20 +157,23 @@ export function person(x, y, s, o) {
   // руки
   const sy = top + 40 * s;
   const hand = (hx, hy) => `<circle cx="${hx}" cy="${hy}" r="${27 * s * (o.hand ?? 1)}" fill="${o.glove ? R(o.glove, 0.35, 0.2) : R(skin)}"/>`; // glove: цвет перчаток («Лучшее предложение»)
-  const sleeve = (sx, ex, ey, hx, hy) => `<path d="M${sx},${sy} Q${ex},${ey} ${hx},${hy}" stroke="${V(o.robe || sh, 0.25, 0.2)}" stroke-width="${60 * s}" fill="none" stroke-linecap="round"/>`;
   const arm = (side) => {
     if (o.hideArm === side || o.hideArm === 'both') return ''; // hideArm: -1|1 — рука рисуется отдельно поверх (напр. закрывает лицо, «Настоящая боль»)
     const sx = x + side * 108 * s, mode = o.arms || 'down';
-    let hx = x + side * 128 * s, hy = sy + 250 * s, ex = x + side * 125 * s, ey = sy + 120 * s;
-    if (mode === 'pull') { hx = x + side * 150 * s; hy = sy + 210 * s; ex = x + side * 140 * s; ey = sy + 100 * s; }
-    if (mode === 'rifle') { hx = side < 0 ? x - 60 * s : x + 30 * s; hy = side < 0 ? sy + 210 * s : sy + 150 * s; ex = x + side * 120 * s; ey = sy + 150 * s; }
-    if (mode === 'hold') { hx = x + side * 40 * s; hy = sy + 170 * s; ex = x + side * 130 * s; ey = sy + 140 * s; }
-    if ((mode === 'raise' || mode === 'point') && side === 1) { hx = x + 210 * s; hy = sy - (mode === 'raise' ? 230 : 40) * s; ex = x + 190 * s; ey = sy - (mode === 'raise' ? 60 : 10) * s; }
-    if (mode === 'cheers' && side === 1) { hx = x + 160 * s; hy = sy - 130 * s; ex = x + 185 * s; ey = sy + 40 * s; } // рука с бокалом: локоть вниз, кисть у головы
-    if (mode === 'phone' && side === 1) { hx = x + 95 * s; hy = top - hr * 0.7; ex = x + 190 * s; ey = sy + 60 * s; }
-    if (mode === 'salute' && side === 1) { hx = x + hr * 0.92; hy = top - hr * 1.25; ex = x + 215 * s; ey = sy - 10 * s; }
-    if (mode === 'table') { hx = x + side * 70 * s; hy = sy + 175 * s; ex = x + side * 150 * s; ey = sy + 130 * s; }
-    let r = sleeve(sx, ex, ey, hx, hy) + hand(hx, hy);
+    let hx = x + side * 128 * s, hy = sy + 250 * s;
+    if (mode === 'pull') { hx = x + side * 150 * s; hy = sy + 210 * s; }
+    if (mode === 'rifle') { hx = side < 0 ? x - 60 * s : x + 30 * s; hy = side < 0 ? sy + 210 * s : sy + 150 * s; }
+    if (mode === 'hold') { hx = x + side * 40 * s; hy = sy + 170 * s; }
+    if (mode === 'raise' && side === 1) { hx = x + 210 * s; hy = sy - 230 * s; }
+    // показывает: рука почти выпрямлена; pointTo: [dx, dy] от плеча в долях s — если кисть должна попасть в предмет или чужую руку
+    if (mode === 'point' && side === 1) { const [dx, dy] = o.pointTo ?? [196, -52]; hx = sx + dx * s; hy = sy + dy * s; }
+    if (mode === 'cheers' && side === 1) { hx = x + 160 * s; hy = sy - 130 * s; } // рука с бокалом: локоть вниз, кисть у головы
+    if (mode === 'phone' && side === 1) { hx = x + 95 * s; hy = top - hr * 0.7; }
+    if (mode === 'salute' && side === 1) { hx = x + hr * 0.92; hy = top - hr * 1.25; }
+    if (mode === 'table') { hx = x + side * 70 * s; hy = sy + 175 * s; }
+    const r = arm2d({ S: [sx, sy], target: [hx, hy], s, side, L1: 132 * s, L2: 126 * s, w: 54 * s, r: 25 * s * (o.hand ?? 1), sleeve: o.robe || sh, skin: o.glove || skin, elbowUp: o.elbowUp, id: o.id,
+      // handItem: предмет в кисти, svg вокруг (0,0) — едет вместе с рукой и не сплющивается от slim
+      item: o.handItem && side === 1 ? (ix, iy) => `<g transform="translate(${ix} ${iy}) scale(${1 / (o.slim ?? 1)} 1)">${o.handItem}</g>` : null });
     if (mode === 'salute' && side === 1) { phoneArm = r; return ''; } // рука у виска — поверх головы
     if (mode === 'phone' && side === 1) { phoneArm = r + `<rect x="${hx - 34 * s}" y="${hy - 70 * s}" width="${36 * s}" height="${84 * s}" rx="${8 * s}" fill="#151515"/>` + hand(hx, hy); return ''; }
     return r;
@@ -176,8 +233,21 @@ export function run(shots) {
   const shot = shots[name];
   const root = document.getElementById('root');
   window.TOTAL = T;
+  // руки помнят движение: для каждого кадра сцена спрашивается о соседних моментах (rig/arm.js), рисуется только сам кадр
+  const cache = new Map();
+  const armsAt = (t) => {
+    t = Math.round(clamp(t, 0, T) * 1e4) / 1e4;
+    if (!cache.has(t)) {
+      if (cache.size > 40) cache.delete(cache.keys().next().value);
+      probing = true; seen = new Map(); order = {}; defs = []; gid = 0; reseed(11);
+      try { shot(t, T); } finally { probing = false; }
+      cache.set(t, seen);
+    }
+    return cache.get(t);
+  };
   window.renderAt = (t) => {
-    defs = []; gid = 0; reseed(11);
+    if (shot) { PROBES.forEach((dt) => armsAt(t + dt)); history = (dt) => armsAt(t + dt); }
+    defs = []; gid = 0; order = {}; reseed(11);
     if (!shot) { root.innerHTML = `<svg width="${W}" height="${H}"><rect width="100%" height="100%" fill="#300"/><text x="40" y="200" fill="#fff" font-size="60">нет сцены «${name}»</text></svg>`; return; }
     const { els, cam = {} } = shot(t, T);
     const z = cam.z ?? 1, cx = cam.x ?? 0, cy = cam.y ?? 0;

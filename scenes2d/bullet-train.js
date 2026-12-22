@@ -5,7 +5,7 @@
 // Лимон — темнокожий, обесцвеченные кудри, бородка, джинсовая куртка, рыжий галстук. Мандарин — тёмные волосы, густые усы, синяя тройка в полоску.
 // Свет: ночной неон (1) → холодный свет камеры хранения (2) → рассвет (3) → день за дверью (4) → салон днём (5–7) → оранжевый буфет (8) → золотой вечер (9).
 // Зона текста y≈290–700 — лица ниже 720; ниже 1500 — только пол; правые ~150 px — без главного. Поезд всегда идёт слева направо.
-import { run, person, setProportions, V, R, grad, glow, rnd, reseed, shade, lerp, clamp, wave } from './core.js';
+import { run, person, arm2d, setProportions, V, R, grad, glow, rnd, reseed, shade, lerp, clamp, wave } from './core.js';
 
 const PROPS = { head: 0.64, legs: 1.3, torso: 1.15, slim: 0.9, hand: 0.72 };
 setProportions(PROPS);
@@ -102,32 +102,15 @@ function dress(x, y, s, o) {
   if (o.earpiece) front += `<circle cx="${x - hr * 0.98}" cy="${headY + 14 * hs}" r="${9 * hs}" fill="#f4f4f4" stroke="#888" stroke-width="${2 * hs}"/>`;
   return { b, front };
 }
-// руки: двухзвенные, с обводкой, без растяжения (как в «Уве» / «Покерфейсе»)
+// руки: общий риг ядра (суставы, плавность и запаздывание локтя — rig/arm.js)
 function arm(x, y, s, o, side, target, item) {
-  const { top } = geo(x, y, s, o);
-  const sl = o.slim ?? PROPS.slim;
-  const Sx = x + side * 98 * s * sl, Sy = top + 38 * s;
-  const L1 = 120 * s * (o.armK ?? 1), L2 = 116 * s * (o.armK ?? 1);
-  let [Hx, Hy] = target || [x + side * 106 * s * sl, Sy + 230 * s];
-  let dx = Hx - Sx, dy = Hy - Sy, d = Math.hypot(dx, dy);
-  const dmax = L1 + L2 - 2, dmin = Math.abs(L1 - L2) + 30 * s;
-  if (d > dmax) { Hx = Sx + dx * dmax / d; Hy = Sy + dy * dmax / d; d = dmax; }
-  if (d < dmin) { Hx = Sx + dx * dmin / (d || 1); Hy = Sy + dy * dmin / (d || 1); d = dmin; }
-  const ux = (Hx - Sx) / d, uy = (Hy - Sy) / d, a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
-  const Px = Sx + ux * a, Py = Sy + uy * a;
-  const c1 = [Px - uy * h, Py + ux * h], c2 = [Px + uy * h, Py - ux * h];
-  const score = (E) => 0.45 * side * (E[0] - Sx) + (E[1] - Sy);
-  const [Ex, Ey] = (o.elbowUp ? score(c1) < score(c2) : score(c1) >= score(c2)) ? c1 : c2;
-  const sleeve = o.sleeve || o.shirt, w = 50 * s * sl;
-  const line = `M${Sx},${Sy} L${Ex},${Ey} L${Hx},${Hy}`;
-  const cx = Hx + (Ex - Hx) * 0.2, cy = Hy + (Ey - Hy) * 0.2, cx2 = Hx + (Ex - Hx) * 0.1, cy2 = Hy + (Ey - Hy) * 0.1;
-  let g = `<path d="${line}" stroke="${shade(sleeve, -0.5)}" stroke-width="${w + 7}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-  g += `<path d="${line}" stroke="${shade(sleeve, 0.06)}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-  g += `<path d="M${Sx + (Ex - Sx) * 0.15},${Sy + (Ey - Sy) * 0.15 - 6 * s} L${Ex},${Ey - 6 * s}" stroke="${shade(sleeve, 0.25)}" stroke-width="${w * 0.25}" fill="none" stroke-linecap="round" opacity="0.5"/>`;
-  g += `<path d="M${cx},${cy} L${cx2},${cy2}" stroke="${o.embroid ? '#141416' : o.vest3 ? '#e8eef4' : shade(sleeve, -0.25)}" stroke-width="${w * 0.86}" stroke-linecap="butt"/>`;
-  g += `<circle cx="${Hx}" cy="${Hy}" r="${22 * s}" fill="${R(o.skin)}" stroke="${shade(o.skin, -0.35)}" stroke-width="${2.5 * s}"/>`;
-  if (item) g += item(Hx, Hy, s, o);
-  return g;
+  const sl = o.slim ?? PROPS.slim, sy = geo(x, y, s, o).top + 38 * s, sleeve = o.sleeve || o.shirt;
+  return arm2d({
+    S: [x + side * 98 * s * sl, sy], target: target || [x + side * 106 * s * sl, sy + 230 * s], s, side, w: 50 * s * sl,
+    L1: 120 * s * (o.armK ?? 1), L2: 116 * s * (o.armK ?? 1),
+    sleeve, skin: o.skin, cuff: o.embroid ? '#141416' : o.vest3 ? '#e8eef4' : shade(sleeve, -0.25), elbowUp: o.elbowUp, id: o.id,
+    item: item && ((hx, hy) => item(hx, hy, s, o)),
+  });
 }
 function figure(x, y, s, o) {
   const { b, front } = dress(x, y, s, o);

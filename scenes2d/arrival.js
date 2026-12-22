@@ -1,7 +1,7 @@
 // «Прибытие» (Arrival, 2016) — 7 сцен в 2D-векторе. Имя плана = set сцены в videos/arrival/script.json.
 // Палитра: туманный рассвет над лугом, холодный серо-бирюзовый, тёмный камень корабля;
 // акценты — оранжевые защитные костюмы и белый свет «экрана»-стекла. Пришельцы и корабль — свои силуэты по мотивам фильма.
-import { run, person, setProportions, V, R, grad, glow, silFilter, rnd, reseed, shade, lerp, ease, clamp, wave } from './core.js';
+import { run, person, arm2d, setProportions, V, R, grad, glow, silFilter, rnd, reseed, shade, lerp, ease, clamp, wave } from './core.js';
 
 const PROPS = { head: 0.64, legs: 1.35, torso: 1.15, slim: 0.84, hand: 0.72 };
 setProportions(PROPS);
@@ -315,8 +315,8 @@ const shots = {
         // отражение тумана в забрале
         `<ellipse cx="${560 - L.hr * 0.4}" cy="${L.headY - L.hr * 0.4}" rx="${L.hr * 0.5}" ry="${L.hr * 0.3}" fill="#ffffff" opacity="0.18" transform="rotate(-25 ${560} ${L.headY})"/>`,
         // правая рука тянется к застёжке у подбородка (штатная скрыта)
-        grab > 0 ? (() => { const s = 2.3, sx = 560 + 108 * s * 0.84, hx = lerp(560 + 128 * s * 0.84, 560 + L.hr * 0.75, grab), hy = lerp(L.sy + 250 * s, L.headY + L.hr * 1.25, grab), ex = lerp(560 + 125 * s * 0.84, 560 + 230 * s * 0.84, grab), ey = lerp(L.sy + 120 * s, L.sy + 150 * s, grab);
-          return `<path d="M${sx},${L.sy} Q${ex},${ey} ${hx},${hy}" stroke="${V(ORA, 0.25, 0.2)}" stroke-width="${60 * s * 0.84}" fill="none" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="${27 * s * 0.72}" fill="${R('#1e1e22', 0.35, 0.2)}"/>`; })() : '',
+        grab > 0 ? (() => { const s = 2.3, sx = 560 + 108 * s * 0.84, hx = lerp(560 + 128 * s * 0.84, 560 + L.hr * 0.75, grab), hy = lerp(L.sy + 250 * s, L.headY + L.hr * 1.25, grab);
+          return arm2d({ S: [sx, L.sy], target: [hx, hy], s, side: 1, L1: 132 * s, L2: 126 * s, w: 54 * s * 0.84, r: 25 * s * 0.72, sleeve: ORA, skin: '#1e1e22' }); })() : '',
         grade(TEAL, 0.15),
         topShade(760, 0.5),
       ],

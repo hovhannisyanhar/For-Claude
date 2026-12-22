@@ -228,8 +228,7 @@ const shots = {
         `<g opacity="${fade(t, 0.9, 0.3)}" transform="rotate(-12 250 830) translate(0 -40) scale(0.85) translate(37 130)"><rect x="110" y="860" width="280" height="56" rx="6" fill="#7a1e24" opacity="0.9"/><text x="250" y="900" font-family="Georgia, serif" font-weight="700" font-size="30" fill="#f4ead0" text-anchor="middle" letter-spacing="2">ПОДДЕЛКА</text></g>`,
         // Вёрджил крупно
         glow(660, 1150, 560, '#ffd9a0', 0.22),
-        virgil(650, 2240, 1.75, { arms: 'point', look: -0.5, frown: lerp(0.15, 0.45, k), blink: blink(t, 0.5), smile: false }),
-        (() => { const g = geo(650, 2240, 1.75, VIRGIL); return gavel(650 + 210 * 1.75 * 0.84, g.sy - 40 * 1.75 - 20, 1.0, gRot); })(),
+        virgil(650, 2240, 1.75, { arms: 'point', pointTo: [92, -95], handItem: gavel(0, -20, 1.0, gRot), look: -0.5, frown: lerp(0.15, 0.45, k), blink: blink(t, 0.5), smile: false }),
         hit > 0.85 ? glow(930, 1500, 200, '#fff2c8', 0.6 * (1 - (t - D - 3.43) * 2)) : '',
         lectern(650, 1920, 1.05),
         grade('#ffb060', 0.22),

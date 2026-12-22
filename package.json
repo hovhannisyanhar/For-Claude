@@ -15,6 +15,7 @@
     "tmdb": "NODE_USE_ENV_PROXY=1 node scripts/tmdb.mjs",
     "ambient": "node scripts/ambient.mjs",
     "stills": "node scripts/stills.mjs",
+    "review": "node scripts/review.mjs",
     "sound": "NODE_USE_ENV_PROXY=1 node scripts/sound.mjs",
     "cost": "NODE_USE_ENV_PROXY=1 node scripts/cost.mjs",
     "lint-text": "node scripts/lint-text.mjs",
