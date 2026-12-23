@@ -285,19 +285,19 @@ const shots = {
     g += rect(600, 800, 330, 250, '#5a4630', 6) + [0, 1, 2, 3, 4].map((i) => wrench(640 + i * 40, 930 + (i % 2) * 12, 0.62 + i * 0.05, 0)).join('') + rect(836, 822, 76, 110, '#e8e0cc', 3) + rect(836, 822, 76, 28, '#a8323a', 3) + txt(874, 890, '1965', 26, '#3a3a3a', 1, 900, 0) + txt(874, 920, 'kinoplot.film', 9, '#6a6458', 1, 700, 0);
     // мысль о гонке: свет фар и силуэт машины скользят по стене
     const k = clamp(t / at(2.0)); if (k < 1) g += `<g opacity="${0.75 * Math.sin(Math.min(1, k * 1.05) * Math.PI)}">${glow(lerp(-200, 1200, k), 1090, 460, '#ffdc98', 0.8)}<g filter="${silFilter('#141a22')}">${gt40(lerp(-200, 1200, k), 1190, 0.72, { spin: t * 20 })}</g></g>`;
-    g += rect(-900, 1400, 2880, 1500, V('#3c4048', 0.08, 0.5)) + `<ellipse cx="640" cy="1650" rx="330" ry="36" fill="#1c1e24" opacity="0.6"/>`;
+    g += rect(-900, 1400, 2880, 1500, V('#3c4048', 0.08, 0.5));
     for (let i = 0; i < 3; i++) g += `<ellipse cx="60" cy="${1420 - i * 62}" rx="92" ry="34" fill="#16181c"/><ellipse cx="60" cy="${1412 - i * 62}" rx="50" ry="16" fill="#30343a"/>`;
     // лампа
     const a = wave(t, 0.22) * 2.5; g += `<g transform="rotate(${a} 520 -200)"><path d="M520,-200 V730" stroke="#0e1216" stroke-width="6"/><path d="M448,775 Q470,722 520,720 Q570,722 592,775 Z" fill="${V('#3a5a4a', 0.25, 0.3)}"/><path d="M455,776 L20,1640 H1040 L585,776 Z" fill="${grad([[0, '#ffe2a0', 0.32], [1, '#ffe2a0', 0.02]])}"/>${glow(520, 784, 180, '#ffe6b0', 0.9)}</g>`;
     // верстак и приёмник
     const pul = 0.6 + 0.4 * wave(t, 1.3);
-    let w = rect(600, 1240, 26, 330, '#4a3420') + rect(960, 1240, 26, 330, '#4a3420') + rect(620, 1440, 350, 18, '#3e2c1a') + rect(575, 1215, 436, 32, V('#8a6238', 0.2, 0.2), 4);
+    let w = `<ellipse cx="793" cy="1572" rx="250" ry="20" fill="#1c1e24" opacity="0.7"/>` + rect(600, 1240, 26, 330, '#4a3420') + rect(960, 1240, 26, 330, '#4a3420') + rect(620, 1440, 350, 18, '#3e2c1a') + rect(575, 1215, 436, 32, V('#8a6238', 0.2, 0.2), 4);
     w += rect(640, 1068, 270, 148, V('#7a3a22', 0.25, 0.25), 20, 'stroke="#3a1a10" stroke-width="5"') + rect(758, 1090, 130, 104, '#d8c090', 8) + [0, 1, 2, 3, 4].map((i) => rect(766, 1100 + i * 19, 114, 7, '#a88a58')).join('') + rect(660, 1088, 84, 34, '#fff0b8', 5) + rect(700 + wave(t, 0.2) * 14, 1088, 4, 34, '#c8302a') + glow(702, 1104, 130, '#ffd070', 0.55 * pul) + `<circle cx="700" cy="1162" r="22" fill="#e8d8b0" stroke="#3a1a10" stroke-width="4"/><path d="M890,1068 L950,930" stroke="#c8ccd0" stroke-width="5"/>`;
     for (let i = 0; i < 3; i++) { const r = ((t * 0.7 + i / 3) % 1); w += `<path d="M${926 + r * 80},${1142 - 26 - r * 40} q${16 + r * 14},${26 + r * 40} 0,${52 + r * 80}" stroke="#ffd890" stroke-width="6" fill="none" opacity="${0.7 * (1 - r) * on(t, 0.6, 0.6)}"/>`; }
     g += par(-85, 0, w);
     // Кен на табурете
     const x = 330, y = 1335, s = 1.2, q = geo(x, y, s, { ...KEN, pose: 'sit' });
-    g += rect(x - 86, 1352, 172, 24, '#6a4a2c', 6) + `<path d="M${x - 66},1376 L${x - 92},1585 M${x + 66},1376 L${x + 92},1585" stroke="#5a3c22" stroke-width="16"/>` + shadow(x, 1588, 180);
+    g += rect(x - 138, 1346, 276, 30, '#8a6238', 8) + `<path d="M${x - 112},1376 L${x - 132},1585 M${x + 112},1376 L${x + 132},1585 M${x - 122},1500 H${x + 122}" stroke="#6a4a2c" stroke-width="16"/>` + shadow(x, 1588, 180);
     g += ken(x, y, s, { pose: 'sit', sitLegs: true, shin: 168, look: lerp(-0.3, 0.9, on(t, 1.7, 0.5)), nod: 0.6 + wave(t, 0.3) * 0.5, frown: lerp(0.1, 0.5, on(t, 2.9)), worried: true, blink: blink(t, 0.9), L: [x - 56, 1308], LH: mug, R: handPath(t, [[0, [x + 62, 1316]], [at(2.75), [612, 1172], { dur: 0.6 }]]) });
     const kk = io(t / T);
     return { cam: camTo(lerp(1.0, 1.14, kk), lerp(540, 480, kk), 1120, 540, 1120), els: [g, grade('#ffd090', 0.1), topShade(740, 0.5)] };
@@ -354,7 +354,7 @@ const shots = {
     return { cam: {}, els: [...els, topShade(740, 0.5)] };
   },
 
-  // 8. Деталь через стол (столешница 1260–1560): стикер Шелби слева за столом, Форд справа, большая рука двигает макет его мастерской.
+  // 8. Деталь через стол (столешница 1260–1560): стикер Шелби слева за столом, Форд справа, макет его мастерской едет по столу к Форду.
   bet(t, T) {
     const s = 1.4, x = 800, y = 1770, k = on(t, 0.75, 0.75), q = geo(x, y, s, FORD);
     let g = rect(-900, -900, 2880, 3720, V('#3a2430', 0.1, 0.35)); for (let i = -2; i < 10; i++) g += rect(i * 150 + 20, -300, 90, 1700, '#482e3c', 0, 'opacity="0.6"');
@@ -363,8 +363,6 @@ const shots = {
     g += `<g filter="url(#soft)">${arm(x, y, s, FORD, -1, [x - 130, 1290])}${arm(x, y, s, FORD, 1, [x + 130, 1290])}</g>`;
     const mx = lerp(330, 640, k), my = 1500;
     g += `<ellipse cx="${mx}" cy="${my + 4}" rx="200" ry="24" fill="#000" opacity="0.4"/>` + rect(mx - 175, my - 130, 350, 130, V('#e8dcc0', 0.1, 0.2), 4) + `<path d="M${mx - 190},${my - 128} Q${mx},${my - 215} ${mx + 190},${my - 128} Z" fill="${V('#3a6a94', 0.2, 0.2)}"/>` + rect(mx - 160, my - 122, 320, 40, '#2a3a5a', 4) + txt(mx, my - 93, 'SHELBY AMERICAN', 27, '#fff4d8', 1, 900, 0) + rect(mx - 90, my - 72, 180, 72, '#2a2a30') + `<g transform="translate(${mx} ${my - 2}) scale(.2)">${front(0, 0, 1.3, {})}</g>`;
-    const hand = [mx - 205, my - 20], out = on(t, 1.75, 0.6);
-    g += arm2d({ S: [-160, 2080], target: [hand[0] - 190 * out, hand[1] + 90 * out], s: 2.3, side: -1, sleeve: SHELBY.skin, cuff: null, skin: SHELBY.skin, L1: 430, L2: 430, w: 130, r: 54, id: 'big' });
     const z = io(t / T); return { cam: camTo(lerp(1.0, 1.09, z), lerp(540, 600, z), 1180, 540, 1180), els: [g, topShade(740, 0.5)] };
   },
 
