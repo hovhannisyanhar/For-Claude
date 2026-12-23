@@ -22,7 +22,8 @@ const toBlocks = (phrases: Phrase[], maxWords: number): Phrase[] => {
 	const out: Phrase[] = [];
 	let cur: Phrase | null = null;
 	for (const ph of phrases) {
-		if (cur && cur.words.length + ph.words.length <= maxWords) {
+		// через конец предложения не склеиваем: «день. | Ну, покажи», а не «день ну покажи» («Рядовой Чээрин»)
+		if (cur && !/[.!?…]»?$/.test(cur.words[cur.words.length - 1].text) && cur.words.length + ph.words.length <= maxWords) {
 			cur = {words: [...cur.words, ...ph.words], start: cur.start, end: ph.end};
 			continue;
 		}

@@ -193,8 +193,8 @@ const shots = {
     // солдаты разбегаются
     [[700, 1190, -40], [780, 1240, 60], [1000, 1360, 40], [610, 1260, -60]].forEach(([x, y, dx], i) => { const k = clamp(t / 4), X = x + dx * k * 1.6, s = 0.26 + (y - 1190) * 0.0008; g += shadow(X, y, 36) + red(i % 3, X, y + Math.abs(wave(t, 2, i)) * -8, s, { id: 'run' + i, step: wave(t, 1.8, i), rot: (dx > 0 ? 9 : -9), look: dx > 0 ? 0.8 : -0.8 }); });
     g += boom(560, 1420, 0.8, t - at(3.75)) + sticker('hero-cut', t, 285, 1130, 470, 0.33, -3);
-    const up = on(t, 3.55, 0.5), x = 700, y = 1560, s = 0.84, ang = lerp(28, -34, up);
-    g += shadow(x, y - 4, 120) + aim(egor, x, y, s, EGOR, { legs: lerp(1.0, 1.3, up), ang, wrap: false, dy: (1 - up) * 50, flash: pulse(t, 4.8), kick: pulse(t, 4.8, 0.3), look: 0.7, lookUp: lerp(-0.2, 1, up), frown: lerp(-0.4, 0.6, up), blink: blink(t, 1), strap: true });
+    const up = on(t, 3.55, 0.5), x = 648, y = 1560, s = 0.78, ang = lerp(28, -34, up);
+    g += shadow(x, y - 4, 120) + aim(egor, x, y, s, EGOR, { legs: lerp(1.0, 1.3, up), ang, wrap: false, dy: (1 - up) * 50, flash: pulse(t, 4.8, 0.32), kick: pulse(t, 4.8, 0.3), look: 0.7, lookUp: lerp(-0.2, 1, up), frown: lerp(-0.4, 0.6, up), blink: blink(t, 1), strap: true });
     g += grass(t, 1680, '#4a4228', 6, 48, 100);
     const j = (jolt(2.75) + jolt(3.15)) * 0;
     return { cam: camTo(lerp(1.14, 1.0, io(t / T)), 540, lerp(1190, 1130, io(t / T)) + j, 540, 1130), els: [g, grade('#ff9a58', 0.12), topShade(720, 0.6)] };
@@ -265,7 +265,7 @@ const shots = {
     return { els: [...els, topShade(720, 0.58)] };
   },
 
-  // 5. Прицел во весь кадр: круг (540,1080) r 445. Внутри: лес, бруствер с мешками, пулемётчик и второй номер за мешками, пулемёт влево-на нас.
+  // 5. Прицел во весь кадр: круг (540,1144) r 445. Внутри: лес, бруствер с мешками, пулемётчик и второй номер за мешками, пулемёт влево-на нас.
   gun(t, T) {
     const hit = 1.87, dead = t > at(hit), kick = dead ? Math.exp(-(t - at(hit)) * 5) * Math.sin(Math.min(1, (t - at(hit)) * 12) * Math.PI / 2) : 0, set = on(t, 0.9, 0.8);
     const ox = lerp(wave(t, 0.5) * 34, wave(t, 0.4) * 5, set) + lerp(70, 0, io(t / at(1.5))), oy = lerp(wave(t, 0.7, 1) * 20, wave(t, 0.5, 1) * 4, set) - kick * 60, hide = on(t, hit + 0.08, 0.35);
@@ -279,11 +279,11 @@ const shots = {
     if (dead) for (let i = 0; i < 6; i++) { const q = ((t - at(hit)) * 0.6 + i / 6) % 1; g += `<circle cx="${310 + q * 40 + wave(q, 1, i) * 20}" cy="${1080 - q * 260}" r="${12 + q * 46}" fill="#d8d8d0" opacity="${0.5 * (1 - q) * clamp((t - at(hit)) * 3)}"/>`; }
     if (dead && t < at(hit) + 0.5) { const k = (t - at(hit)) / 0.5; for (let j = 0; j < 9; j++) g += `<circle cx="${430 + (j - 4) * 26 * k}" cy="${1220 - Math.sin(k * Math.PI) * (40 + j * 17 % 90)}" r="${9 + k * 16}" fill="#b8a478" opacity="${0.8 * (1 - k)}"/>`; }
     g += bags(120, 1268, 10, 10, '#8e8258', 1) + grass(t, 1430, '#6a6a40', 8, 46, 120);
-    const cx = 540, cy = 1080, r = 445, m = '#0a0c0c';
+    const cx = 540, cy = 1144, r = 445, m = '#0a0c0c';
     let o = `<path fill-rule="evenodd" d="M-900,-900 H1980 V2820 H-900 Z M${cx - r},${cy} a${r},${r} 0 1,0 ${2 * r},0 a${r},${r} 0 1,0 ${-2 * r},0 Z" fill="#050707"/><circle cx="${cx}" cy="${cy}" r="${r + 8}" fill="none" stroke="#23282a" stroke-width="26"/><circle cx="${cx}" cy="${cy}" r="${r - 26}" fill="none" stroke="#000" stroke-width="52" opacity="0.35" filter="url(#blur20)"/>`;
     o += `<path d="M${cx},${cy + r} V${cy + 12} M${cx - 13},${cy + r} V${cy + 60} L${cx},${cy + 12} L${cx + 13},${cy + 60} V${cy + r} Z M${cx - r},${cy + 34} H${cx - 86} M${cx + r},${cy + 34} H${cx + 86}" stroke="${m}" stroke-width="9" fill="${m}"/><path d="M${cx - 320},${cy - 300} Q${cx - 180},${cy - 400} ${cx},${cy - 405}" stroke="#fff" stroke-width="14" opacity="0.16" fill="none" stroke-linecap="round"/>`;
     const z = lerp(1.12, 1.3, io(t / T)); // мир под прицелом приближается, сетка стоит
-    return { els: [wrap(z, 480, 1130, 540 + ox, 1100 + oy, g), par(0, kick * 14, o)] };
+    return { els: [wrap(z, 480, 1130, 540 + ox, 1164 + oy, g), par(0, kick * 14, o)] };
   },
 
   // 6. А: немцы в окопе: наблюдатель с биноклем (380), Шульц (760), мешки спереди с y 1330. Б: сверху — поле, Егор ползёт, чужой прицел ищет его.
