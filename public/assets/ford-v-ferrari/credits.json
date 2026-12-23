@@ -1,9 +1,4 @@
 {
-  "walk.jpg": {
-    "source": "https://image.tmdb.org/t/p/original/mn9k8zapebAbCqsiKf24juhXjjx.jpg",
-    "via": "TMDB API",
-    "note": "кадр/промо-фото правообладателя фильма"
-  },
   "shelby.jpg": {
     "source": "https://image.tmdb.org/t/p/original/kPqfO4pkGPlCJRMcTCx0XD29m6R.jpg",
     "via": "TMDB API",
@@ -16,6 +11,11 @@
   },
   "poster.jpg": {
     "source": "https://image.tmdb.org/t/p/original/bTJ73c6enZepatezfogZEIHpLHi.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "cover-src.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/huTGQPSYSfYC1ROJZyMZGCbtgUJ.jpg",
     "via": "TMDB API",
     "note": "кадр/промо-фото правообладателя фильма"
   }
