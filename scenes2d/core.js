@@ -149,7 +149,7 @@ export function person(x, y, s, o) {
       const hx = x + side * 52 * s, hy = ty;
       const kx = ground ? x + side * 100 * s : x + side * 58 * s, ky = ground ? ty - 80 * s : ty + 40 * s;
       const fx = ground ? x + side * 120 * s : x + side * 64 * s, fy = ground ? ty + 30 * s : ky + shin;
-      b += `<path d="M${ground ? `${hx},${hy} L${kx},${ky} ` : `${kx},${ky} `}L${fx},${fy - 14 * s}" stroke="${shade(pants, -0.08)}" stroke-width="${58 * s}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+      b += `<path d="M${ground ? `${hx},${hy} L${kx},${ky} ` : `${kx},${ky} `}L${fx},${fy - 30 * s}" stroke="${shade(pants, -0.08)}" stroke-width="${58 * s}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
       b += `<ellipse cx="${kx}" cy="${ky}" rx="${31 * s}" ry="${26 * s}" fill="${shade(pants, 0.1)}"/>`;
       b += `<path d="M${fx - 36 * s},${fy} Q${fx - 34 * s},${fy - 30 * s} ${fx},${fy - 30 * s} Q${fx + 40 * s},${fy - 28 * s} ${fx + 42 * s},${fy} Z" fill="${V(shoe, 0.3, 0.2)}"/><rect x="${fx - 38 * s}" y="${fy - 4 * s}" width="${82 * s}" height="${8 * s}" rx="${3 * s}" fill="${shade(shoe, -0.3)}"/>`;
     });
