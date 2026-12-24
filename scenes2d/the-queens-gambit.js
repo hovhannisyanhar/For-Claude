@@ -337,11 +337,11 @@ const shots = {
     g += `<defs><clipPath id="jar"><rect x="884" y="1140" width="152" height="146" rx="16"/></clipPath></defs>` + glow(960, 1210, 170, '#7aff8a', 0.35) + `<g clip-path="url(#jar)">${ps}</g>` + rect(880, 1100, 160, 190, '#dff4ee', 18, 'opacity="0.25" stroke="#fff" stroke-width="6"') + rect(892, 1078, 136, 30, V('#8a8a84', 0.3, 0.3), 8);
     // Бет: ладонь к зрителю, на ней таблетка и призрачные фигуры
     const hx = 566, hy = 1268;
-    const ghosts = ['N', 'Q', 'K', 'B'].map((p, i) => { const u = i - 1.5, e = clamp(t * 4 - i * 0.4) * (1 - gr); return fade(e * 0.9, piece(p, hx - 14 + u * 52 * (1 - gr), hy - 34 - (64 - u * u * 13) * (1 - gr) + wave(t, 0.6, i) * 5, 0.4, '#ffe2a0', { rot: u * 9 })); }).join('');
+    const ghosts = ['N', 'Q', 'K', 'B'].map((p, i) => { const u = i - 1.5, e = clamp(t * 4 - i * 0.4) * (1 - gr); return fade(e * 0.9, piece(p, hx - 14 + u * 62 * (1 - gr), hy - 34 - (64 - u * u * 13) * (1 - gr) + wave(t, 0.6, i) * 5, 0.5, '#ffe2a0', { rot: u * 9 })); }).join('');
     g += shadow(540, 1558, 130) + kid(540, 1562, 1.04, { look: lerp(0, 0.9, q), nod: lerp(0.8, 0.1, out), frown: lerp(-0.2, 0.3, q), blink: blink(t, 0.5) && q < 0.3, sway: wave(t, 0.35), L: [456, 1300], R: [hx, hy], RP: palm(KID.skin, pill(0, -6, 0.6, 0.35 + gr * 0.65 * (1 - out * 0.4))) });
     g += ghosts;
-    const z = lerp(lerp(3.7, 3.2, io(t / 2.2)), 1.0, out);
-    return { cam: camTo(z, lerp(hx, 556, out), lerp(hy - 30, 1140, out), 540, lerp(1060, 1140, out)), els: [g, full('#5a7868', 0.2 * q), grade('#c0ffd0', 0.14), topShade(720 , 0.62)] };
+    const z = lerp(lerp(1.88, 1.7, io(t / 2.2)), 1.0, out);
+    return { cam: camTo(z, lerp(hx, 556, out), lerp(hy - 30, 1140, out), 540, lerp(1350, 1140, out)), els: [g, full('#5a7868', 0.2 * q), grade('#c0ffd0', 0.14), topShade(720 , 0.62)] };
   },
 
   // 7. Тёмный зал, луч на столе x 300–790, верх 1262–1322, до 1470. Бет (675), пустой стул (400). Часы на стене (540, 860). Внизу затылки зрителей.
@@ -352,7 +352,7 @@ const shots = {
     g += rect(-900, 1330, 2880, 1300, V('#4a3026', 0.05, 0.6)); for (let i = -10; i < 20; i++) g += `<path d="M${540 + (i - 5) * 70},1330 L${540 + (i - 5) * 280},2100" stroke="#1c100c" stroke-width="3" opacity="0.5"/>`;
     // настенные часы: стрелка бежит, пока ждут
     const sp = t * 0.5 + late * 1.5, ha = sp * 2.4;
-    g += fade(1 - 0.85 * io((t - 2.3) / 1.2), glow(540, 860, 190, '#ffe6b0', 0.4) + `<circle cx="540" cy="860" r="84" fill="#f2ead4" stroke="#4a3020" stroke-width="12"/>` + Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<path d="M${540 + Math.sin(a) * 62},${860 - Math.cos(a) * 62} L${540 + Math.sin(a) * 72},${860 - Math.cos(a) * 72}" stroke="#2a1a10" stroke-width="5"/>`; }).join('') + `<path d="M540,860 L${540 + Math.sin(ha / 6 + 5) * 36},${860 - Math.cos(ha / 6 + 5) * 36}" stroke="#2a1a10" stroke-width="9" stroke-linecap="round"/><path d="M540,860 L${540 + Math.sin(ha) * 58},${860 - Math.cos(ha) * 58}" stroke="#2a1a10" stroke-width="6" stroke-linecap="round"/>`);
+    g += '<g transform="translate(-40 70)">' + fade(1 - io((t - 2.3) / 0.6), glow(540, 860, 190, '#ffe6b0', 0.4) + `<circle cx="540" cy="860" r="84" fill="#f2ead4" stroke="#4a3020" stroke-width="12"/>` + Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<path d="M${540 + Math.sin(a) * 62},${860 - Math.cos(a) * 62} L${540 + Math.sin(a) * 72},${860 - Math.cos(a) * 72}" stroke="#2a1a10" stroke-width="5"/>`; }).join('') + `<path d="M540,860 L${540 + Math.sin(ha / 6 + 5) * 36},${860 - Math.cos(ha / 6 + 5) * 36}" stroke="#2a1a10" stroke-width="9" stroke-linecap="round"/><path d="M540,860 L${540 + Math.sin(ha) * 58},${860 - Math.cos(ha) * 58}" stroke="#2a1a10" stroke-width="6" stroke-linecap="round"/>`) + '</g>';
     // зрители вдоль стены
     [[60, 0], [170, 1], [915, 2], [1025, 0]].forEach(([x, i], n) => g += man(i, x, 1420, 0.6, { id: 'w' + n, look: x < 540 ? 0.9 : -0.9, nod: wave(t, 0.4, n) * 0.6, blink: blink(t, n) }));
     g += `<rect x="-900" y="-900" width="2880" height="3700" fill="#0c0812" opacity="0.42"/>`;
