@@ -1,301 +1,186 @@
 {
-  "title": "Сны поездов (2025): о чём фильм — без спойлеров",
   "style": "cinema",
   "brand": "kinoplot.film",
-  "accent": "#e3b46a",
   "tts": {
-    "voiceId": "1kb4Md8n0kMNktygYhDF",
-    "model": "eleven_multilingual_v2",
-    "speed": 1,
+    "voiceId": "6A9D8WSMm4rFsg2DWFeE",
+    "model": "eleven_v4",
+    "speed": 1.0,
     "settings": {
-      "stability": 0.55,
+      "stability": 0.35,
       "similarity_boost": 0.8,
-      "style": 0.3,
+      "style": 0.5,
       "use_speaker_boost": true
-    }
+    },
+    "tempo": 1.2
   },
-  "musicVolume": 0.3,
-  "coverFrame": 185,
-  "caption": "Целая жизнь длиной почти в век — тихое, невероятно красивое кино, снятое при свете солнца, костров и свечей 🌲🚂 Без спойлеров. Смотрели «Сны поездов»? 👇",
-  "hashtags": [
-    "#кино",
-    "#чтопосмотреть",
-    "#фильмы",
-    "#netflix",
-    "#сныпоездов",
-    "#traindreams",
-    "#джоэлэдгертон",
-    "#оскар"
-  ],
-  "sources": [
-    "https://en.wikipedia.org/wiki/Train_Dreams_(film)",
-    "https://www.whats-on-netflix.com/news/train-dreams-netflix-movie-release-date-cast/",
-    "https://blackbearpictures.com/film-and-tv/train-dreams",
-    "https://www.screendaily.com/features/how-depression-era-photography-inspired-the-oscar-nominated-visuals-for-train-dreams/5213736.article",
-    "https://www.motionpictures.org/2026/03/train-dreams-behind-the-majestic-visuals-of-joel-edgertons-pacific-northwest-epic-2/",
-    "https://en.wikipedia.org/wiki/Adolpho_Veloso"
-  ],
-  "scenes": [
-    {
-      "set": "station",
-      "voice": "Его привезли на поезде, когда ему было семь лет. Ни семьи, ни дома. Только железная дорога и бесконечный лес.",
-      "emphasis": [
-        "семь",
-        "бесконечный",
-        "лес."
-      ],
-      "sfx": [
-        {
-          "prompt": "old steam locomotive slowly arriving at a small wooden country station at dawn, chuffing slowing down, brakes squealing, long steam hiss",
-          "at": 0,
-          "duration": 9,
-          "volume": 0.22
-        },
-        {
-          "prompt": "cold early morning forest ambience, light wind, distant crows",
-          "at": 0,
-          "duration": 10,
-          "volume": 0.12
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "valley",
-      "voice": "Так начинается «Сны поездов». История одной жизни длиной почти в целый век.",
-      "emphasis": [
-        "«Сны",
-        "поездов».",
-        "век."
-      ],
-      "sfx": [
-        {
-          "prompt": "distant steam train whistle echoing across a wide night valley, then soft rumble of a far away train",
-          "at": 0.3,
-          "duration": 7,
-          "volume": 0.22
-        },
-        {
-          "prompt": "quiet night in the mountains, crickets, soft wind, an owl far away",
-          "at": 0,
-          "duration": 8,
-          "volume": 0.12
-        }
-      ],
-      "pause": 36
-    },
-    {
-      "set": "logging",
-      "voice": "Роберт вырастает молчаливым лесорубом. Он валит сосны выше любого дома и строит мосты, по которым в эту глушь приходит новое время.",
-      "emphasis": [
-        "лесорубом.",
-        "сосны",
-        "новое",
-        "время."
-      ],
-      "sfx": [
-        {
-          "prompt": "deep old growth forest ambience, birds singing, light breeze in tall pines",
-          "at": 0,
-          "duration": 11,
-          "volume": 0.12
-        },
-        {
-          "prompt": "single heavy axe chop into a thick tree trunk, crisp wooden thunk",
-          "at": 0.9,
-          "duration": 1,
-          "volume": 0.22,
-          "repeat": {
-            "every": 1.4,
-            "count": 5
-          }
-        },
-        {
-          "prompt": "giant tree creaking and cracking then crashing down to the forest floor far away",
-          "at": 7,
-          "duration": 5,
-          "volume": 0.22
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "bridge",
-      "voice": "На одной из строек он видит то, что потом будет преследовать его годами.",
-      "emphasis": [
-        "видит",
-        "годами."
-      ],
-      "sfx": [
-        {
-          "prompt": "railroad bridge construction at dusk, distant hammers striking wooden beams and iron spikes, gusty wind",
-          "at": 0,
-          "duration": 7,
-          "volume": 0.22
-        },
-        {
-          "prompt": "crows cawing ominously, low wind gust, tense atmosphere",
-          "at": 1.5,
-          "duration": 5,
-          "volume": 0.12
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "cabin",
-      "voice": "А потом появляется Глэдис. Они ставят маленький дом у реки, и впервые у Роберта есть место, куда хочется возвращаться.",
-      "emphasis": [
-        "Глэдис.",
-        "дом",
-        "возвращаться."
-      ],
-      "sfx": [
-        {
-          "prompt": "gentle river flowing past a cabin on a warm summer evening, crickets, soft frogs",
-          "at": 0,
-          "duration": 11,
-          "volume": 0.12
-        },
-        {
-          "prompt": "crackling fireplace heard from a cabin porch, soft and cozy",
-          "at": 1,
-          "duration": 8,
-          "volume": 0.12
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "seasons",
-      "voice": "Но работа снова и снова уводит его в лес, на долгие месяцы. А мир вокруг меняется быстрее, чем он успевает заметить.",
-      "emphasis": [
-        "лес,",
-        "месяцы.",
-        "быстрее,"
-      ],
-      "sfx": [
-        {
-          "prompt": "footsteps crunching on autumn leaves then on snow, wind through bare trees, wind slowly turning into winter blizzard",
-          "at": 0,
-          "duration": 11,
-          "volume": 0.12
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "campfire",
-      "voice": "Фильм снимали почти без ламп. Солнце, костры, свечи. Поэтому каждый кадр похож на старую фотографию, которая вдруг ожила.",
-      "emphasis": [
-        "Солнце,",
-        "костры,",
-        "свечи.",
-        "ожила."
-      ],
-      "sfx": [
-        {
-          "prompt": "campfire crackling and popping at night in a pine forest, gentle",
-          "at": 0,
-          "duration": 11,
-          "volume": 0.12
-        },
-        {
-          "prompt": "old film projector whirring softly",
-          "at": 6,
-          "duration": 5,
-          "volume": 0.12
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "lake",
-      "voice": "Здесь нет погонь и громких сцен. Есть тишина, лес и гудок поезда вдалеке. И от этого почему-то невозможно оторваться.",
-      "emphasis": [
-        "тишина,",
-        "гудок",
-        "оторваться."
-      ],
-      "sfx": [
-        {
-          "prompt": "still lake at night in a misty forest, very quiet water lapping, loon call far away",
-          "at": 0,
-          "duration": 11,
-          "volume": 0.12
-        },
-        {
-          "prompt": "lonely steam train whistle far away across a lake at night, long echo",
-          "at": 3.4,
-          "duration": 5,
-          "volume": 0.22
-        }
-      ],
-      "pause": 28
-    },
-    {
-      "set": "dawn",
-      "voice": "Четыре номинации на «Оскар». Кино, после которого хочется выключить свет и просто посидеть в тишине.",
-      "emphasis": [
-        "«Оскар».",
-        "тишине."
-      ],
-      "sfx": [
-        {
-          "prompt": "soft dawn in the mountains, first birds waking up, gentle breeze",
-          "at": 0,
-          "duration": 11,
-          "volume": 0.12
-        }
-      ],
-      "finalTitle": "Сны поездов",
-      "pause": 28
-    }
-  ],
   "musicSeparate": true,
-  "poster": {
-    "src": "assets/train-dreams/poster.jpg",
-    "titleRu": "Сны поездов",
-    "titleEn": "Train Dreams",
-    "year": "2025",
-    "seconds": 1
-  },
-  "instaCover": {
-    "top": "Одна жизнь",
-    "main": "Длиной\nв век",
-    "base": [
-      "#08130f",
-      "#0e2b25",
-      "#123630",
-      "#0a1a16"
-    ],
-    "glows": [
-      {
-        "x": 230,
-        "y": 1650,
-        "r": 540,
-        "color": "#d08a3a",
-        "opacity": 0.75
-      },
-      {
-        "x": 940,
-        "y": 1250,
-        "r": 420,
-        "color": "#b9925a",
-        "opacity": 0.45
-      },
-      {
-        "x": 700,
-        "y": 230,
-        "r": 440,
-        "color": "#1d5a52",
-        "opacity": 0.55
-      }
-    ]
-  },
+  "art": "vector",
+  "textStyle": "pop",
   "series": {
     "name": "Фильм на вечер",
     "number": 54,
     "show": false
-  }
+  },
+  "title": "«Ход королевы» (2020): о чём сериал без спойлеров",
+  "accent": "#ff9a5c",
+  "coverFrame": 40,
+  "caption": "Она заняла пять долларов у уборщика, чтобы обыграть чемпиона штата ♟️ А сможет ли она выиграть сама? 👇",
+  "hashtags": [
+    "#чтопосмотреть",
+    "#сериалнавечер",
+    "#шахматы",
+    "#анятейлорджой",
+    "#драма"
+  ],
+  "sources": [
+    "https://en.wikipedia.org/wiki/The_Queen%27s_Gambit_(miniseries)",
+    "https://www.chess.com/blog/s-dshubin/the-queens-gambit-as-told-by-the-chess-games",
+    "https://m.imdb.com/es/title/tt10062312/plotsummary",
+    "https://readysteadycut.com/2020/10/23/recap-the-queens-gambit-episode-2-exchanges-netflix-limited-series",
+    "https://the-queens-gambit.fandom.com/wiki/Beth_Harmon",
+    "https://www.themoviedb.org/tv/87739"
+  ],
+  "poster": {
+    "src": "assets/the-queens-gambit/poster.jpg",
+    "titleRu": "Ход королевы",
+    "titleEn": "The Queen's Gambit",
+    "year": "2020",
+    "cta": "Подпишись",
+    "seconds": 1
+  },
+  "instaCover": {
+    "top": "Шахматы на",
+    "main": "потолке",
+    "base": [
+      "#14060e",
+      "#3a1024",
+      "#5c1c34",
+      "#12050c"
+    ],
+    "glows": [
+      {
+        "x": 860,
+        "y": 760,
+        "r": 620,
+        "color": "#b8543c",
+        "opacity": 0.38
+      },
+      {
+        "x": 160,
+        "y": 1250,
+        "r": 560,
+        "color": "#7a2050",
+        "opacity": 0.42
+      },
+      {
+        "x": 540,
+        "y": 200,
+        "r": 480,
+        "color": "#48142c",
+        "opacity": 0.5
+      }
+    ],
+    "textTop": 440,
+    "cutout": {
+      "src": "assets/the-queens-gambit/cover-cut.png",
+      "x": 540,
+      "y": 880,
+      "w": 800,
+      "fade": 0.3
+    }
+  },
+  "scenes": [
+    {
+      "set": "five",
+      "voice": "Она заняла пять долларов у уборщика, чтобы обыграть чемпиона штата.",
+      "ttsText": "Она заняла́ пять долларов у уборщика, чтобы обыграть чемпиона шта́та.",
+      "pause": 6,
+      "emphasis": [
+        "пять",
+        "уборщика,",
+        "чемпиона"
+      ]
+    },
+    {
+      "set": "register",
+      "voice": "Бет приходит на свой первый турнир, а ей говорят: рейтинга у тебя нет, женской секции тоже, иди-ка к новичкам.",
+      "ttsText": "Бет приходит на свой первый турнир, а ей говорят: рейтинга у тебя нет, женской се́кции тоже, иди-ка к новичкам.",
+      "pause": 6,
+      "emphasis": [
+        "турнир,",
+        "рейтинга",
+        "новичкам."
+      ]
+    },
+    {
+      "set": "games",
+      "voice": "Она просит посадить её к сильным, и взрослые мужчины сдаются ей один за другим.",
+      "ttsText": "Она просит посадить её к сильным, и взрослые мужчины сдаются ей один за другим.",
+      "pause": 6,
+      "emphasis": [
+        "сильным,",
+        "сдаются"
+      ]
+    },
+    {
+      "set": "basement",
+      "voice": "И никто в зале не знает, что училась она в подвале приюта, у того самого уборщика.",
+      "ttsText": "И никто в зале не знает, что училась она в подвале приюта, у того самого уборщика.",
+      "pause": 6,
+      "emphasis": [
+        "подвале",
+        "уборщика."
+      ]
+    },
+    {
+      "set": "ceiling",
+      "voice": "Своей доски у неё не было, поэтому играла она по ночам, на потолке: лежишь в темноте, а над тобой ходят фигуры.",
+      "ttsText": "Своей доски у неё не было, поэтому играла она по ночам, на потолке: лежишь в темноте, а над тобой ходят фигуры.",
+      "pause": 6,
+      "emphasis": [
+        "ночам,",
+        "потолке:",
+        "фигуры."
+      ]
+    },
+    {
+      "set": "pill",
+      "voice": "Только приходят они после зелёной таблетки. В приюте такие давали всем детям, чтобы вели себя тихо.",
+      "ttsText": "Только приходят они после зелёной таблетки. В приюте такие давали всем детям, чтобы вели себя тихо.",
+      "pause": 6,
+      "emphasis": [
+        "зелёной",
+        "таблетки.",
+        "тихо."
+      ]
+    },
+    {
+      "set": "final",
+      "voice": "И вот последняя партия, чемпион опаздывает, а Бет сидит одна перед доской, и таблетка у неё с собой.",
+      "ttsText": "И вот последняя партия, чемпион опаздывает, а Бет сидит одна перед доской, и таблетка у неё с собой.",
+      "pause": 6,
+      "emphasis": [
+        "последняя",
+        "опаздывает,",
+        "таблетка"
+      ]
+    },
+    {
+      "set": "question",
+      "voice": "Обыгрывать взрослых её научил уборщик. А сможет ли она выиграть сама, без таблетки?",
+      "ttsText": "Обыгрывать взрослых её научил уборщик. А сможет ли она выиграть сама, без таблетки?",
+      "pause": 6,
+      "emphasis": [
+        "уборщик.",
+        "сама,",
+        "таблетки?"
+      ]
+    },
+    {
+      "onPoster": true,
+      "voice": "Сериал «Ход королевы», две тысячи двадцатый год. Сохрани на выходные и подпишись.",
+      "ttsText": "Сериал «Ход королевы», две тысячи двадцатый год. Сохрани на выходные и подпишись.",
+      "pause": 6
+    }
+  ]
 }

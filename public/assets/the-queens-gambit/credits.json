@@ -1,0 +1,47 @@
+{
+  "poster.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/s2s3E4yNyErQZ081jDEONfLFYxb.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "cover-src.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/5N5dSOrysuquExvn8Gpp5jMEf6u.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "beth-src.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/sglJW2J8l9ke2iELql2BEepaA60.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "frame7.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/1mvTBtR1B8euLe3qF7tMmxmpOvX.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "frame13.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/kfuvvPvqviUIP5Wm6xhymemfQy8.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "frame17.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/AtaWbcGces1EJvkJygnbhBkGbFn.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "frame9.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/jjs1gjguC8DMKgYDkKduY8R2mT3.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "frame11.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/ktZaQ4FEmKpRgetiBooZETYQbmQ.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "frame24.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/4NVEG6Ui1lXIcJA4T67iOXxA9Ak.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  }
+}
