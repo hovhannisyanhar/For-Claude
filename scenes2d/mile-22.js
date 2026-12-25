@@ -171,7 +171,7 @@ const shots = {
     const R0 = (d, dx) => { const X = (x) => 540 + d * (540 - x) + dx, p = `M${X(262)},1420 V1232 L${X(60)},1452 V1720 M${X(262)},1318 L${X(60)},1560 M${X(196)},1306 V1500 M${X(126)},1380 V1600`; return `<path d="${p}" stroke="#4a5862" stroke-width="24" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="${p}" stroke="#d0dae0" stroke-width="13" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`; };
     g += R0(-1, sh) + R0(1, 0);
     g += `<g filter="url(#soft)">` + arm(540, 1810, 1.5, PATIENT, -1, Lh) + arm(540, 1810, 1.5, PATIENT, 1, Rh) + '</g>' + cuffs(Lh[0] + 22, Lh[1] - 30, RX, RY, 1.25);
-    return { cam: camTo(lerp(1.0, 1.1, k), lerp(500, 540, k), 1100, 540, 1100), els: [g, full('#a01818', 0.16 * kill * (0.6 + 0.4 * wave(t, 1.2))), grade('#a0f0ff', 0.14), topShade(720, 0.6)] };
+    return { cam: camTo(lerp(1.0, 1.1, k), lerp(500, 540, k), 1100, 540, 1100), els: [g, full('#a01818', 0.1 * kill), grade('#a0f0ff', 0.14), topShade(720, 0.6)] };
   },
 
   // 2. А (0–3.9): посольство (фасад x 330–1300, y 800–1400), ворота, пол 1450; морпех (930,1500), Ли Нур (625,1560); стикер (215,1180).
@@ -182,7 +182,7 @@ const shots = {
       const k = io(t / 4.4), up = on(t, 1.15, 0.5);
       let g = rect(-900, -900, 2880, 2500, grad([[0, '#5a8ab0'], [0.55, '#a8c8d4'], [0.8, '#ffdca0'], [1, '#ffc888']])) + glow(190, 960, 520, '#fff0c0', 0.8);
       g += par(-k * 18, 0, `<g opacity="0.55">${[[-40, 330], [70, 250], [190, 380], [300, 290]].map(([x, h]) => rect(x, 1400 - h, 100, h, '#7f9aac') + [0, 1, 2, 3, 4].map((i) => rect(x + 14, 1420 - h + i * 44, 72, 16, '#a8c4d0')).join('')).join('')}</g>`);
-      let b = rect(330, 850, 1000, 560, V('#ece6d8', 0.1, 0.16)) + rect(300, 826, 1060, 34, '#d6cebc') + rect(560, 780, 420, 50, V('#e4dccb', 0.1, 0.1)); 
+      let b = rect(330, 850, 1000, 560, V('#ece6d8', 0.1, 0.16)) + rect(300, 826, 1060, 34, '#d6cebc') + rect(560, 776, 420, 54, V('#e4dccb', 0.1, 0.1)) + txt(770, 817, 'U.S. EMBASSY', 36, '#4a4438', 0.9, 800, 4);
       for (let i = 0; i < 9; i++) b += rect(366 + i * 108, 890, 62, 130, V('#4a6a80', 0.25, 0.2), 4) + rect(366 + i * 108, 1070, 62, 130, V('#4a6a80', 0.25, 0.2), 4);
       b += [620, 710, 830, 920].map((x) => rect(x - 13, 1000, 26, 400, V('#fbf7ec', 0.05, 0.18))).join('') + `<path d="M590,1000 L770,920 L950,1000 Z" fill="#f4eee0" stroke="#c4bca8" stroke-width="5"/>` + rect(735, 1190, 76, 210, '#3a2c24', 4) + `<circle cx="771" cy="1096" r="46" fill="#27406a" stroke="#d8b050" stroke-width="7"/><path d="M771,1062 l9,24 h25 l-20,16 l8,26 l-22,-16 l-22,16 l8,-26 l-20,-16 h25 Z" fill="#f4e6b0"/>`;
       // флаг
@@ -193,7 +193,6 @@ const shots = {
       let f = rect(-900, 1405, 2880, 1800, V('#b8a88e', 0.08, 0.5)) + `<path d="M480,1405 L200,2300 M1000,1405 L1240,2300" stroke="#8a7a62" stroke-width="6" opacity="0.6"/>`;
       for (let x = -200; x < 1400; x += 34) if (x < 520 || x > 1010) f += rect(x, 1150, 8, 260, '#23303a') + `<path d="M${x - 4},1150 l8,-22 l8,22 Z" fill="#23303a"/>`;
       f += rect(-900, 1176, 1410, 10, '#23303a') + rect(1010, 1176, 900, 10, '#23303a') + [506, 1006].map((x) => rect(x - 22, 1090, 52, 320, V('#d8ccb4', 0.1, 0.25)) + rect(x - 30, 1076, 68, 20, '#c4b69a')).join('');
-      f += rect(1026, 1215, 150, 92, '#28406a', 6, 'stroke="#d8b050" stroke-width="4"') + txt(1100, 1256, 'U.S.', 28, '#fff') + txt(1100, 1288, 'EMBASSY', 22, '#fff', 1, 800, 0);
       g += par(-k * 52, 0, f);
       const nx = lerp(520, 585, io(t / 1.3)), st = t < 1.3 ? wave(t, 1.6) : 0;
       let p = shadow(965, 1508, 130) + marine(965, 1510, 1.0, { arms: 'rifle', slim: 0.92, look: -0.8, nod: wave(t, 0.4) * 0.3, blink: blink(t, 2), frown: lerp(0.3, 0.8, up), noL: true, noR: true, mid: '' });
@@ -227,9 +226,9 @@ const shots = {
     g += rect(300, 800, 480, 190, '#0c161c', 8, 'stroke="#3a525e" stroke-width="10"') + `<path d="M340,820 L460,820 L390,970 L310,970 Z" fill="#6a94a4" opacity="0.16"/>`;
     // за тёмным стеклом мелькают наблюдатели
     g += `<g opacity="0.4">${[420, 640].map((x, i) => `<g transform="translate(${x + wave(t, 0.12, i) * 22} 905)"><circle r="26" fill="#02060a"/><path d="M-52,82 Q-46,26 0,24 Q46,26 52,82 Z" fill="#02060a"/></g>`).join('')}</g>`;
-    g += cone(540, 200, 1420, 60, 520, '#d0f0ff', 0.4) + `<g transform="translate(${wave(t, 0.2) * 8} 0)">${rect(400, 716, 280, 20, '#e8fbff', 8)}</g>` + glow(540, 730, 330, '#c8f0ff', 0.35);
+    g += cone(540, 200, 1420, 60, 520, '#d0f0ff', 0.4) + fade(1 - k * 4, `<g transform="translate(${wave(t, 0.2) * 8} 0)">${rect(400, 716, 280, 20, '#e8fbff', 8)}</g>`) + glow(540, 730, 330, '#c8f0ff', 0.35);
     const S = 1.14, Y = 1390;
-    const tap = handPath(t, [[0, [352, 1352]], [at(1.95), [352, 1352]], [at(2.45), [342, 1060]], [at(2.7), [342, 1056]], [at(3.1), [384, 905]], [at(3.75), [384, 905]], [at(4.3), [352, 1352]]]);
+    const tap = handPath(t, [[0, [352, 1352]], [at(1.95), [352, 1352]], [at(2.6), [392, 985]], [at(3.75), [352, 1352]]]);
     g += noor(262, Y, S, { pose: 'sit', look: lerp(0.7, 0.2, dn), lookUp: pl * (1 - dn) * 0.9 - dn * 0.8, nod: dn * 0.8 + wave(t, 0.35) * 0.2, frown: 0.15, smile: false, blink: blink(t, 1.1), noL: true, noR: true });
     g += silva(822, Y - slam * 6, S, { pose: 'sit', look: lerp(-0.8, -0.35, dn), nod: 0.4 + slam * 1.2 + dn * 0.8, frown: lerp(0.75, -0.2, dn), worried: true, blink: blink(t, 2.5), noL: true, noR: true });
     // стол
@@ -245,7 +244,7 @@ const shots = {
     const jy = -slam * 16, rr = 0.5 + 0.5 * wave(t, lerp(0.8, 2, er));
     g += `<path d="M640,1452 Q790,1470 772,1390" stroke="#0c1012" stroke-width="10" fill="none"/>` + `<ellipse cx="540" cy="1502" rx="150" ry="18" fill="#000" opacity="0.45"/><g transform="translate(540 ${1452 + jy})">` + glow(0, 0, 220, '#ff4a2a', (0.2 + 0.35 * dn) * rr + 0.1) + rect(-128, -44, 256, 92, V('#20272c', 0.25, 0.25), 18, 'stroke="#ff8a3a" stroke-width="6"') + [-1, 1].map((d) => rect(d * 116 - 14, -50, 28, 104, '#e07a2a', 10)).join('') + txt(-28, 12, 'DATA', 34, '#c8d4da', 0.9, 900, 3) + `<circle cx="64" cy="2" r="28" fill="none" stroke="#3a454b" stroke-width="9"/><circle cx="64" cy="2" r="28" fill="none" stroke="#ff5a3a" stroke-width="9" stroke-dasharray="${176 * (1 - er)} 200" transform="rotate(-90 64 2)"/><circle cx="64" cy="2" r="8" fill="#ff5a3a" opacity="${0.4 + 0.6 * rr}"/></g>`;
     g += `<g filter="url(#soft)">` + arm(262, Y, S, { ...NOOR, pose: 'sit' }, -1, [150, 1400]) + arm(262, Y, S, { ...NOOR, pose: 'sit' }, 1, tap) + arm(822, Y - slam * 6, S, { ...SILVA, pose: 'sit', gloves: '#1a1c20' }, -1, handPath(t, [[0, [792, 1400]], [at(1.45), [772, 1270], { dur: 0.35 }], [at(1.88), [782, 1408], { dur: 0.16 }]])) + arm(822, Y - slam * 6, S, { ...SILVA, pose: 'sit', gloves: '#1a1c20' }, 1, [950, 1404]) + '</g>';
-    return { cam: camTo(lerp(1.0, 1.5, k), 540, lerp(1120, 1290, k), 540, lerp(1120, 1110, k)), els: [g, grade('#90e0ff', 0.12), topShade(740, 0.62)] };
+    return { cam: camTo(lerp(1.0, 1.24, k), 540, lerp(1120, 1260, k), 540, lerp(1120, 1130, k)), els: [g, grade('#90e0ff', 0.12), topShade(740, 0.62)] };
   },
 
   // 4. Разрез: комната A x −200…1080 (Сильва 300, Керр 770, пол 1500), стена 1080–1150, палата B 1150–2500 (дверь 1190–1420, врачи 1400 и 1600, кровать 1790–2190, Ли Нур 1945).
@@ -283,7 +282,7 @@ const shots = {
   fight(t, T) {
     const cut = io((t - at(3.2)) / 0.45), els = [];
     if (cut < 1) {
-      const S = 1.12, k = io(t / 3.4), h1 = at(2.38), h2 = at(2.76), a1 = io((t - 0.5) / 1.5), a2 = io((t - at(1.2)) / 1.1), f1 = clamp((t - h1) / 0.45), f2 = clamp((t - h2) / 0.4), ram = Math.sin(clamp((t - h2 + 0.12) / 0.5) * Math.PI) * 90;
+      const S = 1.12, k = io(t / 3.4), h1 = at(2.38), h2 = at(2.76), a1 = io((t - 0.5) / 1.5), a2 = io((t - at(1.2)) / 1.1), f1 = clamp((t - h1) / 0.8), f2 = clamp((t - h2) / 0.65), ram = Math.sin(clamp((t - h2 + 0.12) / 0.5) * Math.PI) * 90;
       let g = ward(-900, 1980, 1470, '#4f737c') + rect(80, 830, 150, 110, '#e8f0f2', 6) + monitor(860, 900, 0.85, t, 2.6) + glow(860, 900, 240, '#4aff9a', 0.25);
       g += cone(540, 100, 1500, 120, 620, '#dffaff', 0.32) + drip(1010, 1490, 1, lerp(0, 24, io((t - h2) / 0.5)) + wave(t, 0.6) * 1.2);
       // врач за кроватью
@@ -297,7 +296,7 @@ const shots = {
       const x1 = lerp(-120, 212, a1), fly = io(f1);
       const h = handPath(t, [[0, [x1 + 80, 1180]], [1.2, [x1 + 120, 1130]], [h1 - 0.5, [x1 + 170, 1085]], [h1, [x1 + 60, 880]]]);
       const d1 = doc(0, x1, 1560, S, { look: 0.9, step: a1 < 0.98 ? wave(t, 1.7) : 0, closed: f1 > 0.3, blink: false, L: [x1 - 110, lerp(1240, 960, f1)], R: h, RH: f1 > 0 ? null : (X, Y) => `<g transform="translate(${X} ${Y})">${syringe(0.9, 62)}</g>` });
-      g += PAPERS + `<g transform="translate(${-fly * 190} ${-Math.sin(f1 * Math.PI) * 50 + fly * 40}) rotate(${-fly * 72} ${x1} 1560)">${d1}</g>`;
+      g += PAPERS + `<g transform="translate(${-fly * 90} ${-Math.sin(f1 * Math.PI) * 50 + fly * 40}) rotate(${-fly * 80} ${x1} 1560)">${d1}</g>`;
       if (f1 > 0) { const q = clamp((t - h1) / 0.9); g += `<g transform="translate(${388 - q * 90} ${1080 - Math.sin(q * Math.PI) * 230 + q * 420})">${syringe(0.9, 62 + q * 620)}</g>`; }
       // Ли Нур: дёргает пристёгнутую руку, уклон, удар свободной
       const dodge = Math.sin(clamp((t - 1.5) / 0.8) * Math.PI), pn = Math.sin(clamp((t - h1 + 0.2) / 0.55) * Math.PI);
@@ -318,7 +317,7 @@ const shots = {
       g += fade(clamp(r * 3), marine(872, y0 - 20, 0.92, { look: -0.8, frown: lerp(0.5, -0.8, am), blink: blink(t, 1), L: [815, lerp(1080, 1190, am)], R: [930, lerp(1110, 1200, am)], id: 'mr' }));
       g += fade(clamp(r * 3), shadow(595, y0 + 6, 110) + kerr(lerp(690, 590, r), y0 + 10, 0.98, { look: -0.9, frown: lerp(0.5, -1, am), worried: true, blink: blink(t, 2.6), step: r < 0.95 ? wave(t, 1.8) : 0, L: am > 0.02 || r > 0.9 ? handPath(t, [[0, [510, 1160]], [at(4.95), [510, 1160]], [at(5.45), [556, 1010]], [T + 1, [556, 1010]]]) : [lerp(610, 510, r), 1160], R: [lerp(760, 662, r), 1240] }));
       const sx = lerp(760, 745, r), sY = lerp(1430, 1510, r), G = handPath(t, [[0, [610, 1080]], [at(4.9), [610, 1080]], [at(5.45), [650, 1290]], [T + 1, [650, 1290]]]);
-      g += shadow(sx, sY, 140) + silva(sx, sY, 1.1, { gloves: '#1a1c20', step: r < 0.95 ? -wave(t, 1.8) : 0, look: -0.9, nod: wave(t, 0.4) * 0.2, frown: lerp(0.7, -1, am), worried: am > 0.5, blink: t > at(5.0) && t < at(5.13), L: G, LH: (X, Y) => `<g transform="translate(${X} ${Y}) scale(-1 1)">${gun(0.95, lerp(0, 62, am))}</g>`, R: [sx + 116, sY - 250] });
+      g += shadow(sx, sY, 140) + silva(sx, sY, lerp(0.95, 1.1, r), { gloves: '#1a1c20', step: r < 0.95 ? -wave(t, 1.8) : 0, look: -0.9, nod: wave(t, 0.4) * 0.2, frown: lerp(0.7, -1, am), worried: am > 0.5, blink: t > at(5.0) && t < at(5.13), L: G, LH: (X, Y) => `<g transform="translate(${X} ${Y}) scale(-1 1)">${gun(0.95, lerp(0, 62, am))}</g>`, R: [sx + 116, sY - 250] });
       // кровать и Ли Нур
       g += bed(20, 420, 1300, 1530);
       const br = wave(t, 0.8) * 4;
@@ -327,7 +326,7 @@ const shots = {
       // врачи без сознания: один лежит на переднем плане, второй сидит у стены
       g += doc(1, 1000, 1440, 0.9, { pose: 'sit', sitLegs: 'ground', closed: true, nod: 3.2, rot: 9, L: [920, 1440], R: [1076, 1446] });
       g += `<ellipse cx="640" cy="1660" rx="420" ry="34" fill="#000" opacity="0.4"/>` + `<g transform="translate(330 1640) rotate(88)">${doc(0, 0, 0, 1.1, { closed: true, look: 0, frown: -0.2, L: [-112, -262], R: [128, -300] })}</g>`;
-      els.push(wrap(lerp(1.12, 1.0, u), lerp(560, 540, u), 1160, 540, lerp(1165, 1160, u), g, cut));
+      els.push(wrap(lerp(1.08, 1.0, u), lerp(505, 540, u), 1160, 540, lerp(1165, 1160, u), g, cut));
     }
     return { cam: {}, els: [...els, full('#fff', 0.2 * Math.max(0, 1 - Math.abs(t - at(2.38)) / 0.08)), grade('#a0f0ff', 0.12), topShade(740, 0.62)] };
   },
@@ -401,7 +400,7 @@ const shots = {
     const sw = ((t * 0.7) % 1); i += `<path d="M${lerp(-300, 1200, sw)},700 l140,0 l-260,700 l-140,0 Z" fill="#ffe8b0" opacity="0.13"/>` + `<path d="M226,858 L420,842 L250,1236 L142,1236 Z" fill="#d8f0ff" opacity="0.07"/>`;
     c += `<g clip-path="url(#ws)">${i}</g><path d="M142,1236 L226,858 Q230,842 250,842 H830 Q850,842 854,858 L938,1236 Z" fill="none" stroke="#05080a" stroke-width="12"/>`;
     // капот, решётка, фары, номер
-    c += `<path d="M84,1244 H996 Q1040,1290 1042,1400 H38 Q40,1290 84,1244 Z" fill="${V('#27323b', 0.25, 0.15)}" stroke="#0a0e12" stroke-width="5"/><path d="M300,1262 L250,1392 M780,1262 L830,1392" stroke="#0e151a" stroke-width="7"/>` + rect(30, 1396, 1020, 200, V('#1c252c', 0.15, 0.3), 26, 'stroke="#0a0e12" stroke-width="5"') + rect(300, 1420, 480, 88, '#070b0e', 12) + [0, 1, 2, 3].map((q) => rect(310, 1430 + q * 20, 460, 7, '#4a5a64', 3)).join('') + [-1, 1].map((d) => rect(540 + d * 380 - 88, 1420, 176, 76, '#fff8dc', 22) + glow(540 + d * 380, 1458, 330, '#fff0b8', 0.85)).join('') + rect(440, 1522, 200, 48, '#f0c83a', 6, 'stroke="#1a1a14" stroke-width="4"') + txt(540, 1557, 'MILE 22', 30, '#1a1a14', 1, 900, 1) + rect(60, 1580, 960, 46, '#0a0f12', 10) + [150, 930].map((x) => rect(x - 70, 1600, 140, 80, '#040608', 16)).join('');
+    c += `<path d="M84,1244 H996 Q1040,1290 1042,1400 H38 Q40,1290 84,1244 Z" fill="${V('#27323b', 0.25, 0.15)}" stroke="#0a0e12" stroke-width="5"/><path d="M300,1262 L250,1392 M780,1262 L830,1392" stroke="#0e151a" stroke-width="7"/>` + rect(30, 1396, 1020, 200, V('#1c252c', 0.15, 0.3), 26, 'stroke="#0a0e12" stroke-width="5"') + rect(300, 1420, 480, 88, '#070b0e', 12) + [0, 1, 2, 3].map((q) => rect(310, 1430 + q * 20, 460, 7, '#4a5a64', 3)).join('') + [-1, 1].map((d) => rect(540 + d * 380 - 88, 1420, 176, 76, '#fff8dc', 22) + glow(540 + d * 380, 1458, 330, '#fff0b8', 0.85)).join('') + rect(440, 1522, 200, 48, '#f0c83a', 6, 'stroke="#1a1a14" stroke-width="4"') + txt(540, 1557, 'CD 4718', 30, '#1a1a14', 1, 900, 1) + rect(60, 1580, 960, 46, '#0a0f12', 10) + [150, 930].map((x) => rect(x - 70, 1600, 140, 80, '#040608', 16)).join('');
     g += wrap(lerp(0.74, 1.06, k), 540, 1150, 540, lerp(1180, 1150, k) + bob, c);
     return { cam: {}, els: [g, grade('#90d0ff', 0.12), topShade(740, 0.66)] };
   },
