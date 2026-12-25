@@ -1,0 +1,32 @@
+{
+  "poster.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/4MS8RggexXPE1h5H8kNzlL9zCgZ.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "duo.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/8jG0rNviuVQwayVDjoMwb0cSJ2f.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "silva.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/cb57wZaFQpy1M5NGwUZPqJsZe8G.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "noor.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/oNars0ynSWvPthiqfOyhy0izBzF.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "bench.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/yVJypCNsgDIANw5ScufK16F9qbi.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "plane.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/bIVJ3zts1Y9wcg3jSV8AcSvUPZH.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  }
+}
