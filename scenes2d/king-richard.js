@@ -190,7 +190,7 @@ const shots = {
       const fl = [318 + wave(t, 0.3) * 24, 1290], fx = lerp(-260, 60, on(t, 3.4, 0.9));
       g += beam(fl[0] - 20, fl[1], fx, 1000, 150, '#fff4c0', 0.34 * (1 - w * 0.6)) + shadow(520, 1722, 240);
       const wl = [lerp(684, 628, w), lerp(1480, 1300, w)], op = on(t, 4.9, 0.4);
-      const wallet = (x, y) => w < 0.35 ? '' : `<g transform="translate(${x - 26} ${y - 10}) rotate(-6)"><path d="M0,0 L-86,${-10 - 10 * op} L-86,54 L0,66 Z" fill="${V('#7a4a2a', 0.15, 0.2)}" stroke="#3a2010" stroke-width="4"/><path d="M0,0 L${lerp(-80, 74, op)},${-12} L${lerp(-80, 74, op)},52 L0,66 Z" fill="${V('#8a5a34', 0.2, 0.2)}" stroke="#3a2010" stroke-width="4"/>${op > 0.6 ? '<path d="M-74,14 L-10,22 M62,12 L10,22" stroke="#3a2010" stroke-width="4"/>' : ''}</g>`;
+      const wallet = (x, y) => w < 0.35 ? '' : `<g transform="translate(${x - 26} ${y - 10}) rotate(-6)"><path d="M0,0 L-86,${-10 - 10 * op} L-86,54 L0,66 Z" fill="${V('#7a4a2a', 0.15, 0.2)}" stroke="#3a2010" stroke-width="4"/><path d="M0,0 L${lerp(-80, 74, op)},${-12} L${lerp(-80, 74, op)},52 L0,66 Z" fill="${V('#8a5a34', 0.2, 0.2)}" stroke="#3a2010" stroke-width="4"/>${op > 0.6 ? '<path d="M-74,14 L-10,22 M62,12 L10,22" stroke="#3a2010" stroke-width="4"/>' : ''}</g>` + `<ellipse cx="${x + 26}" cy="${y + 14}" rx="24" ry="13" fill="${R(RICH0.skin)}" stroke="#4a2c1c" stroke-width="3" transform="rotate(-14 ${x + 26} ${y + 14})"/>`;
       g += guard(520, 1725, 1.5, { L: fl, LH: (x, y) => `<g transform="translate(${x} ${y}) rotate(-52)">${rect(-14, -76, 28, 90, '#20242c', 6)}${rect(-21, -100, 42, 30, '#3a404c', 6)}</g>` + glow(x - 74, y - 60, 60, '#fffbe0', 0.9), R: wl, RH: wallet, look: lerp(-0.7, 0.3, w), nod: lerp(0, 1.5, w) + (dr > 0 ? 0.3 : 0), frown: lerp(0.3, -0.7, on(t, 5.3, 0.4)), blink: blink(t, 1), rot: wave(t, 0.22) * 0.5 });
       if (dr > 0 && dr < 1) g += `<ellipse cx="${606 + dr * 30}" cy="${1350 + dr * dr * 380}" rx="${6 + 11 * Math.abs(Math.cos(dr * 14))}" ry="17" fill="#f0c84a" stroke="#8a6a1a" stroke-width="3"/>`;
       g += par(-k * 110, 0, mesh(-200, 190, 900, 1900, '#8a98ac', 60, 0.5) + rect(184, 820, 18, 1100, '#6a788c', 6));
@@ -214,17 +214,17 @@ const shots = {
       const hitArm = (on1, X, Y) => { const h = on1 ? clamp((u - 0.32) / 0.3) * clamp((1 - u) / 0.3) : 0, q = io(h * 1.6); return { p: [X - lerp(112, 128, q), Y + lerp(-215, -300, q)], r: lerp(-62, -8, q) }; };
       const kid = (F, x, y, s, on1, ph) => { const a = hitArm(on1, x, y), py = y - (on1 && u > 0.3 && u < 0.6 ? 12 : 0); return shadow(x, y, 100) + F(x, py, s, { shirt: ph ? '#e8c84a' : '#7ab8d8', shorts: ph ? '#4a5a8a' : '#c0486a', L: [x + (a.p[0] - x) * s, py + (a.p[1] - y) * s * 1.12], LH: (X, Y) => racket(X, Y, s * 0.92, a.r), look: -0.8, frown: 0.5, sway: wave(t, 0.9, ph), rot: wave(t, 0.8, ph) * 1.5 }); };
       m += kid(big, 690, 1500, 1.02, !i0, 0) + kid(lil, 930, 1545, 0.88, !!i0, 1);
-      m += arcBall([352, 1050], [tx, 1090], 90, u / 0.42, 14) + arcBall([tx, 1090], [tx - 700, 900], 60, (u - 0.42) / 0.5, 14);
+      m += arcBall([352, 1050], [tx, 1090], i0 ? 330 : 110, u / 0.42, 14) + arcBall([tx, 1090], [tx - 700, 900], i0 ? 300 : 90, (u - 0.42) / 0.5, 14);
       g += par(lerp(10, -60, k), 0, m); out += g + rain(t, 130, 0.5 * r);
     }
     if (c > 0) {
       const v = t - 2.9, k = io(v / (T - 2.9)), th = on(t, 3.75, 0.45), hitk = on(t, 4.6, 0.3), fall = on(t, 4.78, 0.45);
       let g = sky(1) + mesh(-300, 1500, 800, 1290, '#8a94a8', 50, 0.3) + floor + puddle(300, 1640, 170) + puddle(840, 1600, 130);
       g += [150, 930].map((x) => glow(x, 1200, lerp(120, 420, th), '#fff2c8', 0.9 * th) + `<circle cx="${x}" cy="1200" r="${34 * th}" fill="#fffbe8"/>`).join('') + (th > 0 ? rect(60, 1110, 960, 150, '#0c0e16', 40, `opacity="${th * 0.75}"`) + `<path d="M230,1112 L330,1010 H750 L850,1112 Z" fill="#0c0e16" opacity="${th * 0.75}"/>` + [150, 930].map((x) => `<circle cx="${x}" cy="1196" r="40" fill="#fffbe8" opacity="${th}"/>` + glow(x, 1196, 300, '#fff2c8', 0.75 * th)).join('') : '');
-      const sw = hp(t, [[0, [690, 1290]], [at(4.45), [690, 1290]], [at(4.72), [800, 1040]], [at(4.98), [610, 1120]], [T + 1, [650, 1200]]]);
+      const sw = hp(t, [[0, [650, 1290]], [at(4.45), [650, 1290]], [at(4.72), [800, 1040]], [at(4.98), [610, 1120]], [T + 1, [650, 1200]]]);
       g += shadow(540, 1505, 170) + thug(0, lerp(-80, 270, th), 1500, 1.04, { look: 0.9, rot: 2 }) + thug(2, lerp(1160, 912, th), 1500, 0.98, { look: -0.9 });
       g += home(530 - 12 * hitk, lerp(1505, 1520, fall), 1.0, { pose: fall > 0.45 ? 'crouch' : 'stand', rot: -8 * hitk - 4 * fall, L: fall > 0.45 ? [420, 1470] : [470, 1180], R: fall > 0.45 ? [575, 1235] : [590, 1175], look: hitk > 0.5 ? -0.6 : 0.6, closed: hitk > 0.6, frown: lerp(0.2, 0.9, hitk), nod: fall * 2 });
-      g += thug(1, lerp(1080, 735, th), 1512, 1.06, { look: -0.9, R: null, L: sw, rot: -5 * hitk });
+      g += thug(1, lerp(1080, 735, th), 1512, 1.06, { look: -0.9, R: null, L: [sw[0] + lerp(1080, 735, th) - 735, sw[1]], rot: -5 * hitk });
       g += glow(560, 1050, 420, '#fff', 0.5 * Math.max(0, 1 - Math.abs(t - at(4.85)) / 0.16));
       g = `<g transform="translate(540 1200) scale(${lerp(1.12, 1.0, k)}) translate(-540 -1200)">${g}</g>` + rain(t, 150, 0.5);
       const sq = on(t, 4.8, 0.3) * 26, fg = '#0a0d18';
@@ -273,7 +273,7 @@ const shots = {
       let g = clubBg(t) + courtLines(1250);
       g += rect(424, 960, 232, 292, '#f0e8d4', 4) + rect(444, 984, 192, 268, '#bfe0ea') + rect(400, 940, 280, 30, '#d8ccb0', 6) + [[444, -1], [636, 1]].map(([x, d]) => `<path d="M${x},984 L${x + d * lerp(8, 70, on(t, 2.3, 0.5))},1010 V1262 L${x},1250 Z" fill="#2c5a44" stroke="#1c3a2c" stroke-width="4"/>`).join('');
       const fy = lerp(1262, 1440, io(w)), sc = lerp(0.5, 0.82, io(w)), bob = Math.abs(step) * -7;
-      g += shadow(540, fy, 170 * sc) + big(540 - 132 * sc, fy + bob * 0.8, sc * 0.92, { step: step, look: -0.5, sway: step, frown: -0.5 }) + lil(540 + 132 * sc, fy - bob - 7, sc * 0.8, { step: -step, look: 0.5, sway: -step, frown: -0.5 }) + club(540, fy + bob, sc, { step: -step, smile: true, frown: -0.2, L: [540 - 108 * sc, fy - (270 + step * 20) * sc], R: [540 + 108 * sc, fy - (270 - step * 20) * sc] });
+      g += shadow(540, fy, 170 * sc) + big(540 - 152 * sc, fy + bob * 0.8, sc * 0.92, { step: step, look: -0.5, sway: step, frown: -0.5 }) + lil(540 + 152 * sc, fy - bob - 7, sc * 0.8, { step: -step, look: 0.5, sway: -step, frown: -0.5 }) + club(540, fy + bob, sc, { step: -step, smile: true, frown: -0.2, L: [540 - 108 * sc, fy - (270 + step * 20) * sc], R: [540 + 108 * sc, fy - (270 - step * 20) * sc] });
       // розыгрыш: 0.66 с на перелёт, удары точно на именах
       const h1 = at(4.45), per = 0.66, ph = (t - h1) / per, i0 = Math.floor(ph), u = ph - i0, L0 = [300, 1195], R0 = [790, 1195];
       const swing = (left) => { const n = (left ? ph : ph - 1) / 2, d = (n - Math.round(n)) * 2 * per; return Math.exp(-(d * d) / 0.02); };
@@ -281,7 +281,7 @@ const shots = {
       g += glow(190, 1250, 330, '#fff6b0', 0.5 * M * (1 - S)) + glow(890, 1250, 330, '#fff6b0', 0.5 * S);
       g += shadow(180, 1604, 150) + mac(172, 1604, 1.12, { look: lerp(0.8, 0.95, M), R: [lerp(296, 288, a), lerp(1345, 1270, a)], RH: (X, Y) => racket(X, Y, 0.95, lerp(12, -6, a)), rot: a * 4, open: a });
       g += shadow(900, 1604, 150) + pete(908, 1604, 1.12, { look: -0.8, L: [lerp(784, 792, b), lerp(1345, 1270, b)], LH: (X, Y) => racket(X, Y, 0.95, lerp(-12, 6, b), '#3a4a5a'), rot: -b * 4 });
-      g += ((i0 % 2) + 2) % 2 === 0 ? arcBall([300, 1115], [780, 1115], 130, u, 15) : arcBall([780, 1115], [300, 1115], 130, u, 15);
+      g += ((i0 % 2) + 2) % 2 === 0 ? arcBall([300, 1115], [780, 1115], 340, u, 15) : arcBall([780, 1115], [300, 1115], 340, u, 15);
       out += fade(c, `<g transform="translate(540 1250) scale(${lerp(1.0, 1.07, k)}) translate(-540 -1250)">${g}</g>` + topShade(720, 0.45));
     }
     return { cam: {}, els: [out] };
@@ -293,7 +293,7 @@ const shots = {
     let g = par(-k * 34, 0, clubBg(t, 1280)) + par(-k * 50, 0, courtLines(1290));
     g += par(-k * 60, 0, `<path d="M610,1010 Q700,900 790,1010 Z" fill="#2f7a54"/>` + rect(696, 1000, 8, 290, '#e8e0cc') + rect(640, 1210, 130, 14, '#5a4030', 4) + rect(650, 1224, 10, 66, '#5a4030') + rect(750, 1224, 10, 66, '#5a4030'));
     const kid = (F, x0, x1, s, o) => gi <= 0 ? '' : F(lerp(x0, x1, gi), 1630, s, { look: 0.8, frown: -0.6, sway: (1 - gi) * 1.5 + wave(t, 0.5) * 0.3, smile: true, ...o });
-    g += kid(lil, 300, 128, 1.02, {}) + kid(big, 400, 572, 1.12, { look: 0.9 });
+    g += kid(lil, 300, 172, 1.02, {}) + kid(big, 400, 572, 1.12, { look: 0.9 });
     const Rr = hp(t, [[0, [470, 1330]], [at(0.2), [470, 1330]], [at(0.72), [572, 950]], [at(1.6), [572, 950]], [at(2.2), [585, 905]], [at(2.75), [585, 910]], [at(3.3), [452, 1250]], [T + 1, [450, 1256]]]);
     const Ll = hp(t, [[0, [190, 1330]], [at(0.2), [190, 1330]], [at(0.72), [88, 950]], [at(1.6), [88, 950]], [at(2.2), [200, 1340]], [T + 1, [196, 1345]]]);
     const got = t > at(2.26);
@@ -312,13 +312,13 @@ const shots = {
     let g = par(-k * 16, 0, clubBg(t, 1290) + courtLines(1300));
     const cy = 1.0, u = (t % cy) / cy, q = Math.exp(-((u - 0.5) ** 2) / 0.012) * (1 - f);
     const kd = (F, x, y, s, m, ph) => shadow(x, y, 80) + F(x, y - q * 8 * m, s, { L: [x - lerp(112, 128, q * m) * s, y - lerp(225, 340, q * m) * s], LH: (X, Y) => racket(X, Y, s * 0.95, lerp(-62, -8, q * m)), look: -0.7, frown: f > 0.4 ? -0.8 : 0.3, sway: wave(t, 0.9, ph) });
-    g += kd(big, 800, 1510, 0.86, 1, 0);
-    g += kd(lil, 975, 1540, 0.72, 0.8, 1) + arcBall([660, 1080], [1180, 860], 40, (u - 0.5) / 0.4, 12);
+    g += kd(big, 782, 1510, 0.86, 1, 0);
+    g += kd(lil, 950, 1540, 0.72, 0.8, 1) + arcBall([660, 1080], [1180, 860], 40, (u - 0.5) / 0.4, 12);
     g += fade(f, `<rect x="800" y="-900" width="1200" height="3720" fill="${grad([[0, '#081a20', 0], [0.12, '#081a20', 0.66], [1, '#081a20', 0.7]], false)}"/>` + `<path d="M750,500 L850,500 L890,1540 Q795,1580 700,1540 Z" fill="#fff6c0" opacity="0.2" filter="url(#blur8)"/>`);
     const H1 = hp(t, [[0, [560, 1560]], [at(2.35), [560, 1560]], [at(2.95), [612, 1010]], [T + 1, [612, 1002]]]);
     const finger = (x, y) => { const c = COACH.skin, d = shade(c, -0.35); return `<g transform="translate(${x} ${y})"><path d="M-4,-12 L4,-104" stroke="${d}" stroke-width="33" stroke-linecap="round"/><path d="M-4,-12 L4,-104" stroke="${c}" stroke-width="27" stroke-linecap="round"/><ellipse cx="0" cy="4" rx="44" ry="40" fill="${R(c)}" stroke="${d}" stroke-width="4"/>${[8, 24].map((v) => `<path d="M${v},-32 V8" stroke="${d}" stroke-width="4" stroke-linecap="round"/>`).join('')}<path d="M-34,18 Q-4,2 22,14" stroke="${d}" stroke-width="20" stroke-linecap="round" fill="none"/><path d="M-34,18 Q-4,2 22,14" stroke="${c}" stroke-width="14" stroke-linecap="round" fill="none"/></g>`; };
     g += coach(285, 2110, 1.8, { R: H1, Rh: t > at(2.58) ? finger : null, look: lerp(0.95, 0.1, on(t, 0.9, 0.4)), nod: nod * 2, frown: lerp(-0.6, 0.35, f), blink: t > 1.0 && t < 1.12, rot: -1 + wave(t, 0.25) * 0.4 });
-    return { cam: camTo(lerp(1.0, 1.09, k), 540, 1180, 540, 1180), els: [g, grade('#fff0c0', 0.12), topShade(720, 0.5)] };
+    return { cam: camTo(lerp(1.0, 1.05, k), 540, 1180, 540, 1180), els: [g, grade('#fff0c0', 0.12), topShade(720, 0.5)] };
   },
 
   // 8. Закат, глазами отца. Старшая (330, низ 1880, s 1.55), младшая (745, низ 1880, s 1.36), лист плана между ними (540,1390), на земле тень отца.
@@ -332,7 +332,7 @@ const shots = {
     g += plan(px, py, 0.98, -3 + sec * 5, two * (1 - sec * 0.6));
     g += `<g filter="url(#soft)">${[-1, 1].map((d) => `<ellipse cx="${px + d * 92}" cy="${py + 18}" rx="17" ry="26" fill="${R('#7d4f35')}" stroke="#4a2c1c" stroke-width="3"/>`).join('')}</g>`;
     g += fade(sec, glow(760, 1080, 420, '#ffe6b0', 0.35));
-    return { cam: camTo(lerp(1.0, 1.13, k), lerp(530, 600, k), 1180, 540, 1180), els: [g, grade('#ffb880', 0.16), topShade(720, 0.5)] };
+    return { cam: camTo(lerp(1.0, 1.09, k), lerp(525, 560, k), 1180, 540, 1180), els: [g, grade('#ffb880', 0.16), topShade(720, 0.5)] };
   },
 };
 run(shots);

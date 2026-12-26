@@ -54,6 +54,9 @@ const PosterCard: React.FC<{poster: NonNullable<CinemaProps['poster']>; accent: 
 	const beat = frame < 62 ? 0 : ramp * (0.045 * bump(7, 7) + 0.028 * bump(17, 8));
 	const glow = beat / 0.045; // 0…1
 	const hex = accent.replace('#', '');
+	// На светлом акценте (лайм, жёлтый) белая надпись кнопки не читается — берём тёмную.
+	const [cr, cg, cb] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+	const ctaInk = (0.299 * cr + 0.587 * cg + 0.114 * cb) / 255 > 0.75 ? '#14180a' : '#fff';
 	const rgb = [0, 2, 4].map((i) => parseInt(hex.length === 3 ? hex[i / 2] + hex[i / 2] : hex.slice(i, i + 2), 16)).join(',');
 	return (
 		<AbsoluteFill style={{opacity: inP, background: '#000'}}>
@@ -70,7 +73,7 @@ const PosterCard: React.FC<{poster: NonNullable<CinemaProps['poster']>; accent: 
 					{poster.titleEn} · {poster.year}
 				</div>
 				{poster.cta && (
-					<div style={{marginTop: 34, display: 'inline-flex', alignItems: 'center', gap: 14, padding: '14px 34px', borderRadius: 999, background: accent, color: '#fff', fontFamily: F_SANS, fontWeight: 800, fontSize: 34, letterSpacing: 0.5, opacity: t3, transform: `scale(${(0.9 + 0.1 * t3) * (1 + beat)})`, boxShadow: `0 10px 30px rgba(0,0,0,0.45), 0 0 ${26 + 18 * glow}px rgba(${rgb},${0.25 + 0.35 * glow})`}}>
+					<div style={{marginTop: 34, display: 'inline-flex', alignItems: 'center', gap: 14, padding: '14px 34px', borderRadius: 999, background: accent, color: ctaInk, fontFamily: F_SANS, fontWeight: 800, fontSize: 34, letterSpacing: 0.5, opacity: t3, transform: `scale(${(0.9 + 0.1 * t3) * (1 + beat)})`, boxShadow: `0 10px 30px rgba(0,0,0,0.45), 0 0 ${26 + 18 * glow}px rgba(${rgb},${0.25 + 0.35 * glow})`}}>
 						{poster.cta}
 						<span style={{fontSize: 36, display: 'inline-block', transform: `scale(${1 + beat * 1.3})`}}>❤</span>
 					</div>
