@@ -1,0 +1,17 @@
+{
+  "poster.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/6pUtDd549QoAH5PSsI3Jp9Rpje2.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "cover-src.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/ljCKYCSRMNyZNyke5Lc1I8nW5b2.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  },
+  "trio.jpg": {
+    "source": "https://image.tmdb.org/t/p/original/AeWeuDOstIzVIEHdkRAJe1opzpP.jpg",
+    "via": "TMDB API",
+    "note": "кадр/промо-фото правообладателя фильма"
+  }
+}
